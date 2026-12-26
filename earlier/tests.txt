@@ -1,0 +1,12 @@
+6 board tensors passed, 144 Blunderbust colour-mask checks
+max order by parity [1260, 840]
+K corner types Counter({(4,): 30, (5,): 24, (3, 3): 20, (6,): 20, (2, 2): 15, (2, 2, 2): 10, (): 1})
+h^420 twists [[0, 36, 47], [6, 18, 38], [8, 9, 20]]
+Counter({28: 72, 4: 8})
+Outer path verified: 80 distinct layers, 79 bridges
+Quotient path length 34326986725785599
+QTM interval 34326986725785600 34326986725785624 HTM interval 34326986725785600 34326986725785619
+factor build seconds 0.0396145049999177
+Boolean pull rounds 6 cycles 116640 switches 116639 seconds 0.06170617699990544
+single quotient cycle 24494400 vertices, compressed replay seconds 0.11027557900024476
+batch compute seconds 0.21162815400020918

@@ -1,0 +1,8 @@
+factor build seconds 0.03516373799993744
+Boolean pull rounds 6 cycles 116640 switches 116639 seconds 0.04955391500016049
+single quotient cycle 24494400 vertices, compressed replay seconds 0.09868435499993211
+batch compute seconds 0.183435647999886
+
+real	0m0.642s
+user	0m1.313s
+sys	0m0.263s

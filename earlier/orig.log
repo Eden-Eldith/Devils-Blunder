@@ -1,0 +1,13 @@
+even factors 4860 2520
+initial cycles 116640
+U switches 0
+R switches 116639
+single quotient cycle, vertices 24494400
+
+real	0m9.087s
+user	0m10.397s
+sys	0m0.548s
+
+real	0m0.016s
+user	0m0.006s
+sys	0m0.000s
