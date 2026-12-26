@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+/moves
+/seed
+/found.bin
+/extra-checks/walk
+/extra-checks/t*.bin
+/earlier/find
