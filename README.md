@@ -21,6 +21,23 @@ The random trial family is sufficient for a witness, not a restriction of the lo
 
 Blunderbust's original files were not changed. This directory is a separate experiment.
 
+## Verification results
+
+The [certificate checks](replay.log) found that the seed product has order 1,260 and that the seed reaches all 80 layers. Its 7,800 entries occupy distinct tiles. Of 9,828,000 root/exponent pairs, 38 required exact off-diagonal subgroup tests. None produced a collision. Dividing the group order by 1,260 gives **34,326,986,725,785,600**.
+
+The [cubie checker and tile walks](extra-checks/replay.log) found 2,898 seed tiles with nontrivial self-symmetry. The walker replayed five complete tile cycles before cutting the protected edge. Each walk visited every quotient vertex exactly once and returned to the starting cube element.
+
+| Seed tile (zero-based) | First turn | Symmetry order | Vertices visited |
+| ---: | :---: | ---: | ---: |
+| 0 | R | 1 | 73,483,200 |
+| 97 | R | 5 | 14,696,640 |
+| 8 | U' | 5 | 14,696,640 |
+| 11 | R' | 3 | 24,494,400 |
+| 1 | U | 3 | 24,494,400 |
+| **Total** | | | **151,865,280** |
+
+The walker exits with status 1 if it detects a repeat, misses vertices or fails to return to the exact starting element. [Proof.md](Proof.md) gives the general argument for all tiles.
+
 ## Research history and additional checks
 
 - [Earlier construction](earlier/README.md) preserves the initial interval bounds and batch experiments. Run `sh earlier/check.sh` to replay them. Its modules and input data are separate from the later construction.

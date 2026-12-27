@@ -24,8 +24,9 @@ int main(int c,char**v){
    u32 w=canon(R(x,a)), w2=canon(R(canon(R(w,b)),b)); u32 e2=canon(R(w2,ai));
    u32 A=fnd(cyc[x]),B=fnd(cyc[e2]); if(A!=B){p[A]=B;flip[w]=flip[w2]=true;sw++;} }
  // physical walk: 'k' is the true cube element, never reduced
- u32 k=start,n=0; bool dup=false,first=true;
+ u32 k=start,n=0; bool dup=false;
  do{ u32 z=canon(k); if(seen[z]){dup=true;break;} seen[z]=true; n++;
      k = odd(k)? R(k,flip[z]?bi:b) : R(k,a); }while(canon(k)!=canon(start));
  printf("%-10s vertices %u cycles %u switches %u | walked %u, repeats %s, all visited %s, product exactly identity %s\n",v[1],verts,nc,sw,n,dup?"YES":"no",n==verts?"yes":"NO",k==start?"yes":"NO");
+ return (!dup && n==verts && k==start) ? 0 : 1;
 }
