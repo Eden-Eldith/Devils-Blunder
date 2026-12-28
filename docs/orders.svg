@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img">
+  <title>How often does each symmetry order occur?</title>
+  <desc>Each column has its own scale. Bar length shows the share of that column’s total.</desc>
+  <rect x="0" y="0" width="960" height="320" fill="#f8fbfc" />
+  <text x="32" y="43" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="27" text-anchor="start" font-weight="bold">How often does each symmetry order occur?</text>
+  <text x="32" y="74" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">Each column has its own scale. Bar length shows the share of that column’s total.</text>
+  <text x="142" y="117" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="bold">Seed tiles</text>
+  <text x="32" y="154" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">Order 1</text>
+  <text x="142" y="154" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">4,902</text>
+  <rect x="142" y="164" width="235" height="10" fill="#dce7ed" />
+  <rect x="142" y="164" width="147.68846153846152" height="10" fill="#00796f" />
+  <text x="32" y="214" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">Order 3</text>
+  <text x="142" y="214" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">2,754</text>
+  <rect x="142" y="224" width="235" height="10" fill="#dce7ed" />
+  <rect x="142" y="224" width="82.97307692307692" height="10" fill="#00796f" />
+  <text x="32" y="274" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">Order 5</text>
+  <text x="142" y="274" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">144</text>
+  <rect x="142" y="284" width="235" height="10" fill="#dce7ed" />
+  <rect x="142" y="284" width="4.338461538461538" height="10" fill="#00796f" />
+  <text x="410" y="117" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="bold">Distinct inputs</text>
+  <text x="410" y="154" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">4</text>
+  <rect x="410" y="164" width="235" height="10" fill="#dce7ed" />
+  <rect x="410" y="164" width="4.15929203539823" height="10" fill="#00796f" />
+  <text x="410" y="214" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">80</text>
+  <rect x="410" y="224" width="235" height="10" fill="#dce7ed" />
+  <rect x="410" y="224" width="83.1858407079646" height="10" fill="#00796f" />
+  <text x="410" y="274" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">142</text>
+  <rect x="410" y="284" width="235" height="10" fill="#dce7ed" />
+  <rect x="410" y="284" width="147.65486725663717" height="10" fill="#00796f" />
+  <text x="678" y="117" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="bold">Vertices walked</text>
+  <text x="678" y="154" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">293,932,800</text>
+  <rect x="678" y="164" width="235" height="10" fill="#dce7ed" />
+  <rect x="678" y="164" width="15.914221218961625" height="10" fill="#00796f" />
+  <text x="678" y="214" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">1,959,552,000</text>
+  <rect x="678" y="224" width="235" height="10" fill="#dce7ed" />
+  <rect x="678" y="224" width="106.09480812641084" height="10" fill="#00796f" />
+  <text x="678" y="274" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">2,086,922,880</text>
+  <rect x="678" y="284" width="235" height="10" fill="#dce7ed" />
+  <rect x="678" y="284" width="112.99097065462755" height="10" fill="#00796f" />
+</svg>
