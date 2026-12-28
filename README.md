@@ -6,6 +6,15 @@
 
 [Research correspondence, 25–26 December 2026](docs/research-excerpts.md) · [Selected excerpts in JSON](docs/research-excerpts.json)
 
+> “each side is just another chessboard gpt”  
+> — [Research correspondence, 25 December 2026](docs/research-excerpts.md)
+
+![Six 3×3 boards before and after the first seed turn, R](docs/face-boards.svg)
+
+Each face is a chessboard reduced to **3×3**. The first seed move, `R`, sends the front column **20, 23, 26** to upper addresses **2, 5, 8**. The numbers follow the stickers. Bright squares change occupants.
+
+[How the tensor computes all 18 outcomes](docs/guide.md#six-chessboards-one-move) · [Download the move explorer and open it locally](docs/face-boards.html)
+
 ![From 7,800 seed pairs to one cycle through the quotient](docs/construction.svg)
 
 The 15,600-turn seed specifies the block together with the expansion rules. The central trick is to replace a single turn with a path through a whole tile that leaves the cube in exactly the same position as that turn. The full block is defined implicitly. This repository contains the derivation dated 25 December 2026 and reproducible finite checks. The proof has not been peer reviewed or formally verified.

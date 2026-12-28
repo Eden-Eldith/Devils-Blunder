@@ -16,6 +16,54 @@ At the block boundaries you see only 0, 2 and 4. The intermediate clicks supply 
 
 For the cube, replace adding 2 by applying the product of one block, called **h**. A prefix is the part of the block already executed. The same prefix in successive copies visits positions related by powers of h. The order of h counts how many copies pass before the boundary repeats. At most 1,260 distinct positions can occur at any one offset. To reach all 43,252,003,274,489,856,000 positions, a block needs at least **34,326,986,725,785,600 offsets**. Every scramble has a unique inverse, so covering all positions supplies the inverse of every scramble.
 
+## Six chessboards, one move
+
+> “each side is just another chessboard gpt”  
+> — [Research correspondence, 25 December 2026](research-excerpts.md)
+
+Each face is a chessboard reduced to 3×3. Number the boards in storage order U, R, F, D, L, B from 0 to 5. Within each board, count rows and columns from 0 to 2. The single address of square $(f,r,c)$ is $9f+3r+c$. In the diagram the faces appear in transfer order so you can follow the arrows.
+
+![Six numbered boards showing the clockwise right turn](face-boards.svg)
+
+Read the upper row first. Each number identifies a sticker by its original address. In the lower row the same numbers show where those stickers landed. The first move in the certificate is a clockwise turn of the right face. Its four moving strips are
+
+| Source addresses | Destination addresses in matching order |
+| --- | --- |
+| Front · 20, 23, 26 | Up · 2, 5, 8 |
+| Up · 2, 5, 8 | Back · 51, 48, 45 |
+| Back · 45, 48, 51 | Down · 35, 32, 29 |
+| Down · 29, 32, 35 | Front · 20, 23, 26 |
+
+The reversals follow from looking straight at each face. The right board also rotates, moving eight stickers around its fixed centre. That gives 12 transfers and 8 rotations. The other 34 addresses stay fixed.
+
+### Compute every successor together
+
+Let $X$ be a vector of 54 sticker IDs or colours. For move $m$ and destination $j$, the table $T[m,j]$ gives the source address. The entire update is
+
+$$
+Y_{m,j}=X_{T[m,j]}.
+$$
+
+For example, $T[R,2]=20$, so the new upper square reads the old front square. Follow that same sticker through repeated right turns and its addresses are $20 \to 2 \to 51 \to 29 \to 20$.
+
+The equivalent dense tensor has shape $(18,6,9,6,9)$. It has a single 1 per destination for each move. The lookup table stores just the address selected by each 1. The following runs from the repository root.
+
+```python
+import numpy as np
+from tensors import T, tokens
+
+state = np.arange(54)
+next_states = state[T]                    # 18 moves × 54 addresses
+right = next_states[tokens.index("R")]
+assert right[2] == 20
+changed = (right != state).reshape(6, 9)
+assert changed.sum() == 20
+```
+
+Distinct IDs make every displacement visible. Colours alone can conceal movement within a solid face. In [tensors.py](../tensors.py), indexing all 15,600 pre-move positions with the same table computes 280,800 candidate successors in one batch. The expansion proof explains how the seed determines the full repeating block.
+
+[Download the interactive explorer](face-boards.html) and open it locally to compare all 18 moves. Each starts from the same solved position. Run `python docs/face_boards.py` to regenerate the diagram and viewer.
+
 ## Read the actual seed
 
 [The certificate](../certificate.txt) starts with `R B U L' U' D'`. Divide it into pairs.
