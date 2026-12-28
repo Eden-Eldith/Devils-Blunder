@@ -1,0 +1,240 @@
+% Copy as main.tex or run new_paper.py. Edit the fields below in TeX syntax.
+\documentclass[11pt,a4paper]{article}
+% BEGIN PAPER METADATA
+\newcommand{\PaperAuthor}{P.C. O'Brien}
+\newcommand{\PaperEmail}{pcobrien@hotmail.co.uk}
+\newcommand{\PaperAffiliation}{Independent Researcher, Gosport, UK}
+\newcommand{\PaperORCID}{0009-0007-3961-1182}
+\newcommand{\PaperCrest}{figures/crest.pdf}
+\newcommand{\PaperCoauthor}{}
+\newcommand{\PaperCoauthorDetail}{}
+\newcommand{\PaperTitle}{A shortest repeating word for the 3×3×3 cube}
+\newcommand{\PaperSubtitle}{The Devil’s number in two turn metrics}
+\newcommand{\PaperKeywords}{Devil’s number, Rubik’s Cube, Hamiltonian cycles, permutation groups}
+\newcommand{\PaperDate}{28 December 2026}
+\newcommand{\PaperEdition}{Revised preprint}
+\newcommand{\PaperRepository}{https://github.com/Eden-Eldith/Devils-Blunder}
+\newcommand{\PaperDOI}{}
+\newcommand{\PaperLicence}{}
+\newcommand{\PaperAssistance}{}
+% END PAPER METADATA
+\providecommand{\PaperAssets}{}
+\input{\PaperAssets paper-style}
+
+\DeclareMathOperator{\ord}{ord}
+\newcommand{\revision}[2]{\href{https://github.com/Eden-Eldith/Devils-Blunder/commit/#1}{\texttt{#2}}}
+\begin{document}
+
+\paperopening
+How short can a fixed block of turns be if repeating it must solve every legal scramble of a fixed-centre cube? Allowing the solved state to occur after any turn, we obtain 34,326,986,725,785,600 moves in both the quarter-turn and half-turn metrics. A block can cover at most 1,260 positions per offset. To attain this bound, we start from a certificate of 7,800 turn pairs and expand each protected edge into a path with the same product in the cube group. The seed reaches all 80 layers of the quotient. Attaching the remaining tiles preserves that product, so successive copies of the expanded block visit every position.
+\paperkeywords
+\frontheading{Statement of AI Contribution \& Methodology}
+This manuscript follows the derivation dated 25 December 2026 in \texttt{Proof.md}. The research session combined the author's Algebra Chess approach with AI-assisted development of the construction and its computational checks. ChatGPT prepared the manuscript and diagram from the research records. Gemini Neon reviewed the earlier manuscript and suggested clarifications to the exposition. The mathematical argument has not undergone external peer review or formal verification.
+\creditheading
+\textbf{P.C. O'Brien (Eden Eldith).} Research question, design of the Blunderbust board representation and Boolean predecessor method, and direction of the investigation.
+\toolheading
+The Python implementation uses NumPy for parallel move evaluation and SymPy for permutation groups. A separate cubie implementation works with pieces and orientations. A C++17 program with OpenMP replays the distinct local walks. The supplied scripts separate candidate search, certificate verification and local cycle replay.
+\clearpage
+\frontheading{The shortest repeating block}
+Fix the centres of a $3\times3\times3$ cube and disregard centre orientations. Choose one list of turns before seeing the scramble and repeat it unchanged. A solution counts after \emph{any individual turn}, including a turn inside a repetition. We ask for the minimum length of one block, regardless of how many repetitions a scramble requires.
+
+The quarter-turn metric (QTM) permits the twelve signed quarter turns. The half-turn metric (HTM) also permits the six half turns at unit cost.
+
+\begin{theorem}\label{thm:main}
+For the fixed-centre cube, the least block lengths in the two metrics are
+\[
+ D_{\mathrm{QTM}}=D_{\mathrm{HTM}}=34{,}326{,}986{,}725{,}785{,}600.
+\]
+A single block consisting entirely of quarter turns attains both minima.
+\end{theorem}
+
+The construction replaces a turn by a path that visits a whole region of the graph. The path must have the same product as the turn in the full cube group. Reaching the same vertex of the quotient alone leaves the next repetition undetermined.
+
+\section{Counting gives the lower bound}\label{sec:lower}
+Write products in execution order, so that $xy$ acts first by $x$, then by $y$. Let $G$ be the cube group, of order $43{,}252{,}003{,}274{,}489{,}856{,}000$. For a block of length $\ell$ and product $g$, let $p_i$ be its prefix of length $i$, with $p_0=1$. The prefixes of its infinite repetition have the form\source{count}
+\[
+ g^j p_i,\qquad 0\le i<\ell,\quad j\ge 0.
+\]
+A scramble $x$ requires the prefix $x^{-1}$. Each offset $i$ supplies at most $\ord(g)$ elements, so covering $G$ requires $\ell\,\ord(g)\ge |G|$. This inequality holds for \emph{any} allowed move set in $G$, including both QTM and HTM.
+
+\textbf{Maximum order.} For $n$ pieces of orientation modulus $m$, track triples of permutation parity, total orientation residue and order. Begin with $(0,0,1)$ at size zero. Extend a triple $(p,t,a)$ at size $n-k$ by a $k$-cycle of net orientation $j$ to obtain
+\[
+ \left((p+k-1)\bmod 2,\ (t+j)\bmod m,\
+ \operatorname{lcm}\!\left(a,\frac{km}{\gcd(m,j)}\right)\right).
+\]
+After $k$ applications the pieces return to their places with orientation shifted by $j$. Taking all $1\le k\le n$ and $0\le j<m$ therefore covers every cycle type. Keep zero final residue for corners $(8,3)$ and edges $(12,2)$. Combine orders by least common multiple only for equal parities. The maximum is $1{,}260$, attained by the seed below. Hence
+\[
+ \ell\ge N:=|G|/1{,}260=34{,}326{,}986{,}725{,}785{,}600.
+\]
+Every quarter turn is a legal HTM move. One QTM block of length $N$ will therefore settle both minima.
+
+\clearpage
+\section{A finite starting cycle}\label{sec:seed}
+The file \texttt{certificate.txt} contains $7{,}800$ turn pairs. Each starts with a signed $U$ or $R$ and ends with a signed $D$, $L$, $F$ or $B$. Let $h$ be the product of the seed and $H=\langle h\rangle$. The labelled graph on the $N$ right cosets in $H\backslash G$ has edges $Hx\xrightarrow{s}Hxs$. The seed closes at $H$ and its lift from the identity ends at $h$.
+
+Set $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Call the orbits $HxK$ \emph{tiles} and $HxA$ \emph{layers}. Their sizes may vary. Write $x_i$ for the prefix just before pair $i$. Table~\ref{tab:seed} gives the results of \texttt{independent.py}.
+
+\begin{table}[htbp]\centering\small
+\caption{Finite checks on the seed and its quotient.}\label{tab:seed}
+\begin{tabularx}{\linewidth}{@{}Yr@{}}\toprule
+Quantity & Result \\\midrule
+Order of $h$ & 1,260 \\
+Distinct tiles $Hx_i K$ & 7,800 \\
+Layers in the quotient & 80 \\
+Layers reached by the seed & 80 \\
+Fewest and most seed tiles in one layer & 7 and 157 \\
+Order of $K$ & 73,483,200 \\
+Order of $A$ & 21,119,142,223,872,000 \\
+\bottomrule\end{tabularx}\end{table}
+
+\textbf{Four vertices per face square.} If any two of $Hx,Hxs,Hxs^2,Hxs^3$ coincide for a quarter turn $s$, then $xs^kx^{-1}\in H$ for some $k\in\{1,2,3\}$. For odd $k$, square the element. In every case $xs^2x^{-1}\in H$. This involution would have to be $h^{630}$, the unique involution of $H$. But $h^{630}$ moves four stickers and $s^2$ moves twenty. Conjugation preserves the number moved.
+
+Each first edge thus visits two distinct vertices of its tile. The second edge leads to the next tile, including the return to the first. Distinctness of the $7{,}800$ tiles makes the seed a simple cycle.
+
+\textbf{Checking distinctness.} A collision between indices $i$ and $v$ requires $x_v=pk$ for some $p=h^jx_i$ and $k\in K$. For any address $a$ fixed by $K$, the preimages agree. With permutations evaluated as functions in our execution order,
+\[
+ (pk)^{-1}(a)=p^{-1}\bigl(k^{-1}(a)\bigr)=p^{-1}(a).
+\]
+The checker examines $9{,}828{,}000$ pairs $(i,j)$ and retains every matching $v$. For $v>i$, precisely 38 comparisons remain. None passes the exact test $p^{-1}x_v\in K$. Reversing the indices negates the exponent modulo $1{,}260$.
+
+\textbf{Checking coverage.} The set $E=\{1,3,5,7,21,23,28,30,32,34,48,50\}$ in the checker is invariant under $A$. Its orbit under $G$ has size $2{,}048=[G:A]$, so its stabiliser is $A$. The preimage of $E$ under $x$ identifies $xA$. Partition these preimages under the induced action of $H$ and mark the layer of every $x_i$. All 80 orbits are marked.
+
+\clearpage
+\section{A product-preserving cycle in any tile}\label{sec:tile}
+Norskog's construction uses nested subgroups and a cycle on the two-face subgroup.\source{norskog} In the quotient we also need control of the lift and a specified edge at which to cut the cycle.
+
+\begin{lemma}\label{lem:tile}
+In any tile, fix an edge $v\to vs$ for $s\in\{U,U^{-1},R,R^{-1}\}$. There is a Hamiltonian cycle of identity product containing this edge in one of its two directions. Cutting the edge gives a spanning path from $v$ to $vs$ of product $s$. Before the cut, every $U$- and $R$-square has two opposite selected edges.
+\end{lemma}
+\begin{proof}
+The corner permutation parity of $Hx$ is well defined because $h$ is a product of an even number of quarter turns. Let $K^+$ be the even subgroup of $K$. The stabiliser of $Hx$ in $K$ satisfies
+\[
+ S=x^{-1}Hx\cap K\ \le K^+,
+\]
+since conjugation preserves parity. Any two vertices of the same parity in the tile differ by an even element of $K$. Thus each parity class is a single $K^+$-orbit of size $|K^+|/|S|$, including when $S$ is nontrivial.
+
+\textbf{Generators.} For every $u\in\{U,U^{-1}\}$ and $r\in\{R,R^{-1}\}$, computations on 54 sticker addresses in \texttt{independent.py} give
+\[
+ |K^+|=36{,}741{,}600,\qquad
+ \langle ur,U^2\rangle=\langle ur,R^2\rangle=K^+,\qquad [K^+,K^+]=K^+.
+\]
+Each displayed generating pair lies in $K^+$ and generates a group of its full order. The checker also computes the derived subgroup of $\langle UR,R^2\rangle$ and checks that its order is unchanged.
+
+\textbf{Protecting an edge.} From each even vertex take $u$ and from each odd vertex take $r$. Every vertex has a unique predecessor. To protect $v\to vs$ on a $U$-square, take $u=s$ if $v$ is even. If $v$ is odd, take $u=s^{-1}$ so that the even vertex $vs$ points back to $v$. For an $R$-edge take $r=s$ at an odd starting vertex and $r=s^{-1}$ at an even one. The even vertices of each cycle form an orbit under $ur$. Every square of either face contains two opposite selected edges.
+
+\textbf{Joining cycles.} Protect a $U$-edge by switching only on $R$-squares, and conversely. A switch exchanges the destinations of the two selected edges. If they belong to different cycles, the exchange joins them (Figure~\ref{fig:switch}).
+
+Contract each initial cycle. Even vertices related by the square of the switching turn lie on the same face square, so their cycles coincide or are joined by an available switch. The contracted graph is connected because $ur$ and that squared turn generate $K^+$, transitive on the even vertices. Use one switch per edge of a spanning tree. Different squares of the switching face are disjoint, and each tree edge joins two still separate components. The resulting cycle retains two opposite selected edges on every square of either face.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.91\linewidth]{figures/switch.pdf}
+\caption{Changing $A\to B$ and $C\to D$ to $A\to D$ and $C\to B$ joins two cycles. The curved paths stay fixed.}\label{fig:switch}
+\end{figure}
+\FloatBarrier
+\textbf{Displacement of the lift.} Choose a representative $t_v$ of each vertex $v$. For a path of product $b$ from $v$ to $w$, define $d(v,b)$ modulo $1{,}260$ by
+\[
+ t_v b=h^{d(v,b)}t_w.
+\]
+The exponent is unique modulo the order of $h$. Displacements add along paths and change sign on reversal. For $k\in K^+$ define
+\[
+ V(k)=\sum_{v\ \mathrm{even}}d(v,k).
+\]
+Since $k$ permutes the even vertices, we have
+\[
+ V(kk')=\sum_{v\ \mathrm{even}}\bigl(d(v,k)+d(vk,k')\bigr)=V(k)+V(k').
+\]
+This homomorphism has abelian target, so it kills every commutator. Perfectness of $K^+$ gives $V=0$. In particular $V(ur)=0$. Pairing each even-to-odd step with its following odd-to-even step shows that this is the total displacement of the original cycle cover.
+
+\textbf{Invariance under a switch.} In Figure~\ref{fig:switch}, write $s$ for the signed switching turn around $A,B,C,D$ and $d_{XY}$ for displacement along the directed edge $X\to Y$. The old edges use $s$ and the new ones use $s^{-1}$. Reversing the new edges gives
+\[
+ (d_{AB}+d_{CD})-(d_{AD}+d_{CB})
+ =d_{AB}+d_{BC}+d_{CD}+d_{DA}
+ =d(A,s^4)\equiv0\pmod{1{,}260}.
+\]
+Thus the final closed cycle has zero displacement. Its label product $b$ satisfies $t_v b=t_v$, so $b=1$ in $G$.
+
+\textbf{Cutting in either direction.} If the protected edge runs from $v$ to $vs$, the rest of the cycle has product $s^{-1}$. Reverse that path to obtain product $s$. If the protected edge runs from $vs$ to $v$, the remaining path already goes from $v$ to $vs$, and $s^{-1}\operatorname{prod}(P)=1$ gives $\operatorname{prod}(P)=s$. Both paths visit every vertex of the tile once.
+\end{proof}
+\clearpage
+\section{Expanding the seed and attaching the remaining tiles}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Replace the first turn of each seed pair by the spanning path of Lemma~\ref{lem:tile}. The seed tiles are disjoint, so the paths and the unchanged inter-tile moves form one simple cycle. Its product at the original starting boundary is still $h$.
+
+\textbf{A forest in each layer.} Form a directed graph on tiles using only forward $D$ and forward $L$ as connectors from any vertex. Within each tile all of $K$ is available. Since $K,D,L$ generate $A$ and each inverse connector can be realised by three positive turns, the graph is strongly connected. Each layer has at least one filled seed tile by Section~\ref{sec:seed}. Start a multi-source breadth-first traversal at all those tiles to obtain a spanning forest directed away from the roots.
+
+\textbf{Signed substitutions.} For a forward $D$ connection, choose an available selected edge $v\to vu$ on the corresponding $U$-square, with $u\in\{U,U^{-1}\}$ in the current cycle direction. Since $D$ commutes with $U$, all four vertices of this square lead under $D$ to the same child tile. Replace the selected edge by
+\[
+ v\xrightarrow{D}vD\xrightarrow{\ P_u\ }vDu=vuD\xrightarrow{D^{-1}}vu,
+ \qquad D\,\operatorname{prod}(P_u)\,D^{-1}=DuD^{-1}=u.
+\]
+Here $P_u$ is the spanning path given by Lemma~\ref{lem:tile} in the fresh child. The only new vertices are exactly those of that tile. For a forward $L$ connection use an $R$-square and $r\in\{R,R^{-1}\}$. The same calculation gives $LrL^{-1}=r$.
+
+\textbf{Availability.} Each root or newly attached tile loses just its protected internal edge on admission. At least one selected edge therefore survives on every square. Each $U$-square can be asked for at most one outgoing edge because all its forward $D$ connections reach the same child and the forest assigns each child only once. The same holds for $R$-squares and forward $L$. Cuts on one face leave the other face's edges intact. This explains the restriction to forward connectors.
+
+\textbf{Lifting the final cycle.} After the forest is exhausted, one cycle passes through all $N$ vertices. Every substitution preserved the full product $h$. Its prefixes $p_0,\ldots,p_{N-1}$ give one representative per right coset of $H$. Consequently
+\[
+ G=\{h^jp_i:0\le j<1{,}260,\ 0\le i<N\},
+\]
+with no repetitions among the displayed pairs. Repeating the block visits every position before returning to the identity, so every initial scramble reaches solved. The cycle uses $N$ quarter turns and attains the common lower bound of Section~\ref{sec:lower}.
+\end{proof}
+
+\section{Deterministic expansion prescription}
+Retain the given seed order and the starting boundary. Represent each vertex by the lexicographically least 54-image permutation in its $H$-coset, using the address order of \texttt{independent.py}. Order tiles and cycles by their least vertex, squares by their sorted vertices and undirected edges by their sorted endpoints. Use the move order
+\[
+ U,\ U^{-1},\ R,\ R^{-1},\ D,\ L,\ F,\ B.
+\]
+A free sign is positive. The signs of the seed turns are fixed by the certificate.
+
+\textbf{Inside each tile.} Start the breadth-first tree at the least contracted cycle. Process equal-depth vertices in the specified order, resolving ties by move order. For a pair of contracted cycles retain the least witnessing square. Apply the tree switches in breadth-first order and orient the path as in Lemma~\ref{lem:tile}.
+
+\textbf{Between tiles.} Process the seed roots and each succeeding breadth-first level in tile order. For each new child take the first eligible parent in that order. If the same parent reaches that child via both $D$ and $L$, choose $D$ first. Only after choosing the connector take its least witnessing face square. Use the least available selected edge on that square in the current cycle direction. Insert children in breadth-first order, breaking ties for a given parent by child order.
+
+These rules depend only on the seed and group. The seed is a compact specification together with these rules. The implementation neither materialises the expanded block nor provides practical random access to its turns.
+
+\section{Computational scope and provenance}
+The tensor implementation uses six $3\times3$ address boards and 18 exact turn operators. It batches all 18 successors of every seed prefix. The board masks and Boolean predecessor calculation come from P.C. O'Brien's Algebra Chess framework, Blunderbust. The candidate generator samples alternating words and screens their products. One successful witness suffices because the lower bound already covers every legal word.
+
+The repository's earlier exploratory 80-layer path and its closing-cost estimate play no part in this proof. The present seed defines its own $h$ and quotient. The first tile has trivial stabiliser and $73{,}483{,}200$ vertices. The Boolean predecessor calculation produces $349{,}919$ switches on $349{,}920$ initial cycles. The independent checker uses a second representation of the moves to verify the finite conditions.
+
+\subsection{Local walks for all seed tiles}
+Each walker input is determined by a stabiliser generator and the signed protected turn. Grouping by this pair gives 226 distinct inputs. The generator compares the complete binary inputs and assigns every seed index exactly once. Every walk returned to the starting cube element after visiting each quotient vertex once. Table~\ref{tab:walks} counts each distinct walk once.
+\begin{table}[htbp]\centering\small
+\caption{Traversal counts before cutting the protected edge.}\label{tab:walks}
+\begin{tabular}{@{}rrrr@{}}\toprule
+Stabiliser order & Seed tiles & Inputs & Vertices walked\\\midrule
+1 & 4,902 & 4 & 293,932,800\\
+3 & 2,754 & 80 & 1,959,552,000\\
+5 & 144 & 142 & 2,086,922,880\\\midrule
+Total & 7,800 & 226 & 4,340,407,680\\\bottomrule
+\end{tabular}\end{table}
+
+Weighting each walk by the number of tiles that share its input gives 429,788,540,160 represented vertices. The proof for arbitrary tiles and the forest construction supply the rest of the argument.
+
+\FloatBarrier
+\clearpage
+\subsection{Research correspondence and repository history}
+The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/a2906ff0f4cbbc78e57098e84d0cdbe858f57105/docs/research-excerpts.md}{selected research correspondence} records the original conjecture, the proposal to represent each face as a chessboard, and the request to batch individual moves as tensors. The conversation export records delivery of two files at \textbf{06:14:33 UTC on 25 December 2026}, \texttt{Devils-Algorithm-Proof.md} and \texttt{Algebra-Chess-Devils-Algorithm.zip}. Its delivery entry gives their names and time. It contains no file contents from which to establish byte identity with the later repository versions.
+
+The derivation in \texttt{Proof.md} is dated 25 December 2026. The first commit containing that file also contains \texttt{certificate.txt} and \texttt{independent.py}. Table~\ref{tab:history} gives the timestamps recorded in the GitHub history. The repository was private at the time of the check. Neither the chat delivery nor the Git history establishes a public release date.
+
+\begin{table}[htbp]\centering\small
+\caption{Selected commits in December 2026. Each identifier links to the complete revision.}\label{tab:history}
+\begin{tabularx}{\linewidth}{@{}llY@{}}\toprule
+Date and time (UTC) & Commit & Recorded change\\\midrule
+26 Dec 13:57:15 & \revision{dfacb433119e402076a55c45f6c02633a5abeb6c}{dfacb433} & Proof, seed, tensor code and independent checker\\
+27 Dec 01:27:28 & \revision{5e996668a37fe385f757075ab453f13453d7e9f1}{5e996668} & Five scalar tile replays and certificate results\\
+27 Dec 01:58:37 & \revision{7173704b6c33dbf8d2a458b99c9aedb21bb3008b}{7173704b} & Batch walks for 226 inputs covering all 7,800 seed tiles\\
+28 Dec 14:42:54 & \revision{42f713c9e5ad8d8ab9b6274419e9666fbece6f86}{42f713c9} & Illustrated guide and stronger verifier checks\\
+28 Dec 14:47:13 & \revision{18e3e731c4f17380bed82a89efd88641d5c27d93}{18e3e731} & Merge of the documentation and verifier updates\\
+\bottomrule\end{tabularx}
+\end{table}
+\FloatBarrier
+\frontheading{Concurrent work}
+Tseng reports a quarter-turn construction at the same lower bound using a cyclic subgroup of order $1{,}260$ and joining 80 quotient components.\source{tseng} The comparison is confined to the abstract. Here the quarter-turn witness and the move-set-independent counting argument together establish the result in both metrics.
+
+\frontheading{Data and research materials}
+The repository includes the seed, search program, proof and replay records. From its root, run \texttt{python independent.py} to check Table~\ref{tab:seed}. Run \texttt{sh check.sh} for the tensor scan, independent checks and first tile. Run \texttt{sh extra-checks/batch.sh} to regenerate the results behind Table~\ref{tab:walks} and compare both CSV files byte for byte with the saved records.
+
+These computations check the finite inputs and the local walks. Lemma~\ref{lem:tile} and the forest construction extend the result to every tile. Preserving the full group product at each step lets a single block of $34{,}326{,}986{,}725{,}785{,}600$ turns cover all scrambles under repetition.
+\paperreferences
+\end{document}
