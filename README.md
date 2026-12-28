@@ -4,6 +4,8 @@
 
 [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Illustrated walkthrough](docs/guide.md) · [Proof and deterministic expansion](Proof.md) · [Seed certificate](certificate.txt) · [Recorded checks](replay.log)
 
+[Research correspondence, 25–26 December 2026](docs/research-excerpts.md) · [Selected excerpts in JSON](docs/research-excerpts.json)
+
 ![From 7,800 seed pairs to one cycle through the quotient](docs/construction.svg)
 
 The 15,600-turn seed specifies the block together with the expansion rules. The central trick is to replace a single turn with a path through a whole tile that leaves the cube in exactly the same position as that turn. The full block is defined implicitly. This repository contains the derivation dated 25 December 2026 and reproducible finite checks. The proof has not been peer reviewed or formally verified.

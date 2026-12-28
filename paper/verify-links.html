@@ -3,13 +3,15 @@
 <title>Source link checklist</title><style>
 :root{color-scheme:light dark}body{font:1rem/1.5 system-ui,sans-serif;max-width:58rem;margin:2rem auto;padding:0 1rem}
 h1{font-size:1.45rem}ul{list-style:none;padding:0}li{display:flex;align-items:start;gap:.8rem;padding:.7rem 0;border-bottom:1px solid #8888}
-input{margin-top:.4rem}button{font:inherit;margin:.2rem .3rem .2rem 0}a,small{overflow-wrap:anywhere}small{display:block}a:visited{color:#9869b6}
+input{margin-top:.4rem}button{font:inherit;margin:.2rem .3rem .2rem 0}a,small{overflow-wrap:anywhere}small{display:block}body{background:#fff;color:#151515}a{color:#154a91}a:visited{color:#653780}
+@media(prefers-color-scheme:dark){body{background:#131619;color:#f5f5f5}a{color:#9bcaff}a:visited{color:#dab6ff}}
 </style><h1>Source links · A shortest repeating word for the 3×3×3 cube – The Devil’s number in two turn metrics</h1>
 <p>Open each link and check that it works and points to the intended work, passage or recording. Tick it after checking. PDF page numbers count from the cover.</p>
-<p><button id="all">Open all links</button><button id="unchecked">Open unchecked</button><button id="reset">Reset checkboxes</button></p>
-<p aria-live="polite">Checked <span id="count">0</span> of 11 links</p>
+<p><button id="unchecked">Open first unchecked link</button><button id="reset">Reset checkboxes</button></p>
+<p aria-live="polite">Checked <span id="count">0</span> of 12 links</p>
 <ul><li><input type="checkbox" aria-label="Checked 0009-0007-3961-1182"><div><a href="https://orcid.org/0009-0007-3961-1182" target="_blank" rel="noopener noreferrer">0009-0007-3961-1182</a><small>PDF p. 1</small><small>https://orcid.org/0009-0007-3961-1182</small></div></li>
 <li><input type="checkbox" aria-label="Checked https://github.com/Eden-Eldith/Devils-Blunder"><div><a href="https://github.com/Eden-Eldith/Devils-Blunder" target="_blank" rel="noopener noreferrer">https://github.com/Eden-Eldith/Devils-Blunder</a><small>PDF p. 1</small><small>https://github.com/Eden-Eldith/Devils-Blunder</small></div></li>
+<li><input type="checkbox" aria-label="Checked selected research correspondence"><div><a href="https://github.com/Eden-Eldith/Devils-Blunder/blob/a2906ff0f4cbbc78e57098e84d0cdbe858f57105/docs/research-excerpts.md" target="_blank" rel="noopener noreferrer">selected research correspondence</a><small>PDF p. 10</small><small>https://github.com/Eden-Eldith/Devils-Blunder/blob/a2906ff0f4cbbc78e57098e84d0cdbe858f57105/docs/research-excerpts.md</small></div></li>
 <li><input type="checkbox" aria-label="Checked dfacb433"><div><a href="https://github.com/Eden-Eldith/Devils-Blunder/commit/dfacb433119e402076a55c45f6c02633a5abeb6c" target="_blank" rel="noopener noreferrer">dfacb433</a><small>PDF p. 10</small><small>https://github.com/Eden-Eldith/Devils-Blunder/commit/dfacb433119e402076a55c45f6c02633a5abeb6c</small></div></li>
 <li><input type="checkbox" aria-label="Checked 5e996668"><div><a href="https://github.com/Eden-Eldith/Devils-Blunder/commit/5e996668a37fe385f757075ab453f13453d7e9f1" target="_blank" rel="noopener noreferrer">5e996668</a><small>PDF p. 10</small><small>https://github.com/Eden-Eldith/Devils-Blunder/commit/5e996668a37fe385f757075ab453f13453d7e9f1</small></div></li>
 <li><input type="checkbox" aria-label="Checked 7173704b"><div><a href="https://github.com/Eden-Eldith/Devils-Blunder/commit/7173704b6c33dbf8d2a458b99c9aedb21bb3008b" target="_blank" rel="noopener noreferrer">7173704b</a><small>PDF p. 10</small><small>https://github.com/Eden-Eldith/Devils-Blunder/commit/7173704b6c33dbf8d2a458b99c9aedb21bb3008b</small></div></li>
@@ -22,10 +24,15 @@ input{margin-top:.4rem}button{font:inherit;margin:.2rem .3rem .2rem 0}a,small{ov
 <script>
 const items = Array.from(document.querySelectorAll('li'));
 function tick(item) { return item.querySelector('input'); }
-function update() { document.querySelector('#count').textContent = items.filter(item => tick(item).checked).length; }
-function openLinks(selection) { selection.forEach(item => window.open(item.querySelector('a').href, '_blank', 'noopener,noreferrer')); }
-document.querySelector('#all').onclick = () => openLinks(items);
-document.querySelector('#unchecked').onclick = () => openLinks(items.filter(item => !tick(item).checked));
+function update() {
+  const checked = items.filter(item => tick(item).checked).length;
+  document.querySelector('#count').textContent = checked;
+  document.querySelector('#unchecked').disabled = checked === items.length;
+}
+document.querySelector('#unchecked').onclick = () => {
+  const next = items.find(item => !tick(item).checked);
+  if (next) next.querySelector('a').click();
+};
 document.querySelector('#reset').onclick = () => { items.forEach(item => { tick(item).checked=false; }); update(); };
 document.addEventListener('change', update); update();
 </script></html>

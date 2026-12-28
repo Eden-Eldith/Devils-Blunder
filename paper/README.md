@@ -2,13 +2,13 @@
 
 P.C. O'Brien (Eden Eldith) · Revised preprint · 28 December 2026
 
-Theorem 1 gives a minimum of 34,326,986,725,785,600 turns per block in both QTM and HTM. Lemma 1 proves the product-preserving substitution used to reach the bound. Table 3 links the GitHub history of the proof, certificate and verification code.
+Theorem 1 gives a minimum of 34,326,986,725,785,600 turns per block in both QTM and HTM. Lemma 1 proves the product-preserving substitution used to reach the bound. Section 6.2 distinguishes the chat delivery on 25 December 2026 at 06:14:33 UTC from the private Git import. Table 3 links the GitHub history of the proof, certificate and verification code.
 
 [Read the paper](main.pdf) · [Edit the manuscript](main.tex) · [Bibliography](references.bib)
 
 ## Rebuild
 
-From this folder, run `sh build.sh` with a full TeX Live installation and Python with PyMuPDF 1.23.6 or later. The script runs pdfLaTeX, BibTeX and two more pdfLaTeX passes to produce main.pdf. The last step generates verify-links.html, an initially unticked checklist. To rebuild just the PDF, run the following.
+From this folder, run `sh build.sh` with a full TeX Live installation and Python with PyMuPDF 1.23.6 or later. The script runs pdfLaTeX, BibTeX and two more pdfLaTeX passes to produce main.pdf. The last step generates verify-links.html, an initially unticked checklist. Each click opens one link. Tick it after checking the destination, then open the next unchecked link. To rebuild just the PDF, run the following.
 
 ```sh
 pdflatex -interaction=nonstopmode -halt-on-error main.tex

@@ -104,19 +104,25 @@ def write_checklist(document, output):
 <title>Source link checklist</title><style>
 :root{color-scheme:light dark}body{font:1rem/1.5 system-ui,sans-serif;max-width:58rem;margin:2rem auto;padding:0 1rem}
 h1{font-size:1.45rem}ul{list-style:none;padding:0}li{display:flex;align-items:start;gap:.8rem;padding:.7rem 0;border-bottom:1px solid #8888}
-input{margin-top:.4rem}button{font:inherit;margin:.2rem .3rem .2rem 0}a,small{overflow-wrap:anywhere}small{display:block}a:visited{color:#9869b6}
+input{margin-top:.4rem}button{font:inherit;margin:.2rem .3rem .2rem 0}a,small{overflow-wrap:anywhere}small{display:block}body{background:#fff;color:#151515}a{color:#154a91}a:visited{color:#653780}
+@media(prefers-color-scheme:dark){body{background:#131619;color:#f5f5f5}a{color:#9bcaff}a:visited{color:#dab6ff}}
 </style><h1>Source links · ${title}</h1>
 <p>Open each link and check that it works and points to the intended work, passage or recording. Tick it after checking. PDF page numbers count from the cover.</p>
-<p><button id="all">Open all links</button><button id="unchecked">Open unchecked</button><button id="reset">Reset checkboxes</button></p>
+<p><button id="unchecked">Open first unchecked link</button><button id="reset">Reset checkboxes</button></p>
 <p aria-live="polite">Checked <span id="count">0</span> of ${total} links</p>
 <ul>${rows}</ul>
 <script>
 const items = Array.from(document.querySelectorAll('li'));
 function tick(item) { return item.querySelector('input'); }
-function update() { document.querySelector('#count').textContent = items.filter(item => tick(item).checked).length; }
-function openLinks(selection) { selection.forEach(item => window.open(item.querySelector('a').href, '_blank', 'noopener,noreferrer')); }
-document.querySelector('#all').onclick = () => openLinks(items);
-document.querySelector('#unchecked').onclick = () => openLinks(items.filter(item => !tick(item).checked));
+function update() {
+  const checked = items.filter(item => tick(item).checked).length;
+  document.querySelector('#count').textContent = checked;
+  document.querySelector('#unchecked').disabled = checked === items.length;
+}
+document.querySelector('#unchecked').onclick = () => {
+  const next = items.find(item => !tick(item).checked);
+  if (next) next.querySelector('a').click();
+};
 document.querySelector('#reset').onclick = () => { items.forEach(item => { tick(item).checked=false; }); update(); };
 document.addEventListener('change', update); update();
 </script></html>"""
