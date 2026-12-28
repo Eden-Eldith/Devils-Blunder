@@ -2,7 +2,7 @@
 
 **How short can a fixed list of turns be if repeating it must solve every legal 3×3×3 scramble?** The construction gives **34,326,986,725,785,600 turns per block** in both the quarter-turn and half-turn metrics. The cube can pass through solved anywhere in a repetition.
 
-[Illustrated walkthrough](docs/guide.md) · [Proof and deterministic expansion](Proof.md) · [Seed certificate](certificate.txt) · [Recorded checks](replay.log)
+[Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Illustrated walkthrough](docs/guide.md) · [Proof and deterministic expansion](Proof.md) · [Seed certificate](certificate.txt) · [Recorded checks](replay.log)
 
 ![From 7,800 seed pairs to one cycle through the quotient](docs/construction.svg)
 
