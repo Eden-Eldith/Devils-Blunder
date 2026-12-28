@@ -1,4 +1,6 @@
 """Algebra Chess transfer: Boolean pull on product factors, integer witness selection."""
+if not __debug__:
+    raise SystemExit("Verification requires assertions. Remove -O or PYTHONOPTIMIZE.")
 from cube import *
 from pathlib import Path
 # Use R as the protected face and U as the switched face.

@@ -2,6 +2,8 @@
 Structure used instead of Schreier-Sims:
   A=<U,R,D,L> : cosets xA are read off the 12 edge flips (F/B-flip convention)
   K=<U,R>     : 6 corners x 7 edges; corner part enumerated by BFS, edges = S7, parities tied."""
+if not __debug__:
+    raise SystemExit("Verification requires assertions. Remove -O or PYTHONOPTIMIZE.")
 import sys, numpy as np
 from math import gcd
 from collections import Counter
@@ -39,13 +41,18 @@ def order(a):
     while x!=I:x=mul(x,a);n+=1
     return n
 assert order(g)==1260; assert order(mul(M['R'],M['U']))==105
-w=open(sys.argv[1]).read().split(); assert len(w)==15600
+from pathlib import Path
+if len(sys.argv) < 2:
+    raise SystemExit("Usage: python extra-checks/cubie_check.py certificate.txt")
+w = Path(sys.argv[1]).read_text(encoding="ascii").split()
+assert len(w) == 15600
 mv={f+s:(pw(M[f],3) if s else M[f]) for f in M for s in("","'")}
 roots=[];h=I
 for i,t in enumerate(w):
     assert t[0] in('FBDL' if i%2 else 'UR')
     if i%2==0:roots.append(h)
     h=mul(h,mv[t])
+assert order(h) == 1260
 print('order of h',order(h))
 def par(p):return sum(p[i]>p[j] for i in range(len(p)) for j in range(i+1,len(p)))%2
 # ---- K structure
@@ -63,6 +70,7 @@ ec=cor(I);CU,CR=cor(M['U']),cor(M['R'])
 C=bfs([CU,CR],cm,ec); em=lambda a,b:tuple(a[i] for i in b)
 EK=bfs([M['U'][2],M['R'][2]],em,I[2])
 assert all(M[m][3]==I[3] for m in 'URDL')
+assert (len(C), len(EK)) == (29160, 5040)
 print('corner part',len(C),'edge part',len(EK),'|K|=',len(C)*len(EK)//2)
 def cpow(a,n):
     r=ec
@@ -88,6 +96,7 @@ while True:
     D=bfs(gens,cm,ec);new=[c for d in gens for g in(g1,g2) if (c:=cm(cm(cinv(g),d),g)) not in D]
     if not new:break
     gens.append(new[0])
+assert D == Cp
 print('corner K+',len(Cp),'its commutator subgroup',len(D),'(edge part A7 is perfect)')
 def inK(a):
     return all(a[0][i]==i and a[1][i]==0 for i in fc) and all(a[2][i]==i for i in fe) and a[3]==I[3] and cor(a) in C and par(a[0])==par(a[2])
@@ -110,6 +119,7 @@ for v in product((0,1),repeat=12):
     while v not in lab:lab[v]=n;v=act(v)
     n+=1
 c=Counter(lab[flip(x)] for x in roots)
+assert len(lab) == 2048 and n == len(c) == 80
 print('flip patterns',len(lab),'layers',n,'touched',len(c),'min/max',min(c.values()),max(c.values()))
 # ---- tiles: x_v = h^j x_i k. K leaves slots fc, fe alone, so contents of those slots must agree.
 key={}

@@ -1,16 +1,34 @@
-# Algebra Chess • minimum repeating cube word
+# Devils-Blunder
 
-Read **Proof.md** for the argument and the deterministic expansion. **certificate.txt** is the 15,600-turn seed, not the final word. Its SHA-256 is eb36952205413d39c7ec301dd0a8da8f12bd6b2239e266b1f380fe1dc62533e1.
+**How short can a fixed list of turns be if repeating it must solve every legal 3×3×3 scramble?** The construction gives **34,326,986,725,785,600 turns per block** in both the quarter-turn and half-turn metrics. The cube can pass through solved anywhere in a repetition.
+
+[Illustrated walkthrough](docs/guide.md) · [Proof and deterministic expansion](Proof.md) · [Seed certificate](certificate.txt) · [Recorded checks](replay.log)
+
+![From 7,800 seed pairs to one cycle through the quotient](docs/construction.svg)
+
+The 15,600-turn seed specifies the block together with the expansion rules. The central trick is to replace a single turn with a path through a whole tile that leaves the cube in exactly the same position as that turn. The full block is defined implicitly. This repository contains the derivation dated 25 December 2026 and reproducible finite checks. The proof has not been peer reviewed or formally verified.
 
 ## Verify
 
-Use Python 3.10+ with NumPy and SymPy. Run without -O so assertions are active. Tested with NumPy 2.3.5 and SymPy 1.14.0. From this folder run:
+For the shortest independent route, use Python 3.11 or 3.12 with the tested versions below. Run from the repository root with assertions enabled.
 
-    python tensors.py
-    python independent.py
-    python first_tile.py
+```sh
+python -m pip install -r requirements.txt
+python independent.py
+```
 
-The equivalent shell command is `sh check.sh`. The most important check is independent.py, which takes only the seed as data. It uses a second implementation of the turns. A passing run validates the finite inputs to the proof, not every statement of the proof. See replay.log for recorded results.
+Look for 80 layers reached, zero collisions and the final length above. The checker reads only the seed as external data. Its SHA-256 is `eb36952205413d39c7ec301dd0a8da8f12bd6b2239e266b1f380fe1dc62533e1`.
+
+| To reproduce | Command |
+| --- | --- |
+| Tensor scan, independent check and first tile | `sh check.sh` |
+| Validate the saved CSVs against the seed and scalar log | `python extra-checks/verify_batch.py extra-checks certificate.txt` |
+| Regenerate all 226 walks with C++17 and OpenMP | `sh extra-checks/batch.sh` |
+| Rebuild five SVG figures from the seed and recorded results | `python docs/figures.py` |
+
+![Seed tile counts, distinct inputs and physical visits grouped by stabiliser order](docs/orders.svg)
+
+### What each program checks
 
 - cube.py and tensors.py construct 18 move tensors on six face boards, execute a parallel prefix scan, and evaluate every legal turn on each seed prefix. The two original mask functions are from Blunderbust under LICENSE-Blunderbust.
 - independent.py computes the order bound and group facts. It performs 9,828,000 root/exponent comparisons against a sorted array of signatures, then exact subgroup checks for the remaining candidates. All 80 layers and 7,800 distinct tiles are required.

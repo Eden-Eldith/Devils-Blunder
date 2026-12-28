@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 310" role="img">
+  <title>Which turns link consecutive seed tiles?</title>
+  <desc>The second move of each pair is a connector. A prime marks an inverse turn.</desc>
+  <rect x="0" y="0" width="960" height="310" fill="#f8fbfc" />
+  <text x="32" y="43" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="27" text-anchor="start" font-weight="bold">Which turns link consecutive seed tiles?</text>
+  <text x="32" y="74" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">The second move of each pair is a connector. A prime marks an inverse turn.</text>
+  <rect x="48" y="132.17303822937626" width="76" height="117.82696177062374" fill="#00796f" />
+  <text x="86" y="122.17303822937626" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="normal">976</text>
+  <text x="86" y="281" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="bold">B</text>
+  <rect x="159" y="130.36217303822937" width="76" height="119.63782696177063" fill="#b44921" />
+  <text x="197" y="120.36217303822937" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="normal">991</text>
+  <text x="197" y="281" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="bold">B'</text>
+  <rect x="270" y="131.93158953722335" width="76" height="118.06841046277665" fill="#00796f" />
+  <text x="308" y="121.93158953722335" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="normal">978</text>
+  <text x="308" y="281" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="bold">D</text>
+  <rect x="381" y="130.24144869215291" width="76" height="119.75855130784709" fill="#b44921" />
+  <text x="419" y="120.24144869215291" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="normal">992</text>
+  <text x="419" y="281" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="bold">D'</text>
+  <rect x="492" y="132.17303822937626" width="76" height="117.82696177062374" fill="#00796f" />
+  <text x="530" y="122.17303822937626" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="normal">976</text>
+  <text x="530" y="281" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="bold">F</text>
+  <rect x="603" y="136.63983903420524" width="76" height="113.36016096579476" fill="#b44921" />
+  <text x="641" y="126.63983903420524" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="normal">939</text>
+  <text x="641" y="281" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="bold">F'</text>
+  <rect x="714" y="134.82897384305835" width="76" height="115.17102615694165" fill="#00796f" />
+  <text x="752" y="124.82897384305835" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="normal">954</text>
+  <text x="752" y="281" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="bold">L</text>
+  <rect x="825" y="130.0" width="76" height="120.0" fill="#b44921" />
+  <text x="863" y="120.0" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="normal">994</text>
+  <text x="863" y="281" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="bold">L'</text>
+</svg>

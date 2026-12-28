@@ -1,4 +1,6 @@
 """Batch every action on every certificate prefix with a sparse permutation tensor."""
+if not __debug__:
+    raise SystemExit("Verification requires assertions. Remove -O or PYTHONOPTIMIZE.")
 from cube import *
 from pathlib import Path
 from bb_masks import bitboard_from_squares as bits

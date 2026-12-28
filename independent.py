@@ -1,6 +1,8 @@
 """Independent checker: explicit disjoint cycles, no geometric move builder.
 Computes every possible exponent on all 7,800 roots; K membership by BSGS.
 Run without -O. Products are read left to right."""
+if not __debug__:
+    raise SystemExit("Verification requires assertions. Remove -O or PYTHONOPTIMIZE.")
 from sympy.combinatorics import Permutation as P, PermutationGroup as Group
 from pathlib import Path
 from collections import Counter

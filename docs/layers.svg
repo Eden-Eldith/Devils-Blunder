@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img">
+  <title>All 80 layers contain a starting tile</title>
+  <desc>Seed tiles per layer, ranked from largest to smallest. Each bar represents one layer.</desc>
+  <rect x="0" y="0" width="960" height="350" fill="#f8fbfc" />
+  <text x="32" y="43" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="27" text-anchor="start" font-weight="bold">All 80 layers contain a starting tile</text>
+  <text x="32" y="74" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="normal">Seed tiles per layer, ranked from largest to smallest. Each bar represents one layer.</text>
+  <text x="68" y="301.0" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="end" font-weight="normal">0</text>
+  <rect x="80" y="295.0" width="850" height="1" fill="#dce7ed" />
+  <text x="68" y="255.0" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="end" font-weight="normal">40</text>
+  <rect x="80" y="249.0" width="850" height="1" fill="#dce7ed" />
+  <text x="68" y="209.0" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="end" font-weight="normal">80</text>
+  <rect x="80" y="203.0" width="850" height="1" fill="#dce7ed" />
+  <text x="68" y="163.0" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="end" font-weight="normal">120</text>
+  <rect x="80" y="157.0" width="850" height="1" fill="#dce7ed" />
+  <text x="68" y="117.0" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="end" font-weight="normal">160</text>
+  <rect x="80" y="111.0" width="850" height="1" fill="#dce7ed" />
+  <rect x="82.0" y="114.45000000000002" width="8" height="180.54999999999998" fill="#00796f" />
+  <rect x="92.6" y="130.55" width="8" height="164.45" fill="#00796f" />
+  <rect x="103.2" y="136.3" width="8" height="158.7" fill="#00796f" />
+  <rect x="113.8" y="144.35000000000002" width="8" height="150.64999999999998" fill="#00796f" />
+  <rect x="124.4" y="146.65" width="8" height="148.35" fill="#00796f" />
+  <rect x="135.0" y="146.65" width="8" height="148.35" fill="#00796f" />
+  <rect x="145.6" y="147.8" width="8" height="147.2" fill="#00796f" />
+  <rect x="156.2" y="147.8" width="8" height="147.2" fill="#00796f" />
+  <rect x="166.8" y="148.95000000000002" width="8" height="146.04999999999998" fill="#00796f" />
+  <rect x="177.39999999999998" y="150.10000000000002" width="8" height="144.89999999999998" fill="#00796f" />
+  <rect x="188.0" y="151.25" width="8" height="143.75" fill="#00796f" />
+  <rect x="198.6" y="153.55" width="8" height="141.45" fill="#00796f" />
+  <rect x="209.2" y="153.55" width="8" height="141.45" fill="#00796f" />
+  <rect x="219.79999999999998" y="157.0" width="8" height="138.0" fill="#00796f" />
+  <rect x="230.4" y="158.15" width="8" height="136.85" fill="#00796f" />
+  <rect x="241.0" y="159.3" width="8" height="135.7" fill="#00796f" />
+  <rect x="251.6" y="160.45000000000002" width="8" height="134.54999999999998" fill="#00796f" />
+  <rect x="262.2" y="161.60000000000002" width="8" height="133.39999999999998" fill="#00796f" />
+  <rect x="272.79999999999995" y="161.60000000000002" width="8" height="133.39999999999998" fill="#00796f" />
+  <rect x="283.4" y="161.60000000000002" width="8" height="133.39999999999998" fill="#00796f" />
+  <rect x="294.0" y="161.60000000000002" width="8" height="133.39999999999998" fill="#00796f" />
+  <rect x="304.6" y="162.75" width="8" height="132.25" fill="#00796f" />
+  <rect x="315.2" y="162.75" width="8" height="132.25" fill="#00796f" />
+  <rect x="325.79999999999995" y="163.9" width="8" height="131.1" fill="#00796f" />
+  <rect x="336.4" y="163.9" width="8" height="131.1" fill="#00796f" />
+  <rect x="347.0" y="163.9" width="8" height="131.1" fill="#00796f" />
+  <rect x="357.59999999999997" y="165.05" width="8" height="129.95" fill="#00796f" />
+  <rect x="368.2" y="165.05" width="8" height="129.95" fill="#00796f" />
+  <rect x="378.8" y="166.20000000000002" width="8" height="128.79999999999998" fill="#00796f" />
+  <rect x="389.4" y="166.20000000000002" width="8" height="128.79999999999998" fill="#00796f" />
+  <rect x="400.0" y="167.35000000000002" width="8" height="127.64999999999999" fill="#00796f" />
+  <rect x="410.59999999999997" y="168.5" width="8" height="126.49999999999999" fill="#00796f" />
+  <rect x="421.2" y="169.65" width="8" height="125.35" fill="#00796f" />
+  <rect x="431.8" y="169.65" width="8" height="125.35" fill="#00796f" />
+  <rect x="442.4" y="170.8" width="8" height="124.19999999999999" fill="#00796f" />
+  <rect x="453.0" y="170.8" width="8" height="124.19999999999999" fill="#00796f" />
+  <rect x="463.59999999999997" y="171.95" width="8" height="123.05" fill="#00796f" />
+  <rect x="474.2" y="171.95" width="8" height="123.05" fill="#00796f" />
+  <rect x="484.8" y="176.55" width="8" height="118.44999999999999" fill="#00796f" />
+  <rect x="495.4" y="176.55" width="8" height="118.44999999999999" fill="#00796f" />
+  <rect x="506.0" y="176.55" width="8" height="118.44999999999999" fill="#00796f" />
+  <rect x="516.5999999999999" y="176.55" width="8" height="118.44999999999999" fill="#00796f" />
+  <rect x="527.2" y="177.7" width="8" height="117.3" fill="#00796f" />
+  <rect x="537.8" y="177.7" width="8" height="117.3" fill="#00796f" />
+  <rect x="548.4" y="178.85000000000002" width="8" height="116.14999999999999" fill="#00796f" />
+  <rect x="559.0" y="178.85000000000002" width="8" height="116.14999999999999" fill="#00796f" />
+  <rect x="569.5999999999999" y="178.85000000000002" width="8" height="116.14999999999999" fill="#00796f" />
+  <rect x="580.2" y="178.85000000000002" width="8" height="116.14999999999999" fill="#00796f" />
+  <rect x="590.8" y="181.15" width="8" height="113.85" fill="#00796f" />
+  <rect x="601.4" y="181.15" width="8" height="113.85" fill="#00796f" />
+  <rect x="612.0" y="181.15" width="8" height="113.85" fill="#00796f" />
+  <rect x="622.6" y="183.45" width="8" height="111.55" fill="#00796f" />
+  <rect x="633.1999999999999" y="183.45" width="8" height="111.55" fill="#00796f" />
+  <rect x="643.8" y="185.75" width="8" height="109.24999999999999" fill="#00796f" />
+  <rect x="654.4" y="185.75" width="8" height="109.24999999999999" fill="#00796f" />
+  <rect x="665.0" y="186.9" width="8" height="108.1" fill="#00796f" />
+  <rect x="675.6" y="188.05" width="8" height="106.94999999999999" fill="#00796f" />
+  <rect x="686.1999999999999" y="188.05" width="8" height="106.94999999999999" fill="#00796f" />
+  <rect x="696.8" y="189.2" width="8" height="105.8" fill="#00796f" />
+  <rect x="707.4" y="190.35000000000002" width="8" height="104.64999999999999" fill="#00796f" />
+  <rect x="718.0" y="192.65" width="8" height="102.35" fill="#00796f" />
+  <rect x="728.6" y="193.8" width="8" height="101.19999999999999" fill="#00796f" />
+  <rect x="739.1999999999999" y="194.95" width="8" height="100.05" fill="#00796f" />
+  <rect x="749.8" y="196.10000000000002" width="8" height="98.89999999999999" fill="#00796f" />
+  <rect x="760.4" y="199.55" width="8" height="95.44999999999999" fill="#00796f" />
+  <rect x="771.0" y="200.7" width="8" height="94.3" fill="#00796f" />
+  <rect x="781.6" y="203.0" width="8" height="92.0" fill="#00796f" />
+  <rect x="792.1999999999999" y="203.0" width="8" height="92.0" fill="#00796f" />
+  <rect x="802.8" y="204.15" width="8" height="90.85" fill="#00796f" />
+  <rect x="813.4" y="206.45" width="8" height="88.55" fill="#00796f" />
+  <rect x="824.0" y="208.75" width="8" height="86.25" fill="#00796f" />
+  <rect x="834.6" y="209.9" width="8" height="85.1" fill="#00796f" />
+  <rect x="845.1999999999999" y="265.1" width="8" height="29.9" fill="#00796f" />
+  <rect x="855.8" y="269.7" width="8" height="25.299999999999997" fill="#00796f" />
+  <rect x="866.4" y="272.0" width="8" height="23.0" fill="#00796f" />
+  <rect x="877.0" y="276.6" width="8" height="18.4" fill="#00796f" />
+  <rect x="887.6" y="283.5" width="8" height="11.5" fill="#00796f" />
+  <rect x="898.1999999999999" y="283.5" width="8" height="11.5" fill="#00796f" />
+  <rect x="908.8" y="284.65" width="8" height="10.35" fill="#00796f" />
+  <rect x="919.4" y="286.95" width="8" height="8.049999999999999" fill="#00796f" />
+  <text x="80" y="329" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="bold">Most   157</text>
+  <text x="930" y="329" fill="#142e45" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="end" font-weight="bold">Fewest   7</text>
+</svg>
