@@ -1,35 +1,40 @@
 # A shortest repeating word for the 3×3×3 cube
 
-**Research derivation and finite certificate · 25 December 2026**  
-Algebra Chess / Blunderbust methodology by P. C. O'Brien (Eden Eldith). This construction was developed in the accompanying research session. It has computational checks and a mathematical proof below. It has not been externally reviewed or formally verified. No priority claim is made.
+**P. C. O’Brien (Eden Eldith) · 25 December 2026 · Revised 29 December 2026**
 
-## Claim and conventions
+[Original derivation](https://github.com/Eden-Eldith/Devils-Blunder/blob/dfacb433119e402076a55c45f6c02633a5abeb6c/Proof.md) · [Paper](paper/main.pdf) · [Wolfram calculations and proof checks](verification/README.md) · [Research record](docs/research-excerpts.md)
+
+## Theorem and conventions
 
 Use the ordinary fixed-centre cube with indistinguishable centre orientations. A word is a fixed list of legal turns, repeated unchanged. The cube may reach solved after **any individual turn**, including inside a repetition. Let D be the least possible number of turns in the list, with a guarantee for every legal scramble.
 
-$$D_{QTM}=D_{HTM}=34,326,986,725,785,600.$$
+$$
+D_{\mathrm{QTM}}=D_{\mathrm{HTM}}=34{,}326{,}986{,}725{,}785{,}600.
+$$
 
-QTM allows the twelve signed quarter turns. HTM also allows the six half turns at unit cost. The construction uses only quarter turns. The number above counts one repeating block. It is not the time to first success, a description length, or the length of the seed file.
+QTM permits the twelve signed quarter turns. HTM also permits the six half turns at unit cost. The minimum counts the turns in one repeating block. A single quarter-turn construction attains both minima.
 
-The decisive step is to preserve the **product in the full cube group** while filling in the intermediate positions. Preserving only the final quotient vertex would not suffice. The seed provided here defines the large word by the expansion below. A full expansion is unnecessary for the proof.
+The [15,600-turn seed](certificate.txt) and the deterministic substitutions in Sections 3–5 specify the block. Each substitution fills a tile while preserving the **product in the full cube group**. That product determines how successive repetitions move between representatives of the same coset.
 
 ## 1. Counting gives the lower bound
 
-Write group products in execution order, with positions multiplied on the right by moves. Let G be the cube group. Its size is 43,252,003,274,489,856,000. For a block of length l and product g the prefixes of the infinite repetition are precisely
+Write products in execution order, multiplying positions on the right. Let $G$ be the cube group, of order $43{,}252{,}003{,}274{,}489{,}856{,}000$. For a block of length $\ell$ and product $g$, write $p_i$ for its length-$i$ prefix, with $p_0=1$. Every prefix of the repetition has the form
 
-$$g^j p_i,\quad 0\le i<l,\quad j\ge0,$$
+$$
+g^j p_i,\qquad 0\le i\le\ell-1,\qquad j\ge0.
+$$
 
-where the p's are the prefixes of one block, beginning with the identity. To solve every initial position they must include every element of G, since the prefix required from x is its inverse. Hence l times the order of g is at least the size of G.
+Starting from $x$ requires a prefix equal to $x^{-1}$. Each offset supplies at most $\operatorname{ord}(g)$ distinct prefixes, so $\ell\operatorname{ord}(g)\ge |G|$. This holds for every legal move set, including QTM and HTM.
 
-Every element has order at most 1,260. Here is a small exhaustive test of that bound. For n pieces with orientation modulus m, start with the triple (parity, residue, order) = (0,0,1) at size zero. Extend each size n−k triple by a k-cycle with net orientation j, for every k and residue j. Add k−1 to parity modulo two, add j to residue modulo m, and take the least common multiple of the old order and km/gcd(m,j). The cycle contribution follows because k applications return the pieces to place with orientation shifted by j. Keep zero final residue for (8,3) corners and (12,2) edges, and combine only equal parities by least common multiple. The maximum is 1,260. This exhausts the types even if some were unrealizable. The supplied seed attains the maximum. The checker also obtains the size of G from its generators.
+For $n$ pieces with orientation modulus $m$, start at size zero with the triple (parity, residue, order) equal to $(0,0,1)$. For each $k$ and residue $j$, extend a triple at size $n-k$ by a $k$-cycle of net orientation $j$. Add $k-1$ to parity modulo two, add $j$ to residue modulo $m$, and take the lcm of the old order and $km/\gcd(m,j)$. After $k$ applications each piece returns to its place with orientation shifted by $j$. Every legal cube state has zero total twist, zero total flip and matching corner and edge parities. Keep zero final residue for corners $(8,3)$ and edges $(12,2)$ and combine equal parities by lcm. [Direct enumeration of partitions](verification/bounds.wl) and the [recurrence](independent.py) give a maximum of 1,260. The seed attains it.
 
-Thus define N = |G|/1260 = 34,326,986,725,785,600. It remains to give a word of exactly N moves.
+Thus $N=|G|/1260=34{,}326{,}986{,}725{,}785{,}600$ is a lower bound in both metrics. Every quarter turn also has unit cost in HTM.
 
 ## 2. A finite starting cycle
 
 Read certificate.txt in order. It has 7,800 pairs. The first move of each pair is a signed U or R turn. The second is a signed D, L, F or B turn. Let h be the product of this word and H the cyclic subgroup it generates. Use the labelled graph with vertices Hx and moves Hx → Hxs. These are right cosets, with H on the left. There are N vertices. The seed is closed in this graph, and its lift from the identity ends at h.
 
-Define K = ⟨U,R⟩ and A = ⟨U,R,D,L⟩. Inside the graph call the sets of vertices HxK **tiles** and HxA **layers**. These are orbits under right multiplication. They need not have common sizes. Write x_i for the prefix just before pair i. The following finite statements are checked in independent.py.
+Define $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Their orbits under right multiplication are **tiles** $HxK$ and **layers** $HxA$. Write $x_i$ for the prefix just before pair $i$. The [Python checker](independent.py) and [Wolfram calculations](verification/README.md) give the following values.
 
 | Fact | Result |
 |---|---:|
@@ -41,39 +46,53 @@ Define K = ⟨U,R⟩ and A = ⟨U,R,D,L⟩. Inside the graph call the sets of ve
 | Size of K | 73,483,200 |
 | Size of A | 21,119,142,223,872,000 |
 
-Each pair's first edge lies in its own tile. Its second edge leads to the next tile, including the wrap to the start. Consequently the seed visits two vertices of each of its tiles and no other vertices. A face square has four distinct vertices everywhere. Otherwise some square of a face turn would be conjugate into H. The only involution in H is h raised to 630, moving four stickers, while a squared face turn moves twenty.
+**Face squares.** If two vertices among $Hx,Hxs,Hxs^2,Hxs^3$ coincide, then $xs^kx^{-1}\in H$ for some $k\in\{1,2,3\}$. Squaring for odd $k$ gives $xs^2x^{-1}\in H$ in every case. This would equal the unique involution $h^{630}$. The former moves twenty stickers and the latter moves four, contradicting conjugacy. Thus every face square has four vertices. Each pair visits two vertices of its own tile and moves to the next, closing at the start. With 7,800 distinct tiles this is a simple cycle.
 
-**How to check tile distinctness.** A collision for i and v requires some j with (h^j x_i) inverse times x_v in K. The inverse preimages under h^j x_i and x_v of every individually K-fixed address must therefore agree. The checker tests all 9,828,000 pairs (i,j), retaining all matching v. It tests actual subgroup membership for the 38 surviving comparisons with v greater than i. None pass. Reversing indices just inverts the exponent. There is no probabilistic hash comparison.
+**Tile distinctness.** A collision requires $x_v=pk$, with $p=h^jx_i$ and $k\in K$. At every address $a$ fixed by $K$, the preimages agree because $(pk)^{-1}(a)=p^{-1}(k^{-1}(a))=p^{-1}(a)$. Python scans all 9,828,000 root/exponent combinations. Wolfram groups the roots by the $H$-orbits of the 16 fixed non-centre preimages and intersects the admissible exponents at every address. Each method leaves 38 comparisons for $v>i$ and finds zero instances of $p^{-1}x_v\in K$. Exchanging indices negates the exponent.
 
-**How to check layer coverage.** The explicit 12-address set E in the checker is invariant as a set under A. Its orbit under G has 2,048 sets, equal to the index of A, so its stabilizer is exactly A. With products in execution order, xA is identified by the preimage of E under x. Multiplication on the left by H acts on those preimages by powers of h. Partition the 2,048 sets under that action and mark the layer of every x_i. All 80 orbits are marked.
+**Layer coverage.** The 12-address set $E$ in [the checker](independent.py) is invariant under $A$. Its orbit under $G$ has size $2{,}048=[G:A]$, so its stabiliser is $A$. The preimage of $E$ under $x$ identifies $xA$. Left multiplication by powers of $h$ permutes those preimages. The 2,048 sets split into eight orbits of size four and 72 of size 28. The seed reaches all 80.
 
 ## 3. A product-preserving cycle in any tile
 
-Fix a tile and a particular U or R edge in it. We will construct a cycle through every vertex in that tile exactly once which contains this edge and whose lift has identity product. This works even if the tile has a nontrivial stabilizer.
+**Tile lemma.** In any tile, fix a signed $U$- or $R$-edge $v\to vs$. There is a Hamiltonian cycle of identity product containing the edge in one direction. Cutting it gives a spanning path from $v$ to $vs$ of product $s$.
 
-The corner permutation parity is well-defined at Hx, since h is a product of an even number of quarter turns. Let K+ be the even subgroup of K. Generator calculations in independent.py give
+**Proof.** Corner parity is well defined at $Hx$ because the seed has even length. The stabiliser $S=x^{-1}Hx\cap K$ lies in the even subgroup $K^+$ by conjugation invariance of parity. Two vertices of the same parity differ by an even element of $K$. Each parity class is therefore one $K^+$-orbit of size $|K^+|/|S|$. The [group calculations](verification/groups.wl) give
 
-$$|K^+|=36,741,600,\qquad [K^+,K^+]=K^+.$$
+$$
+|K^+|=36,741,600,\qquad [K^+,K^+]=K^+.
+$$
 
-For either sign u of U and either sign r of R the two groups generated respectively by (ur,U²) and (ur,R²) both have that same order. They lie in K+, hence equal it. The commutator equality follows by computing the derived subgroup of ⟨UR,R²⟩. These are finite permutation-group calculations on 54 addresses.
+For each sign $u$ of $U$ and $r$ of $R$, both $\langle ur,U^2\rangle$ and $\langle ur,R^2\rangle$ lie in $K^+$ and have its full order. Conjugates of the commutator of $UR$ and $R^2$ already generate a group of order 36,741,600. Since these lie in the derived subgroup, this proves perfectness.
 
-**Cycle cover.** At every even vertex take u, at every odd vertex take r. This is a bijective successor map, since each opposite-parity target has a unique predecessor. Choose the sign to include the specified edge, regardless of its requested direction. The even vertices on one cycle are an orbit under ur. Each U square and each R square has two opposite selected edges.
+**Cycle cover.** From each even vertex take $u$, and from each odd vertex take $r$. Each target has a unique predecessor. For a protected $U$-edge take $u=s$ at an even start and $u=s^{-1}$ at an odd start, in which case $vs$ points back to $v$. For an $R$-edge take $r=s$ at an odd start and $r=s^{-1}$ at an even start. Each cycle's even vertices are an orbit under $ur$. Each face square of either type has two opposite selected edges.
 
-**Switches.** If protecting a U edge, switch only on R squares, and conversely. On a square of the switching face replace the two selected edges by the other pair. In the directed cover this swaps the two destinations and merges two cycles when the edges lie on separate cycles. Contract the initial cycles. Two even positions related by the square of the switching turn belong to cycles joined by such a switch. The contracted graph is connected because ur and that square generate K+, which acts transitively on the tile's even positions. Use one switch per edge of a spanning tree. Different squares of that face are disjoint. Each tree edge merges two still-separate components. The result is a single cycle. On every square of either face there are still two opposite selected edges.
+**Switches.** If protecting a U edge, switch only on R squares, and conversely. On a square of the switching face replace the two selected edges by the other pair. In the directed cover this swaps the two destinations and merges two cycles when the edges lie on separate cycles. Contract the initial cycles. Two even positions related by the square of the switching turn lie on the same cycle or on two cycles joined by such a switch. The contracted graph is connected because ur and that squared turn generate K+, which acts transitively on the tile's even positions. Use one switch per edge of a spanning tree. Different squares of that face are disjoint. Each tree edge merges two still-separate components. The result is a single cycle. On every square of either face there are still two opposite selected edges.
 
-**Product proof.** Choose a representative t_v of each vertex v in the tile. For a path with label product b from v to w define its displacement d modulo 1,260 by
+**Product proof.** Choose a representative $t_v$ of each vertex v in the tile. For a path with label product b from v to w define its displacement d modulo 1,260 by
 
-$$t_v b=h^d t_w.$$
+$$
+t_v b=h^d t_w.
+$$
 
 This is unique, adds along paths and changes sign on reversal. For any k in K+ define
 
-$$V(k)=\sum_{v\ \mathrm{even}} d(v,k).$$
+$$
+V(k)=\sum_{v\ \mathrm{even}} d(v,k).
+$$
 
-Here d(v,k) uses w = vk. Since k permutes the even vertices, composition gives V(kk') = V(k) + V(k'). Thus V is a homomorphism into an abelian group. Every commutator has zero image and K+ equals its commutator subgroup, so V vanishes identically. In particular V(ur) is zero. This is exactly the sum of all directed edge displacements in the initial cycle cover, grouping each even-to-odd step with the following odd-to-even step.
+Here $d(v,k)$ uses $w=vk$. Since k permutes the even vertices, composition gives $V(kk')=\sum_{v\ \mathrm{even}}(d(v,k)+d(vk,k'))=V(k)+V(k')$. Thus V is a homomorphism into an abelian group. Every commutator has zero image and K+ equals its commutator subgroup, so V vanishes identically. In particular V(ur) is zero. This is exactly the sum of all directed edge displacements in the initial cycle cover, grouping each even-to-odd step with the following odd-to-even step.
 
-Each switch preserves that sum. The old pair of directed edges followed in the difference by the reverses of the new pair forms a face square, whose label product is the fourth power of a quarter turn, the identity. The resulting single cycle therefore has displacement zero. Being closed, its actual product is the identity as claimed.
+**Switch invariance.** Label the square in cyclic order $A,B,C,D$ with signed turn $s$. Switching $A\to B,C\to D$ to $A\to D,C\to B$ changes the displacement sum by zero. Reversing the new edges gives
 
-**Consequence.** Remove the protected edge. The complementary path between its endpoints, taken in the direction of the removed edge, has exactly the same group product as that edge. It visits every vertex in the tile. This is an exact substitution of individual legal moves.
+$$
+(d_{AB}+d_{CD})-(d_{AD}+d_{CB})
+=d_{AB}+d_{BC}+d_{CD}+d_{DA}
+=d(A,s^4)\equiv0\pmod{1260}.
+$$
+
+Thus the final cycle has displacement zero. Its product $b$ satisfies $t_v b=t_v$, so $b=1$.
+
+**Cutting the cycle.** If the protected edge is directed from $v$ to $vs$, the rest has product $s^{-1}$. Reverse that path to obtain product $s$. If it runs from $vs$ to $v$, the remainder $P$ already runs from $v$ to $vs$ and $s^{-1}\operatorname{prod}(P)=1$. In both cases the path spans the tile and has product $s$.
 
 ## 4. Expand the seed, then include all remaining tiles
 
@@ -81,22 +100,24 @@ Replace the first turn of each seed pair by the complementary path of Section 3.
 
 In each layer form a directed graph on tiles by allowing only forward D and forward L as connectors, at any vertex of a tile. Within a tile one can use all of K. This directed graph is strongly connected because K, D and L generate A, and inverse D and L can each be effected by three positive turns. Take a directed spanning forest growing outward from all already filled tiles in that layer. Such roots exist by Section 2. A multi-source breadth-first traversal suffices.
 
-Attach a child via D as follows. The parent retains a U edge on the U square at the chosen connector. Either of the two opposite selected U edges on that square leads to the very same child tile since U and D commute. If the edge runs from v to vU with either sign understood, replace it by D, the spanning path on the child from vD to vUD, and inverse D. The middle path has precisely the corresponding U product by Section 3. The replacement has the original product, and its only new vertices are the entire fresh child tile. Use the commuting pair R and L for an L connector.
+For a forward $D$ connection take a selected edge $v\to vu$ with $u\in\{U,U^{-1}\}$ on the witnessing square. Commutation sends all four vertices under $D$ to the same child tile. Replace the edge by $D$, the child's spanning path from $vD$ to $vDu=vuD$, and $D^{-1}$. Its product is $DuD^{-1}=u$. For forward $L$ use an $R$-square and $LrL^{-1}=r$ for either sign $r$. Each insertion visits exactly the fresh child's vertices and preserves the parent traversal.
 
-**Why an edge is always available.** A root or attached tile has lost just one protected internal edge upon admission, leaving at least one selected edge per face square. On any one U square every positive D connector leads to the same tile. A forest never adds the same child twice. Thus that square is asked for at most one outgoing edge. The identical argument applies to R squares and positive L. Cuts of one face do not remove edges of the other face. This argument is why only forward connectors are used.
+**Why an edge is always available.** A root or attached tile has lost just one protected internal edge upon admission, leaving at least one selected edge per face square. Reversing a path preserves its undirected edges. On any one U square every positive D connector leads to the same tile. A forest never adds the same child twice. Thus that square is asked for at most one outgoing edge. The identical argument applies to R squares and positive L. Cuts of one face do not remove edges of the other face. This argument is why only forward connectors are used.
 
-After all forest edges have been processed there is one cycle through all N vertices. Each substitution preserves the exact group product, so the final word still multiplies to h. Starting at H, execute it repeatedly. Its N prefixes of lengths zero through N−1 give one representative per H coset. The 1,260 successive left multiples by powers of h give every cube position exactly once before returning. This achieves the lower bound, even using quarter turns alone. The two claimed minima follow.
+After all attachments, one cycle visits all $N$ vertices and retains product $h$ at the seed boundary. Its prefixes of lengths zero through $N-1$ give one representative per right coset of $H$. If $h^j p_i=h^k p_t$, equality of cosets forces $i=t$, then cancellation forces $j\equiv k\pmod{1260}$. Thus 1,260 copies visit every group element exactly once before returning, including the inverse of every scramble. The $N$ quarter turns per block attain the lower bound in QTM and HTM.
 
 ## 5. Deterministic expansion prescription
 
-For a single fixed choice of the construction, order vertices by the lexicographically least 54-image permutation in their H coset. Order tiles and cycles by least vertex. Order move labels U, U inverse, R, R inverse, D, L, F, B. Use the given seed order and keep its starting boundary. When a sign is free use the positive sign. Use breadth-first trees with ties broken by the listed order of vertices and then moves. For each contracted pair keep the least witnessing square, ordered by sorted vertices. In the layer forest take the least witnessing face square for the directed connection. When an edge is needed take the least available selected edge on that square by sorted endpoints and traverse it in the current cycle direction. Expand in breadth-first order, inserting all children at their designated edges. All choices depend only on the supplied group and seed. There is no consultation of the user's scramble.
+Keep the seed order and starting boundary. Represent a vertex by the lexicographically least 54-image permutation in its $H$-coset, using the address order in [independent.py](independent.py). Order tiles and cycles by their least vertex, squares by sorted vertices and edges by sorted endpoints. Use move order $U,U^{-1},R,R^{-1},D,L,F,B$ and choose the positive sign whenever free.
 
-The certificate is a short mathematical specification with a finite verifier. This package does not materialize the 34 quadrillion moves or implement a practical random-access generator for them. The small seed on its own is not the universal repeating word.
+Inside a tile start at the least contracted cycle. Build a breadth-first tree in level order, breaking ties by cycle order, then move order. Retain the least witnessing square per pair of cycles. Apply switches in tree order and orient the path as in Section 3.
 
-## 6. Computational scope and provenance
+Between tiles, process each breadth-first level in tile order, starting with all seed tiles. Choose the first eligible parent per child. If both $D$ and $L$ connect that parent to the child, choose $D$ first, then the least square for the chosen connector. Select its least available edge in the current cycle direction. Insert children in breadth-first order, breaking ties for a given parent by child order. The certificate and these rules determine one fixed block for every scramble.
 
-The tensor implementation uses six 3×3 address boards and 18 exact turn operators. It batches the 18 successors of every seed prefix. The structural proof accounts for the expanded word. The Blunderbust contribution is the board masks and the Boolean predecessor calculation on move tensors, adapted from P. C. O'Brien's supplied Algebra Chess framework. The group argument and certificate search are additional steps. The fast candidate generator samples alternating words and screens their products. No inference of optimality depends on exhaustive sampling. A single successful upper-bound witness is enough because the independent lower bound permits all legal moves.
+## 6. Computation and provenance
 
-The earlier 80-layer path and its closing-cost estimate are not used. The new seed defines its own h, and hence its own quotient. The first tile has trivial H stabilizer and 73,483,200 positions. The Boolean pull code computes 349,919 switches on 349,920 initial cycles. The remaining tiles are covered by the uniform proof. independent.py uses a second move representation and checks the finite conditions. Both implementations were written in this session.
+P. C. O’Brien (Eden Eldith) posed the problem, applied Algebra Chess to six reduced 3×3 boards and directed the batching of individual moves and the replay of all seed tiles. The [research record](docs/research-excerpts.md) traces the construction from the [initial bounds](initial-bounds/README.md) to this exact result. The [paper](paper/main.pdf) documents the AI contributions and commit history.
 
-Background: [Bruce Norskog's Hamiltonian circuit](https://bruce.cubing.net/ham333/rubikhamiltonexplanation.html) gives the full-group UR cycle and nested-subgroup approach. The [repeating-word counting argument](https://puzzling.stackexchange.com/questions/11797/solving-rubiks-cube-with-one-algorithm/11802) supplies the starting lower bound. Neither reference is being cited as independent verification of the new certificate.
+The 18 turn operators give 280,800 successors over the seed prefixes. On the first tile, Boolean predecessor propagation joins 349,920 cycles with 349,919 switches. [Wolfram](verification/README.md) reconstructs the seed product, tile partition and layer coverage. The [226 distinct C++ walks](extra-checks/walks.csv) span all 7,800 seed cases and return to the starting group element. Sections 3 and 4 prove the substitution for arbitrary tiles and assemble the full cycle.
+
+[Bruce Norskog’s Hamiltonian circuit](https://bruce.cubing.net/ham333/rubikhamiltonexplanation.html) supplies the two-face cycle and nested-subgroup approach in the full group. The [repeating-word counting argument](https://puzzling.stackexchange.com/questions/11797/solving-rubiks-cube-with-one-algorithm/11802) gives the lower bound.

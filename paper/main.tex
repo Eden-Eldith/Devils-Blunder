@@ -1,8 +1,8 @@
-% Copy as main.tex or run new_paper.py. Edit the fields below in TeX syntax.
+% Build with sh build.sh in the paper directory.
 \documentclass[11pt,a4paper]{article}
 % BEGIN PAPER METADATA
 \newcommand{\PaperAuthor}{P.C. O'Brien}
-\newcommand{\PaperEmail}{pcobrien@hotmail.co.uk}
+\newcommand{\PaperEmail}{}
 \newcommand{\PaperAffiliation}{Independent Researcher, Gosport, UK}
 \newcommand{\PaperORCID}{0009-0007-3961-1182}
 \newcommand{\PaperCrest}{figures/crest.pdf}
@@ -11,7 +11,7 @@
 \newcommand{\PaperTitle}{A shortest repeating word for the 3×3×3 cube}
 \newcommand{\PaperSubtitle}{The Devil’s number in two turn metrics}
 \newcommand{\PaperKeywords}{Devil’s number, Rubik’s Cube, Hamiltonian cycles, permutation groups}
-\newcommand{\PaperDate}{28 December 2026}
+\newcommand{\PaperDate}{29 December 2026}
 \newcommand{\PaperEdition}{Revised preprint}
 \newcommand{\PaperRepository}{https://github.com/Eden-Eldith/Devils-Blunder}
 \newcommand{\PaperDOI}{}
@@ -29,11 +29,11 @@
 How short can a fixed block of turns be if repeating it must solve every legal scramble of a fixed-centre cube? Allowing the solved state to occur after any turn, we obtain 34,326,986,725,785,600 moves in both the quarter-turn and half-turn metrics. A block can cover at most 1,260 positions per offset. To attain this bound, we start from a certificate of 7,800 turn pairs and expand each protected edge into a path with the same product in the cube group. The seed reaches all 80 layers of the quotient. Attaching the remaining tiles preserves that product, so successive copies of the expanded block visit every position.
 \paperkeywords
 \frontheading{Statement of AI Contribution \& Methodology}
-This manuscript follows the derivation dated 25 December 2026 in \texttt{Proof.md}. The research session combined the author's Algebra Chess approach with AI-assisted development of the construction and its computational checks. ChatGPT prepared the manuscript and diagram from the research records. Gemini Neon reviewed the earlier manuscript and suggested clarifications to the exposition. The mathematical argument has not undergone external peer review or formal verification.
+The derivation dates from 25 December 2026. ChatGPT assisted with the group construction, certificate search, programs, manuscript and illustrations. Claude supplied a separate cubie checker and five scalar walks. Grok reported reproducing the certificate and first-tile checks. Gemini Neon reviewed the mathematical argument in the draft and suggested clarifications.
 \creditheading
-\textbf{P.C. O'Brien (Eden Eldith).} Research question, design of the Blunderbust board representation and Boolean predecessor method, and direction of the investigation.
+\textbf{P.C. O'Brien (Eden Eldith).} Conceptualisation, methodology and investigation. O'Brien posed the repeating-word question in the research session, applied his Algebra Chess framework to six reduced $3\times3$ boards, identified a gap in the batching of moves and directed the tensor calculation. He requested a replay covering all $7{,}800$ seed tiles and verification in Wolfram Language.
 \toolheading
-The Python implementation uses NumPy for parallel move evaluation and SymPy for permutation groups. A separate cubie implementation works with pieces and orientations. A C++17 program with OpenMP replays the distinct local walks. The supplied scripts separate candidate search, certificate verification and local cycle replay.
+NumPy evaluates the turn tensors. SymPy checks permutation groups. C++17 with OpenMP replays 226 distinct local walks. On 29 December, Wolfram Language independently computed the order bound, subgroup orders, seed product, tile partition and layer coverage. Section~\ref{sec:checks} connects the calculations to the proof.
 \clearpage
 \frontheading{The shortest repeating block}
 Fix the centres of a $3\times3\times3$ cube and disregard centre orientations. Choose one list of turns before seeing the scramble and repeat it unchanged. A solution counts after \emph{any individual turn}, including a turn inside a repetition. We ask for the minimum length of one block, regardless of how many repetitions a scramble requires.
@@ -62,7 +62,7 @@ A scramble $x$ requires the prefix $x^{-1}$. Each offset $i$ supplies at most $\
  \left((p+k-1)\bmod 2,\ (t+j)\bmod m,\
  \operatorname{lcm}\!\left(a,\frac{km}{\gcd(m,j)}\right)\right).
 \]
-After $k$ applications the pieces return to their places with orientation shifted by $j$. Taking all $1\le k\le n$ and $0\le j<m$ therefore covers every cycle type. Keep zero final residue for corners $(8,3)$ and edges $(12,2)$. Combine orders by least common multiple only for equal parities. The maximum is $1{,}260$, attained by the seed below. Hence
+After $k$ applications the pieces return to their places with orientation shifted by $j$. Taking all $1\le k\le n$ and $0\le j<m$ therefore covers every cycle type. Keep zero final residue for corners $(8,3)$ and edges $(12,2)$. Combine orders by least common multiple only for equal parities. The maxima for even and odd parity are $1{,}260$ and $840$. The seed attains $1{,}260$. Hence
 \[
  \ell\ge N:=|G|/1{,}260=34{,}326{,}986{,}725{,}785{,}600.
 \]
@@ -72,7 +72,7 @@ Every quarter turn is a legal HTM move. One QTM block of length $N$ will therefo
 \section{A finite starting cycle}\label{sec:seed}
 The file \texttt{certificate.txt} contains $7{,}800$ turn pairs. Each starts with a signed $U$ or $R$ and ends with a signed $D$, $L$, $F$ or $B$. Let $h$ be the product of the seed and $H=\langle h\rangle$. The labelled graph on the $N$ right cosets in $H\backslash G$ has edges $Hx\xrightarrow{s}Hxs$. The seed closes at $H$ and its lift from the identity ends at $h$.
 
-Set $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Call the orbits $HxK$ \emph{tiles} and $HxA$ \emph{layers}. Their sizes may vary. Write $x_i$ for the prefix just before pair $i$. Table~\ref{tab:seed} gives the results of \texttt{independent.py}.
+Set $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Call the orbits $HxK$ \emph{tiles} and $HxA$ \emph{layers}. Their sizes may vary. Write $x_i$ for the prefix just before pair $i$. Table~\ref{tab:seed} gives the results of \texttt{independent.py} and the Wolfram calculation.
 
 \begin{table}[htbp]\centering\small
 \caption{Finite checks on the seed and its quotient.}\label{tab:seed}
@@ -95,9 +95,9 @@ Each first edge thus visits two distinct vertices of its tile. The second edge l
 \[
  (pk)^{-1}(a)=p^{-1}\bigl(k^{-1}(a)\bigr)=p^{-1}(a).
 \]
-The checker examines $9{,}828{,}000$ pairs $(i,j)$ and retains every matching $v$. For $v>i$, precisely 38 comparisons remain. None passes the exact test $p^{-1}x_v\in K$. Reversing the indices negates the exponent modulo $1{,}260$.
+The Python checker examines $9{,}828{,}000$ pairs $(i,j)$ and retains every matching $v$. Wolfram groups roots by the $h$-orbits of the 16 fixed non-centre preimages and intersects the exponents allowed by each address. Both methods give 38 tests for $v>i$ and zero cases of $p^{-1}x_v\in K$. Exchanging indices negates $j$ modulo $1{,}260$.
 
-\textbf{Checking coverage.} The set $E=\{1,3,5,7,21,23,28,30,32,34,48,50\}$ in the checker is invariant under $A$. Its orbit under $G$ has size $2{,}048=[G:A]$, so its stabiliser is $A$. The preimage of $E$ under $x$ identifies $xA$. Partition these preimages under the induced action of $H$ and mark the layer of every $x_i$. All 80 orbits are marked.
+\textbf{Checking coverage.} The set $E=\{1,3,5,7,21,23,28,30,32,34,48,50\}$ in the checker is invariant under $A$. Its orbit under $G$ has size $2{,}048=[G:A]$, so its stabiliser is $A$. The preimage of $E$ under $x$ identifies $xA$. Partition these preimages under the induced action of $H$ and mark the layer of every $x_i$. The seed marks all 80 orbits, eight of size four and 72 of size 28.
 
 \clearpage
 \section{A product-preserving cycle in any tile}\label{sec:tile}
@@ -169,13 +169,13 @@ Replace the first turn of each seed pair by the spanning path of Lemma~\ref{lem:
 \]
 Here $P_u$ is the spanning path given by Lemma~\ref{lem:tile} in the fresh child. The only new vertices are exactly those of that tile. For a forward $L$ connection use an $R$-square and $r\in\{R,R^{-1}\}$. The same calculation gives $LrL^{-1}=r$.
 
-\textbf{Availability.} Each root or newly attached tile loses just its protected internal edge on admission. At least one selected edge therefore survives on every square. Each $U$-square can be asked for at most one outgoing edge because all its forward $D$ connections reach the same child and the forest assigns each child only once. The same holds for $R$-squares and forward $L$. Cuts on one face leave the other face's edges intact. This explains the restriction to forward connectors.
+\textbf{Availability.} Each root or newly attached tile loses just its protected internal edge on admission. At least one selected edge therefore survives on every square. Reversing a path changes the directions and retains the same edges. Each $U$-square can be asked for at most one outgoing edge because all its forward $D$ connections reach the same child and the forest assigns each child only once. The same holds for $R$-squares and forward $L$. Cuts on one face leave the other face's edges intact. This explains the restriction to forward connectors.
 
 \textbf{Lifting the final cycle.} After the forest is exhausted, one cycle passes through all $N$ vertices. Every substitution preserved the full product $h$. Its prefixes $p_0,\ldots,p_{N-1}$ give one representative per right coset of $H$. Consequently
 \[
  G=\{h^jp_i:0\le j<1{,}260,\ 0\le i<N\},
 \]
-with no repetitions among the displayed pairs. Repeating the block visits every position before returning to the identity, so every initial scramble reaches solved. The cycle uses $N$ quarter turns and attains the common lower bound of Section~\ref{sec:lower}.
+with distinct products. Equality forces equal cosets, hence equal offsets, and then equal exponents modulo $1{,}260$ by cancellation. Repeating the block visits every position before returning to the identity, so every initial scramble reaches solved. The cycle uses $N$ quarter turns and attains the common lower bound of Section~\ref{sec:lower}.
 \end{proof}
 
 \section{Deterministic expansion prescription}
@@ -189,15 +189,15 @@ A free sign is positive. The signs of the seed turns are fixed by the certificat
 
 \textbf{Between tiles.} Process the seed roots and each succeeding breadth-first level in tile order. For each new child take the first eligible parent in that order. If the same parent reaches that child via both $D$ and $L$, choose $D$ first. Only after choosing the connector take its least witnessing face square. Use the least available selected edge on that square in the current cycle direction. Insert children in breadth-first order, breaking ties for a given parent by child order.
 
-These rules depend only on the seed and group. The seed is a compact specification together with these rules. The implementation neither materialises the expanded block nor provides practical random access to its turns.
+The $15{,}600$ seed turns and these rules determine a single block of $N$ quarter turns. Every choice is fixed before the scramble is known.
 
-\section{Computational scope and provenance}
-The tensor implementation uses six $3\times3$ address boards and 18 exact turn operators. It batches all 18 successors of every seed prefix. The board masks and Boolean predecessor calculation come from P.C. O'Brien's Algebra Chess framework, Blunderbust. The candidate generator samples alternating words and screens their products. One successful witness suffices because the lower bound already covers every legal word.
+\section{Computations and provenance}\label{sec:checks}
+O'Brien's Blunderbust method supplies the board masks and Boolean predecessor calculation. The tensor scan evaluates 18 turns at each of $15{,}600$ prefixes, giving $280{,}800$ successors. The C++ search reproduces the seed at zero-based trial $1{,}046$. Its product $h$ determines the quotient used here.
 
-The repository's earlier exploratory 80-layer path and its closing-cost estimate play no part in this proof. The present seed defines its own $h$ and quotient. The first tile has trivial stabiliser and $73{,}483{,}200$ vertices. The Boolean predecessor calculation produces $349{,}919$ switches on $349{,}920$ initial cycles. The independent checker uses a second representation of the moves to verify the finite conditions.
+For the first tile, Boolean propagation joins $349{,}920$ cycles by $349{,}919$ switches. The resulting cycle has $73{,}483{,}200$ vertices. The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/main/initial-bounds}{initial construction} used a different product and an open path through 80 layers. Here the seed closes directly at $H$ and all substitutions preserve its lift.
 
 \subsection{Local walks for all seed tiles}
-Each walker input is determined by a stabiliser generator and the signed protected turn. Grouping by this pair gives 226 distinct inputs. The generator compares the complete binary inputs and assigns every seed index exactly once. Every walk returned to the starting cube element after visiting each quotient vertex once. Table~\ref{tab:walks} counts each distinct walk once.
+A stabiliser generator and the signed protected turn determine a walk input. Grouping the $7{,}800$ seed indices by this pair gives 226 distinct inputs. The walker places the protected turn first at the root, exchanging the two generator roles for an $R$-edge. It chooses a spanning tree by scanning squares and merging components. These are local witnesses for Lemma~\ref{lem:tile}. Section~5 fixes the tree order for the specified block. Each walk visited every tile vertex once and returned to the exact starting element. Table~\ref{tab:walks} counts each distinct walk once.
 \begin{table}[htbp]\centering\small
 \caption{Traversal counts before cutting the protected edge.}\label{tab:walks}
 \begin{tabular}{@{}rrrr@{}}\toprule
@@ -208,14 +208,14 @@ Stabiliser order & Seed tiles & Inputs & Vertices walked\\\midrule
 Total & 7,800 & 226 & 4,340,407,680\\\bottomrule
 \end{tabular}\end{table}
 
-Weighting each walk by the number of tiles that share its input gives 429,788,540,160 represented vertices. The proof for arbitrary tiles and the forest construction supply the rest of the argument.
+Weighting by tile multiplicity gives $429{,}788{,}540{,}160$ represented vertices. Wolfram computed the same case assignment for every seed index directly from the sticker permutations. The batch replay regenerated both CSV files byte for byte.
 
 \FloatBarrier
 \clearpage
 \subsection{Research correspondence and repository history}
-The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/a2906ff0f4cbbc78e57098e84d0cdbe858f57105/docs/research-excerpts.md}{selected research correspondence} records the original conjecture, the proposal to represent each face as a chessboard, and the request to batch individual moves as tensors. The conversation export records delivery of two files at \textbf{06:14:33 UTC on 25 December 2026}, \texttt{Devils-Algorithm-Proof.md} and \texttt{Algebra-Chess-Devils-Algorithm.zip}. Its delivery entry gives their names and time. It contains no file contents from which to establish byte identity with the later repository versions.
+The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/research-excerpts.md}{research correspondence} records O'Brien's conjecture, representation of the faces as chessboards and request to batch the individual moves. The export records delivery of \texttt{Devils-Algorithm-Proof.md} and \texttt{Algebra-Chess-Devils-Algorithm.zip} at \textbf{06:14:33 UTC on 25 December 2026}.
 
-The derivation in \texttt{Proof.md} is dated 25 December 2026. The first commit containing that file also contains \texttt{certificate.txt} and \texttt{independent.py}. Table~\ref{tab:history} gives the timestamps recorded in the GitHub history. The repository was private at the time of the check. Neither the chat delivery nor the Git history establishes a public release date.
+The saved standalone proof, the proof in the archive and \texttt{Proof.md} at the first GitHub import match byte for byte. Twelve of the archive's thirteen files match that import, including the seed and original checker. The import extends the README. The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/provenance.md}{file comparison} gives hashes. Table~\ref{tab:history} records the Git timestamps, beginning with the private import.
 
 \begin{table}[htbp]\centering\small
 \caption{Selected commits in December 2026. Each identifier links to the complete revision.}\label{tab:history}
@@ -226,15 +226,18 @@ Date and time (UTC) & Commit & Recorded change\\\midrule
 27 Dec 01:58:37 & \revision{7173704b6c33dbf8d2a458b99c9aedb21bb3008b}{7173704b} & Batch walks for 226 inputs covering all 7,800 seed tiles\\
 28 Dec 14:42:54 & \revision{42f713c9e5ad8d8ab9b6274419e9666fbece6f86}{42f713c9} & Illustrated guide and stronger verifier checks\\
 28 Dec 14:47:13 & \revision{18e3e731c4f17380bed82a89efd88641d5c27d93}{18e3e731} & Merge of the documentation and verifier updates\\
+28 Dec 15:00:20 & \revision{ea2772b69abc2912f9ebbd1c6c643ace04f5d676}{ea2772b6} & Preprint, LaTeX sources and linked provenance\\
+28 Dec 15:12:17 & \revision{30ae4856c01a966dea335290411ef4bff640c301}{30ae4856} & Preprint merged into \texttt{main}\\
+28 Dec 22:32:40 & \revision{ee3948845656af29f180341e73b38fdb66dad698}{ee394884} & Six boards and 18 turn outcomes\\
 \bottomrule\end{tabularx}
 \end{table}
 \FloatBarrier
 \frontheading{Concurrent work}
-Tseng reports a quarter-turn construction at the same lower bound using a cyclic subgroup of order $1{,}260$ and joining 80 quotient components.\source{tseng} The comparison is confined to the abstract. Here the quarter-turn witness and the move-set-independent counting argument together establish the result in both metrics.
+Tseng's abstract reports a quarter-turn construction at the same lower bound using a cyclic subgroup of order $1{,}260$ and joining 80 quotient components.\source{tseng} Here the $15{,}600$-turn certificate and the product-preserving expansion attain the common bound for both QTM and HTM.
 
 \frontheading{Data and research materials}
-The repository includes the seed, search program, proof and replay records. From its root, run \texttt{python independent.py} to check Table~\ref{tab:seed}. Run \texttt{sh check.sh} for the tensor scan, independent checks and first tile. Run \texttt{sh extra-checks/batch.sh} to regenerate the results behind Table~\ref{tab:walks} and compare both CSV files byte for byte with the saved records.
+The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/main/verification}{Wolfram source and results} include the partition enumeration, exact group tests and symbolic identities for switch and cut displacements. In particular, conjugates of the commutator of $UR$ and $R^2$ generate a subgroup of order $36{,}741{,}600$ inside $[K^+,K^+]$, proving the equality used in Lemma~\ref{lem:tile}.
 
-These computations check the finite inputs and the local walks. Lemma~\ref{lem:tile} and the forest construction extend the result to every tile. Preserving the full group product at each step lets a single block of $34{,}326{,}986{,}725{,}785{,}600$ turns cover all scrambles under repetition.
+Run \texttt{python independent.py} for Table~\ref{tab:seed} and \texttt{sh extra-checks/batch.sh} for Table~\ref{tab:walks}. The Wolfram calculation reconstructs the turns from face normals. Lemma~\ref{lem:tile} and the directed forest argument extend the substitutions to every tile.
 \paperreferences
 \end{document}

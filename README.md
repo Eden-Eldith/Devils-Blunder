@@ -1,10 +1,12 @@
 # Devils-Blunder
 
+**P. C. O’Brien (Eden Eldith)** · Algebra Chess / Blunderbust · Derivation dated 25 December 2026
+
 **How short can a fixed list of turns be if repeating it must solve every legal 3×3×3 scramble?** The construction gives **34,326,986,725,785,600 turns per block** in both the quarter-turn and half-turn metrics. The cube can pass through solved anywhere in a repetition.
 
 [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Illustrated walkthrough](docs/guide.md) · [Proof and deterministic expansion](Proof.md) · [Seed certificate](certificate.txt) · [Recorded checks](replay.log)
 
-[Research correspondence, 25–26 December 2026](docs/research-excerpts.md) · [Selected excerpts in JSON](docs/research-excerpts.json)
+[Wolfram verification](verification/README.md) · [Evaluator results](verification/results.txt) · [Provenance and file hashes](docs/provenance.md) · [Research correspondence](docs/research-excerpts.md) · [JSON](docs/research-excerpts.json)
 
 > “each side is just another chessboard gpt”  
 > — [Research correspondence, 25 December 2026](docs/research-excerpts.md)
@@ -17,11 +19,15 @@ Each face is a chessboard reduced to **3×3**. The first seed move, `R`, sends t
 
 ![From 7,800 seed pairs to one cycle through the quotient](docs/construction.svg)
 
-The 15,600-turn seed specifies the block together with the expansion rules. The central trick is to replace a single turn with a path through a whole tile that leaves the cube in exactly the same position as that turn. The full block is defined implicitly. This repository contains the derivation dated 25 December 2026 and reproducible finite checks. The proof has not been peer reviewed or formally verified.
+The [15,600-turn seed](certificate.txt) and [expansion rules](Proof.md) specify one fixed block. Each substitution replaces a turn with a path through an entire tile and preserves the turn’s exact effect on the cube. This gives one representative of each coset. The 1,260 repetitions then visit every cube position exactly once before returning.
 
-## Verify
+## Verification on 29 December 2026
 
-For the shortest independent route, use Python 3.11 or 3.12 with the tested versions below. Run from the repository root with assertions enabled.
+Wolfram Language computed the maximum order of **1,260**, confirmed the subgroup equalities in the tile lemma and found **7,800 distinct seed tiles across 80 layers, with zero collisions**. Its seed product and every assignment of a tile to one of 226 walk cases matched the Python and cubie implementations. The [verification record](verification/README.md) connects these calculations and the symbolic checks to the proof.
+
+## Reproduce the results
+
+Run the Python checker from the repository root with assertions enabled. The versions in [requirements.txt](requirements.txt) support Python 3.11 and 3.12.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -33,6 +39,8 @@ Look for 80 layers reached, zero collisions and the final length above. The chec
 | To reproduce | Command |
 | --- | --- |
 | Tensor scan, independent check and first tile | `sh check.sh` |
+| Recompute in a fresh Wolfram Language kernel | `wolframscript -file verification/verify.wls` |
+| Check the five evaluator input hashes, case map and seed product | `python verification/compare.py` |
 | Validate the saved CSVs against the seed and scalar log | `python extra-checks/verify_batch.py extra-checks certificate.txt` |
 | Regenerate all 226 walks with C++17 and OpenMP | `sh extra-checks/batch.sh` |
 | Rebuild five SVG figures from the seed and recorded results | `python docs/figures.py` |
@@ -41,22 +49,22 @@ Look for 80 layers reached, zero collisions and the final length above. The chec
 
 ### What each program checks
 
-- cube.py and tensors.py construct 18 move tensors on six face boards, execute a parallel prefix scan, and evaluate every legal turn on each seed prefix. The two original mask functions are from Blunderbust under LICENSE-Blunderbust.
-- independent.py computes the order bound and group facts. It performs 9,828,000 root/exponent comparisons against a sorted array of signatures, then exact subgroup checks for the remaining candidates. All 80 layers and 7,800 distinct tiles are required.
-- first_tile.py tests the expanded root tile by Boolean predecessor propagation and compressed permutation replay. Its first face R is protected. The variables U and R are swapped locally so the general code can switch on the second generator. It tests the cycle before the protected edge is cut.
-- seed.cpp is the auxiliary deterministic C++17 trial generator. Its screen is sequential, using a table of individual permutation actions. The Python tensor evaluation and the certificate checks are separate. To reproduce trial 1046 (zero-based) run `sh reproduce.sh` with g++ available. This writes moves, seed and found.bin locally. None of the checks require this step.
+- [cube.py](cube.py) and [tensors.py](tensors.py) construct 18 turn operators on six reduced boards, compute the seed prefixes and evaluate 280,800 successors. O’Brien’s [Blunderbust masks](bb_masks.py) implement the board representation under the [upstream licence](LICENSE-Blunderbust).
+- [independent.py](independent.py) builds the turns from disjoint cycles. It computes the order bound and subgroup orders, checks all 9,828,000 root/exponent combinations and tests each surviving pair for exact membership in the two-face subgroup.
+- [first_tile.py](first_tile.py) uses Boolean predecessor propagation to merge 349,920 cycles with 349,919 switches. Compressed replay checks all 73,483,200 vertices of this tile. Swapping the local generator roles protects the initial R turn.
+- [seed.cpp](seed.cpp) screens alternating words with a sequential permutation table. Run `sh reproduce.sh` with g++ to regenerate trial 1,046 (zero-based) and compare all 15,600 turns with the certificate. This writes `moves`, `seed` and `found.bin` locally.
 
-The random trial family is sufficient for a witness, not a restriction of the lower bound. No exhaustive tensor of every expanded position was allocated. The expansion uses exact local substitutions proved for all tiles, including those with nontrivial stabilizers.
+The counting argument covers every legal repeating word. One construction attaining its bound establishes optimality. The [tile lemma](Proof.md#3-a-product-preserving-cycle-in-any-tile) covers arbitrary stabilisers.
 
-Blunderbust's original files were not changed. This directory is a separate experiment.
+O’Brien proposed using each face as a chessboard, identified the batching issue and directed the batched move evaluation and complete seed-tile replay. The [research record](docs/provenance.md) documents the contributions of ChatGPT, Claude, Grok and Gemini Neon.
 
 ## Verification results
 
-The [certificate checks](replay.log) found that the seed product has order 1,260 and that the seed reaches all 80 layers. Its 7,800 entries occupy distinct tiles. Of 9,828,000 root/exponent pairs, 38 required exact off-diagonal subgroup tests. None produced a collision. Dividing the group order by 1,260 gives **34,326,986,725,785,600**.
+The [recorded run](replay.log) and the [Wolfram calculation](verification/results.txt) agree. The fixed-address test leaves 38 exact subgroup comparisons and zero collisions. Dividing the group order by 1,260 gives **34,326,986,725,785,600**.
 
 ### All 7,800 seed tiles
 
-**226 of 226 distinct walker inputs passed.** The [tile map](extra-checks/tiles.csv) assigns each zero-based seed index to exactly one case. The [walk results](extra-checks/walks.csv) record the cycles, switches and vertex counts for every case.
+**All 226 distinct walker inputs passed.** The [tile map](extra-checks/tiles.csv) assigns each seed index to exactly one case. The [walk results](extra-checks/walks.csv) record every case. The regenerated files matched both originals byte for byte.
 
 | Stabiliser order | Seed tiles | Distinct inputs | Vertices walked |
 | ---: | ---: | ---: | ---: |
@@ -65,9 +73,9 @@ The [certificate checks](replay.log) found that the seed product has order 1,260
 | 5 | 144 | 142 | 2,086,922,880 |
 | **Total** | **7,800** | **226** | **4,340,407,680** |
 
-Each walk began with the specified seed turn, visited every quotient vertex exactly once and returned to the exact starting cube element. Counting each case once per assigned seed tile gives **429,788,540,160 represented vertices**. The run physically traversed 4,340,407,680 vertices. This verifies the local cycles of the seed tiles before cutting their protected edges. [Proof.md](Proof.md) gives the argument for the other tiles and the layer connections.
+The walker protects each case’s signed first turn and chooses a spanning tree by merging components as it scans squares. Each cycle visited every tile vertex once and returned to the exact starting cube element. Counting by tile multiplicity gives **429,788,540,160 represented vertices**. [Section 5](Proof.md#5-deterministic-expansion-prescription) specifies the breadth-first choice of tree for the repeating block.
 
-Run `sh extra-checks/batch.sh` from the repository root with Python 3.10+, NumPy, g++ with OpenMP, mktemp and cmp. The script regenerates both CSVs in a temporary directory and compares them byte for byte with the recorded files. It uses four workers by default. Set `OMP_NUM_THREADS=1` for a serial run. The largest case needs about 600 MiB for its cycle and bit arrays. Allow about 180 MiB of temporary disk space for all inputs.
+Run `sh extra-checks/batch.sh` from the repository root with Python 3.11 or 3.12, NumPy, g++ with OpenMP, mktemp and cmp. The script regenerates both CSVs in a temporary directory and compares them byte for byte with the recorded files. It uses four workers by default. Set `OMP_NUM_THREADS=1` for a serial run. The largest case needs about 600 MiB for its cycle and bit arrays. Allow about 180 MiB of temporary disk space for all inputs.
 
 #### How the batch works
 
@@ -78,7 +86,7 @@ Run `sh extra-checks/batch.sh` from the repository root with Python 3.10+, NumPy
 
 ### Original five scalar walks
 
-The [cubie checker and tile walks](extra-checks/replay.log) found 2,898 seed tiles with nontrivial self-symmetry. The walker replayed five complete tile cycles before cutting the protected edge. Each walk visited every quotient vertex exactly once and returned to the starting cube element.
+Claude’s [cubie implementation](extra-checks/cubie_check.py) represents pieces and orientations. It found 2,898 seed tiles with nontrivial stabilisers. All [five scalar replays](extra-checks/replay.log) returned to the starting element after one visit per quotient vertex.
 
 | Seed tile (zero-based) | First turn | Symmetry order | Vertices visited |
 | ---: | :---: | ---: | ---: |
@@ -89,10 +97,10 @@ The [cubie checker and tile walks](extra-checks/replay.log) found 2,898 seed til
 | 1 | U | 3 | 24,494,400 |
 | **Total** | | | **151,865,280** |
 
-The walker exits with status 1 if it detects a repeat, misses vertices or fails to return to the exact starting element. [Proof.md](Proof.md) gives the general argument for all tiles.
+The program checks the visit count, uniqueness of each vertex and equality of the initial and final group elements.
 
-## Research history and additional checks
+## Construction history
 
-- [Earlier construction](earlier/README.md) preserves the initial interval bounds and batch experiments. Run `sh earlier/check.sh` to replay them. Its modules and input data are separate from the later construction.
-- [Later derivation](Proof.md) gives the proposed exact result for both metrics. Its finite checks do not constitute an independent review of the proof.
-- [Additional checks](extra-checks/) use a cubie representation and replay five tile cases. From the repository root, run `sh extra-checks/run.sh certificate.txt` with Python 3, NumPy, GNU grep and g++ available. Run this in a clean checkout because the script removes temporary files matching `extra-checks/t*.bin` and `extra-checks/walk`.
+- [Initial bounds](initial-bounds/README.md) records the first 80-layer path and derives the intervals for QTM and HTM. Run `sh initial-bounds/check.sh` to replay this construction.
+- [Exact construction](Proof.md) reaches the common lower bound by preserving the seed product. The [delivery record and file comparison](docs/provenance.md) connect the 25 December proof with the 26 December Git import.
+- [Cubie checks and scalar walks](extra-checks/) run with `sh extra-checks/run.sh certificate.txt`. The script builds the walker and its inputs in a temporary directory.

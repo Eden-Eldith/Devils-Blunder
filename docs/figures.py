@@ -45,7 +45,7 @@ def save(name):
 
 def diagrams():
     start('From the certificate to a repeating block',
-          'The first two steps are finite checks. The last two use the expansion proof.', 255)
+          'The seed reaches every layer. Each substitution keeps the same cube product.', 255)
     for i, (title, value, note) in enumerate([
             ('01   SEED', '15,600 turns', '7,800 pairs'),
             ('02   COVERAGE', '80 layers', 'Order 1,260'),

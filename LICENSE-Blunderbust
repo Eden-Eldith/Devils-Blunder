@@ -21,6 +21,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
+The following note is reproduced from Blunderbust. Its paths refer to the
+Blunderbust source tree and manuscript.
+
 Note on Manuscript Licensing:
 The research paper manuscript in paper/ (main.tex, sections/*.tex, main.pdf,
 and generated figures) is licensed separately under Creative Commons

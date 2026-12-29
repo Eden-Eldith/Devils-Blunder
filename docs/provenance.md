@@ -1,0 +1,51 @@
+# Research record and file comparison
+
+**P. C. O’Brien (Eden Eldith) · Devil’s Blunder**
+
+[Derivation as imported](https://github.com/Eden-Eldith/Devils-Blunder/blob/dfacb433119e402076a55c45f6c02633a5abeb6c/Proof.md) · [Current proof](../Proof.md) · [Paper](../paper/main.pdf) · [Wolfram verification](../verification/README.md)
+
+## 25 December 2026
+
+O’Brien posed the repeating-word problem, chose Algebra Chess and described each face as a chessboard. He identified a batching problem and requested the exact shortest block using batched move tensors. The [selected correspondence](research-excerpts.md) records this progression. The initial interval construction used an 80-layer path. The exact construction uses a 15,600-turn seed and substitutions preserving its group product.
+
+The exported delivery event at **06:14:33 UTC** names `Devils-Algorithm-Proof.md` and `Algebra-Chess-Devils-Algorithm.zip`. The reply groups multiple progress reports. Its update timestamp is 06:32:37 UTC. These times refer to separate fields in the conversation record.
+
+## File comparison against the private Git import
+
+The GitHub commit at **13:57:15 UTC on 26 December 2026** contains the proof, certificate and checker. The saved standalone proof, the archive member `Proof.md` and the [imported proof](https://github.com/Eden-Eldith/Devils-Blunder/blob/dfacb433119e402076a55c45f6c02633a5abeb6c/Proof.md) are byte-identical. Twelve of the archive’s thirteen files match the import. GitHub's initial README contains the archived text followed by an additional history section.
+
+| Saved file or archive member | SHA-256 of file bytes |
+| --- | --- |
+| Algebra-Chess-Devils-Algorithm.zip | `f3a99f13b4c5c067b3618c48d59312fda1bc14cf9d3161d1f7b0616b3c94a698` |
+| Original derivation | `4c691c45bb9ac71182cc73954f1c108026a5a40d02613fd54f25d77583735560` |
+| certificate.txt | `eb36952205413d39c7ec301dd0a8da8f12bd6b2239e266b1f380fe1dc62533e1` |
+| Original independent.py | `9c694e455933016e4667d8e93b6e9fa318a2135e8410d46cd8ba0678bbc97e8b` |
+
+The [manifest](import-manifest.csv) gives each archive member’s SHA-256, its Git blob ID and the corresponding import blob ID. The comparison uses uncompressed bytes with the original line endings. Reproduce an import digest with `git show dfacb433119e402076a55c45f6c02633a5abeb6c:Proof.md | sha256sum`. The revised proof and strengthened verifier have their own history.
+
+## GitHub history
+
+Times are the Git commit timestamps in UTC, December 2026. The first row records the private import of the research files.
+
+| Date and time | Revision | Change |
+| --- | --- | --- |
+| 26 Dec 13:57:15 | [dfacb433](https://github.com/Eden-Eldith/Devils-Blunder/commit/dfacb433119e402076a55c45f6c02633a5abeb6c) | Proof, seed, tensor code, original verifier and initial interval construction |
+| 27 Dec 01:27:28 | [5e996668](https://github.com/Eden-Eldith/Devils-Blunder/commit/5e996668a37fe385f757075ab453f13453d7e9f1) | Five scalar replays and certificate results |
+| 27 Dec 01:58:37 | [7173704b](https://github.com/Eden-Eldith/Devils-Blunder/commit/7173704b6c33dbf8d2a458b99c9aedb21bb3008b) | 226 batch walks covering all 7,800 seed tiles |
+| 28 Dec 14:42:54 | [42f713c9](https://github.com/Eden-Eldith/Devils-Blunder/commit/42f713c9e5ad8d8ab9b6274419e9666fbece6f86) | Illustrated guide and stronger verifier checks |
+| 28 Dec 14:47:13 | [18e3e731](https://github.com/Eden-Eldith/Devils-Blunder/commit/18e3e731c4f17380bed82a89efd88641d5c27d93) | Documentation merge |
+| 28 Dec 15:00:20 | [ea2772b6](https://github.com/Eden-Eldith/Devils-Blunder/commit/ea2772b69abc2912f9ebbd1c6c643ace04f5d676) | PDF, LaTeX sources and linked commit history |
+| 28 Dec 15:08:42 | [a2906ff0](https://github.com/Eden-Eldith/Devils-Blunder/commit/a2906ff0f4cbbc78e57098e84d0cdbe858f57105) | Research correspondence and delivery record |
+| 28 Dec 15:10:49 | [6a13142f](https://github.com/Eden-Eldith/Devils-Blunder/commit/6a13142ffc3377a86a66db85b3aaaea6642776ed) | Research correspondence merge |
+| 28 Dec 15:11:41 | [4b491dc9](https://github.com/Eden-Eldith/Devils-Blunder/commit/4b491dc9018aa41fda61a3f9cb568e644ba5ebf5) | Delivery link and checklist changes |
+| 28 Dec 15:12:17 | [30ae4856](https://github.com/Eden-Eldith/Devils-Blunder/commit/30ae4856c01a966dea335290411ef4bff640c301) | Paper merge |
+| 28 Dec 22:32:40 | [ee394884](https://github.com/Eden-Eldith/Devils-Blunder/commit/ee3948845656af29f180341e73b38fdb66dad698) | Six reduced boards and 18 turn outcomes |
+
+## Contributions and subsequent verification
+
+- **P. C. O’Brien (Eden Eldith)** authored the research, developed the Blunderbust masks and Boolean predecessor method, directed the move batching and requested coverage of all 7,800 seed tiles and Wolfram verification.
+- **ChatGPT** assisted in developing the group construction, searching for the seed, writing the proof, implementing checks and batch replay, and preparing the paper and diagrams.
+- **Claude** supplied the separate cubie implementation and five scalar walk checks. **Grok** reported reproducing the seed and first-tile checks. **Gemini Neon** reviewed the mathematics in the draft PDF and suggested clarifications.
+- **29 December 2026** · Five Wolfram Language evaluations reproduced the order bound, generating and commutator subgroup orders, seed product, tile distinctness, layer coverage and walk partition, and checked local identities. The C++ replay regenerated the two CSVs byte for byte. The [verification record](../verification/README.md) gives the calculations and their role in the proof.
+
+The original Blunderbust licence accompanies the reused board-mask code. The source project’s manuscript note refers to its own paper and crest.

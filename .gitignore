@@ -5,4 +5,4 @@ __pycache__/
 /found.bin
 /extra-checks/walk
 /extra-checks/t*.bin
-/earlier/find
+/initial-bounds/find

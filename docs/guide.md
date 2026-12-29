@@ -60,7 +60,7 @@ changed = (right != state).reshape(6, 9)
 assert changed.sum() == 20
 ```
 
-Distinct IDs make every displacement visible. Colours alone can conceal movement within a solid face. In [tensors.py](../tensors.py), indexing all 15,600 pre-move positions with the same table computes 280,800 candidate successors in one batch. The expansion proof explains how the seed determines the full repeating block.
+Distinct IDs make every displacement visible. Colours alone can conceal movement within a solid face. In [tensors.py](../tensors.py), indexing all 15,600 pre-move positions with the same table computes 280,800 candidate successors in one batch. The [Wolfram calculation](../verification/README.md) rebuilds the turns from three-dimensional face normals and obtains the same final permutation.
 
 [Download the interactive explorer](face-boards.html) and open it locally to compare all 18 moves. Each starts from the same solved position. Run `python docs/face_boards.py` to regenerate the diagram and viewer.
 
@@ -104,6 +104,6 @@ To attach a fresh tile, replace a U edge by D, a path with product U in the new 
 
 A symmetry of order 5 reduces a tile to 73,483,200 ÷ 5 = 14,696,640 vertices. Yet the 144 such seed tiles require 142 distinct inputs. By contrast, 4,902 tiles of order 1 share four inputs. This explains why the most common tile type accounts for the smallest share of the walk computation.
 
-The [batch records](../extra-checks/walks.csv) check local cycles. The [proof](../Proof.md) extends the construction to every layer and preserves h throughout. The final block visits one representative per vertex. Its 1,260 copies fill out every position. Since the lower bound applies even when half turns cost one move, and the construction uses only quarter turns, the two minima coincide.
+The [226 walks](../extra-checks/walks.csv) cover all 7,800 seed tiles. Wolfram reconstructed exactly the same assignment of tiles to cases. The [proof](../Proof.md) extends the construction to every layer and preserves h throughout. The final block visits one representative per vertex. Its 1,260 copies fill out every position. Since the lower bound applies even when half turns cost one move, and the construction uses only quarter turns, the two minima coincide.
 
 [Return to verification instructions](../README.md)
