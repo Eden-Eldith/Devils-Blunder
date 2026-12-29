@@ -1,11 +1,11 @@
 """Algebra Chess transfer: Boolean pull on product factors, integer witness selection."""
 if not __debug__:
     raise SystemExit("Verification requires assertions. Remove -O or PYTHONOPTIMIZE.")
-from cube import *
+from .cube import *
 from pathlib import Path
 # Use R as the protected face and U as the switched face.
 seed=P(53)
-word=Path(__file__).with_name("certificate.txt").read_text().split()
+word=(Path(__file__).resolve().parents[1] / "certificate.txt").read_text().split()
 for t in word:seed=seed*ops[faces.index(t[0])]**(1 if len(t)==1 else -1)
 assert word[0]=="R" and all(not K.contains(seed**i) for i in range(1,1260))
 U,R=R,U

@@ -4,6 +4,8 @@
 #include <fstream>
 #include <algorithm>
 #include <cstring>
+#include <numeric>
+#include <vector>
 using namespace std;
 using P = array<unsigned char,54>;
 P moves[12];

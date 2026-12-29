@@ -24,16 +24,41 @@
 \DeclareMathOperator{\ord}{ord}
 \newcommand{\revision}[2]{\href{https://github.com/Eden-Eldith/Devils-Blunder/commit/#1}{\texttt{#2}}}
 \begin{document}
+\linenumbers
 
 \paperopening
 How short can a fixed block of turns be if repeating it must solve every legal scramble of a fixed-centre cube? Allowing the solved state to occur after any turn, we obtain 34,326,986,725,785,600 moves in both the quarter-turn and half-turn metrics. A block can cover at most 1,260 positions per offset. To attain this bound, we start from a certificate of 7,800 turn pairs and expand each protected edge into a path with the same product in the cube group. The seed reaches all 80 layers of the quotient. Attaching the remaining tiles preserves that product, so successive copies of the expanded block visit every position.
 \paperkeywords
 \frontheading{Statement of AI Contribution \& Methodology}
-The derivation dates from 25 December 2026. ChatGPT assisted with the group construction, certificate search, programs, manuscript and illustrations. Claude supplied a separate cubie checker and five scalar walks. Grok reported reproducing the certificate and first-tile checks. Gemini Neon reviewed the mathematical argument in the draft and suggested clarifications.
+P.C. O'Brien (Eden Eldith) posed the question on 25 December 2026. Working with ChatGPT, he adapted Algebra Chess to the cube. The first upper bound was 24 quarter turns above the lower bound. O'Brien identified a sequential step and asked for every possible next turn to be evaluated together. The new seed and a proof that each substitution preserves its product closed the gap.
+
 \creditheading
-\textbf{P.C. O'Brien (Eden Eldith).} Conceptualisation, methodology and investigation. O'Brien posed the repeating-word question in the research session, applied his Algebra Chess framework to six reduced $3\times3$ boards, identified a gap in the batching of moves and directed the tensor calculation. He requested a replay covering all $7{,}800$ seed tiles and verification in Wolfram Language.
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.255\linewidth}Y@{}}
+\toprule
+\textbf{CRediT role} & \textbf{Contributor and contribution}\\\midrule
+Conceptualization & O'Brien asked for the shortest fixed list that solves every scramble under repetition.\\
+Methodology & O'Brien represented the six faces as reduced chessboards and supplied the Blunderbust masks and predecessor method.\\
+Formal analysis & ChatGPT assisted with the group argument and the proof that substitutions preserve the full cube product.\\
+Investigation & O'Brien directed the batched evaluation, the replay of all $7{,}800$ seed tiles and the Wolfram checks.\\
+Software & ChatGPT implemented the search, tensor scan, checks and batch replay. Claude supplied the cubie checker and five scalar walks.\\
+Validation & Grok reported reproducing the seed and first-tile checks. Gemini Neon reviewed the argument in the draft.\\
+Visualization & ChatGPT prepared the board and cycle diagrams.\\
+Writing -- original draft & ChatGPT assisted with the derivation and manuscript.\\
+Writing -- review \& editing & Gemini Neon suggested clarifications. ChatGPT incorporated them into the paper.\\
+\bottomrule
+\end{tabularx}\par}
 \toolheading
-NumPy evaluates the turn tensors. SymPy checks permutation groups. C++17 with OpenMP replays 226 distinct local walks. On 29 December, Wolfram Language independently computed the order bound, subgroup orders, seed product, tile partition and layer coverage. Section~\ref{sec:checks} connects the calculations to the proof.
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.255\linewidth}Y@{}}
+\toprule
+\textbf{Tool} & \textbf{Purpose}\\\midrule
+NumPy 2.3.5 & Evaluate the move tensors and Boolean predecessor sets.\\
+SymPy 1.14.0 & Compute group orders and test subgroup membership.\\
+C++17 and OpenMP & Search for the seed and replay 226 distinct walk inputs.\\
+Wolfram Language & Recompute the order bound, groups, seed product, tiles and layers, and check the local identities on 29 December 2026.\\
+\bottomrule
+\end{tabularx}\par}
 \clearpage
 \frontheading{The shortest repeating block}
 Fix the centres of a $3\times3\times3$ cube and disregard centre orientations. Choose one list of turns before seeing the scramble and repeat it unchanged. A solution counts after \emph{any individual turn}, including a turn inside a repetition. We ask for the minimum length of one block, regardless of how many repetitions a scramble requires.
@@ -48,25 +73,48 @@ For the fixed-centre cube, the least block lengths in the two metrics are
 A single block consisting entirely of quarter turns attains both minima.
 \end{theorem}
 
-The construction replaces a turn by a path that visits a whole region of the graph. The path must have the same product as the turn in the full cube group. Reaching the same vertex of the quotient alone leaves the next repetition undetermined.
+The construction replaces individual turns by long detours. A detour can visit millions of new positions as long as the next turn starts with every sticker in exactly the right place.
 
+\minihead{From a chessboard to a turn}
+In the \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/research-excerpts.md}{research correspondence} O'Brien wrote “each side is just another chessboard gpt”. Reduce each board to three rows and three columns. Number the faces $U,R,F,D,L,B$ from zero. Square $(r,c)$ on face $f$ has address $9f+3r+c$, with both coordinates starting at zero. Figure~\ref{fig:boards} follows the first turn of the certificate.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/boards}
+\caption{\textbf{One right turn moves 20 stickers.} Read each face straight on. Numbers identify the original stickers. Shading marks the twelve transfers between faces and the eight moves on the right face. The darkest square tracks the sticker moving from address 20 to address 2.}\label{fig:boards}
+\end{figure}
+\FloatBarrier
+For each move $m$, store the source address $T[m,j]$ of every destination $j$. If $X$ lists the current stickers, all possible successors are $Y_{m,j}=X_{T[m,j]}$. In particular, $T[R,2]=20$. Four right turns take sticker 20 through addresses $2,51,29,20$.
+
+The certificate begins $R\,B$. Suppose we replace $R$ by a long path through other positions. Every sticker must arrive where $R$ would put it so that $B$ acts on exactly the same cube. Section~\ref{sec:tile} constructs that path. First we count how many positions the repeating block must cover.
+\clearpage
 \section{Counting gives the lower bound}\label{sec:lower}
-Write products in execution order, so that $xy$ acts first by $x$, then by $y$. Let $G$ be the cube group, of order $43{,}252{,}003{,}274{,}489{,}856{,}000$. For a block of length $\ell$ and product $g$, let $p_i$ be its prefix of length $i$, with $p_0=1$. The prefixes of its infinite repetition have the form\source{count}
+Write products in execution order, so that $xy$ acts first by $x$, then by $y$. Let $G$ be the cube group, of order $43{,}252{,}003{,}274{,}489{,}856{,}000$. For a block of length $\ell$ and product $g$, let $p_i$ be its prefix of length $i$, with $p_0=1$. The counting argument of Raziman T V\source{count} tracks the offset $i$ within a copy. At that offset the first three copies give $p_i$, $gp_i$ and $g^2p_i$. All prefixes take the form
 \[
  g^j p_i,\qquad 0\le i<\ell,\quad j\ge 0.
 \]
 A scramble $x$ requires the prefix $x^{-1}$. Each offset $i$ supplies at most $\ord(g)$ elements, so covering $G$ requires $\ell\,\ord(g)\ge |G|$. This inequality holds for \emph{any} allowed move set in $G$, including both QTM and HTM.
 
-\textbf{Maximum order.} For $n$ pieces of orientation modulus $m$, track triples of permutation parity, total orientation residue and order. Begin with $(0,0,1)$ at size zero. Extend a triple $(p,t,a)$ at size $n-k$ by a $k$-cycle of net orientation $j$ to obtain
+\minihead{Maximum order}
+For $n$ pieces of orientation modulus $m$, track triples of permutation parity, total orientation residue and order. Begin with $(0,0,1)$ at size zero. Extend a triple $(p,t,a)$ at size $n-k$ by a $k$-cycle of net orientation $j$ to obtain
 \[
  \left((p+k-1)\bmod 2,\ (t+j)\bmod m,\
  \operatorname{lcm}\!\left(a,\frac{km}{\gcd(m,j)}\right)\right).
 \]
-After $k$ applications the pieces return to their places with orientation shifted by $j$. Taking all $1\le k\le n$ and $0\le j<m$ therefore covers every cycle type. Keep zero final residue for corners $(8,3)$ and edges $(12,2)$. Combine orders by least common multiple only for equal parities. The maxima for even and odd parity are $1{,}260$ and $840$. The seed attains $1{,}260$. Hence
+After $k$ applications the pieces return to their places with orientation shifted by $j$. For example, a cycle of two corners with net twist $1$ returns the pieces after two applications, but needs three such returns to restore their twists. Its contribution to the order is $2\cdot3/\gcd(3,1)=6$. Taking all $1\le k\le n$ and $0\le j<m$ therefore covers every cycle type. Keep zero final residue for corners $(8,3)$ and edges $(12,2)$. Combine orders by least common multiple only for equal parities. The maxima for even and odd parity are $1{,}260$ and $840$. The seed attains $1{,}260$. Hence
 \[
  \ell\ge N:=|G|/1{,}260=34{,}326{,}986{,}725{,}785{,}600.
 \]
 Every quarter turn is a legal HTM move. One QTM block of length $N$ will therefore settle both minima.
+
+\minihead{What equality requires}
+At length $N$ there is no room for overlap. Each offset must reach $1{,}260$ positions, and no two offsets may reach the same one. That gives us two tasks. Find a product of order $1{,}260$, then arrange a path that visits one representative of each set of positions related by powers of that product.
+
+The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/92e261d581d96642bb14d3d33b2c9da10e0cd8d5/replay.log}{recorded seed permutation} gives a direct check of the first task. Its six centres are fixed. Its other sticker cycles have lengths
+\[
+ 2,\ 2,\ 2,\ 4,\ 7,\ 7,\ 9,\ 15.
+\]
+A repetition restores all the stickers precisely when its count is divisible by every cycle length. Their least common multiple is $4\cdot 7\cdot 9\cdot 5=1{,}260$. We now keep that product fixed while lengthening the path.
 
 \clearpage
 \section{A finite starting cycle}\label{sec:seed}
@@ -75,7 +123,7 @@ The file \texttt{certificate.txt} contains $7{,}800$ turn pairs. Each starts wit
 Set $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Call the orbits $HxK$ \emph{tiles} and $HxA$ \emph{layers}. Their sizes may vary. Write $x_i$ for the prefix just before pair $i$. Table~\ref{tab:seed} gives the results of \texttt{independent.py} and the Wolfram calculation.
 
 \begin{table}[htbp]\centering\small
-\caption{Finite checks on the seed and its quotient.}\label{tab:seed}
+\caption{\textbf{The seed reaches every layer.} Each turn pair starts in a distinct tile.}\label{tab:seed}
 \begin{tabularx}{\linewidth}{@{}Yr@{}}\toprule
 Quantity & Result \\\midrule
 Order of $h$ & 1,260 \\
@@ -128,7 +176,7 @@ Contract each initial cycle. Even vertices related by the square of the switchin
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.91\linewidth]{figures/switch.pdf}
-\caption{Changing $A\to B$ and $C\to D$ to $A\to D$ and $C\to B$ joins two cycles. The curved paths stay fixed.}\label{fig:switch}
+\caption{\textbf{One switch joins two cycles.} Changing $A\to B$ and $C\to D$ to $A\to D$ and $C\to B$ exchanges the two destinations. The curved paths stay fixed.}\label{fig:switch}
 \end{figure}
 \FloatBarrier
 \textbf{Displacement of the lift.} Choose a representative $t_v$ of each vertex $v$. For a path of product $b$ from $v$ to $w$, define $d(v,b)$ modulo $1{,}260$ by
@@ -178,7 +226,8 @@ Here $P_u$ is the spanning path given by Lemma~\ref{lem:tile} in the fresh child
 with distinct products. Equality forces equal cosets, hence equal offsets, and then equal exponents modulo $1{,}260$ by cancellation. Repeating the block visits every position before returning to the identity, so every initial scramble reaches solved. The cycle uses $N$ quarter turns and attains the common lower bound of Section~\ref{sec:lower}.
 \end{proof}
 
-\section{Deterministic expansion prescription}
+\clearpage
+\section{Deterministic expansion prescription}\label{sec:order}
 Retain the given seed order and the starting boundary. Represent each vertex by the lexicographically least 54-image permutation in its $H$-coset, using the address order of \texttt{independent.py}. Order tiles and cycles by their least vertex, squares by their sorted vertices and undirected edges by their sorted endpoints. Use the move order
 \[
  U,\ U^{-1},\ R,\ R^{-1},\ D,\ L,\ F,\ B.
@@ -197,9 +246,9 @@ O'Brien's Blunderbust method supplies the board masks and Boolean predecessor ca
 For the first tile, Boolean propagation joins $349{,}920$ cycles by $349{,}919$ switches. The resulting cycle has $73{,}483{,}200$ vertices. The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/main/initial-bounds}{initial construction} used a different product and an open path through 80 layers. Here the seed closes directly at $H$ and all substitutions preserve its lift.
 
 \subsection{Local walks for all seed tiles}
-A stabiliser generator and the signed protected turn determine a walk input. Grouping the $7{,}800$ seed indices by this pair gives 226 distinct inputs. The walker places the protected turn first at the root, exchanging the two generator roles for an $R$-edge. It chooses a spanning tree by scanning squares and merging components. These are local witnesses for Lemma~\ref{lem:tile}. Section~5 fixes the tree order for the specified block. Each walk visited every tile vertex once and returned to the exact starting element. Table~\ref{tab:walks} counts each distinct walk once.
+A stabiliser generator and the signed protected turn determine a walk input. Grouping the $7{,}800$ seed indices by this pair gives 226 distinct inputs. The walker places the protected turn first at the root, exchanging the two generator roles for an $R$-edge. It chooses a spanning tree by scanning squares and merging components. These are local witnesses for Lemma~\ref{lem:tile}. Section~\ref{sec:order} fixes the tree order for the specified block. Each walk visited every tile vertex once and returned to the exact starting element. Table~\ref{tab:walks} counts each distinct walk once.
 \begin{table}[htbp]\centering\small
-\caption{Traversal counts before cutting the protected edge.}\label{tab:walks}
+\caption{\textbf{226 walks cover all 7,800 seed tiles.} Each distinct input is counted once.}\label{tab:walks}
 \begin{tabular}{@{}rrrr@{}}\toprule
 Stabiliser order & Seed tiles & Inputs & Vertices walked\\\midrule
 1 & 4,902 & 4 & 293,932,800\\
@@ -208,17 +257,18 @@ Stabiliser order & Seed tiles & Inputs & Vertices walked\\\midrule
 Total & 7,800 & 226 & 4,340,407,680\\\bottomrule
 \end{tabular}\end{table}
 
+For example, a tile with stabiliser of order five contains $73{,}483{,}200/5=14{,}696{,}640$ vertices. The 142 distinct walk inputs for this order account for $2{,}086{,}922{,}880$ visits. The 144 seed tiles in this row include two further uses of those inputs.
+
 Weighting by tile multiplicity gives $429{,}788{,}540{,}160$ represented vertices. Wolfram computed the same case assignment for every seed index directly from the sticker permutations. The batch replay regenerated both CSV files byte for byte.
 
 \FloatBarrier
-\clearpage
 \subsection{Research correspondence and repository history}
 The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/research-excerpts.md}{research correspondence} records O'Brien's conjecture, representation of the faces as chessboards and request to batch the individual moves. The export records delivery of \texttt{Devils-Algorithm-Proof.md} and \texttt{Algebra-Chess-Devils-Algorithm.zip} at \textbf{06:14:33 UTC on 25 December 2026}.
 
 The saved standalone proof, the proof in the archive and \texttt{Proof.md} at the first GitHub import match byte for byte. Twelve of the archive's thirteen files match that import, including the seed and original checker. The import extends the README. The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/provenance.md}{file comparison} gives hashes. Table~\ref{tab:history} records the Git timestamps, beginning with the private import.
 
 \begin{table}[htbp]\centering\small
-\caption{Selected commits in December 2026. Each identifier links to the complete revision.}\label{tab:history}
+\caption{\textbf{The first import contains the proof, seed and checker.} Selected commits from December 2026 link to the corresponding revisions.}\label{tab:history}
 \begin{tabularx}{\linewidth}{@{}llY@{}}\toprule
 Date and time (UTC) & Commit & Recorded change\\\midrule
 26 Dec 13:57:15 & \revision{dfacb433119e402076a55c45f6c02633a5abeb6c}{dfacb433} & Proof, seed, tensor code and independent checker\\
@@ -229,14 +279,19 @@ Date and time (UTC) & Commit & Recorded change\\\midrule
 28 Dec 15:00:20 & \revision{ea2772b69abc2912f9ebbd1c6c643ace04f5d676}{ea2772b6} & Preprint, LaTeX sources and linked provenance\\
 28 Dec 15:12:17 & \revision{30ae4856c01a966dea335290411ef4bff640c301}{30ae4856} & Preprint merged into \texttt{main}\\
 28 Dec 22:32:40 & \revision{ee3948845656af29f180341e73b38fdb66dad698}{ee394884} & Six boards and 18 turn outcomes\\
+29 Dec 00:48:44 & \revision{92e261d581d96642bb14d3d33b2c9da10e0cd8d5}{92e261d5} & Wolfram calculations, case map and revised paper\\
 \bottomrule\end{tabularx}
 \end{table}
 \FloatBarrier
 \frontheading{Concurrent work}
 Tseng's abstract reports a quarter-turn construction at the same lower bound using a cyclic subgroup of order $1{,}260$ and joining 80 quotient components.\source{tseng} Here the $15{,}600$-turn certificate and the product-preserving expansion attain the common bound for both QTM and HTM.
 
+\clearpage
+\frontheading{How long must the list be?}
+At the first expansion step we replace $R$ by a path through all $73{,}483{,}200$ vertices of its tile. The next $B$ still starts from the lower row of Figure~\ref{fig:boards}. The same principle lets us fill every remaining tile. Each of the $34{,}326{,}986{,}725{,}785{,}600$ offsets supplies exactly $1{,}260$ positions over successive copies. This gives the shortest fixed list in both turn metrics.
+
 \frontheading{Data and research materials}
-The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/main/verification}{Wolfram source and results} include the partition enumeration, exact group tests and symbolic identities for switch and cut displacements. In particular, conjugates of the commutator of $UR$ and $R^2$ generate a subgroup of order $36{,}741{,}600$ inside $[K^+,K^+]$, proving the equality used in Lemma~\ref{lem:tile}.
+The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/92e261d581d96642bb14d3d33b2c9da10e0cd8d5/verification}{Wolfram source and results} include the partition enumeration, exact group tests and symbolic identities for switch and cut displacements. In particular, conjugates of the commutator of $UR$ and $R^2$ generate a subgroup of order $36{,}741{,}600$ inside $[K^+,K^+]$, proving the equality used in Lemma~\ref{lem:tile}.
 
 Run \texttt{python independent.py} for Table~\ref{tab:seed} and \texttt{sh extra-checks/batch.sh} for Table~\ref{tab:walks}. The Wolfram calculation reconstructs the turns from face normals. Lemma~\ref{lem:tile} and the directed forest argument extend the substitutions to every tile.
 \paperreferences

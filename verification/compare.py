@@ -31,7 +31,7 @@ with (root / "extra-checks/tiles.csv").open(encoding="ascii") as f:
             mapping[i] = int(row["case"])
 case_hash, product_hash = re.findall(r'"([a-f0-9]{64})"', report)
 check("case per seed tile", bytes(mapping), case_hash)
-out = subprocess.check_output([sys.executable, "tensors.py"], cwd=root, text=True)
+out = subprocess.check_output([sys.executable, "-m", "construction.tensors"], cwd=root, text=True)
 prefix = "final forward permutation "
 line, = (s for s in out.splitlines() if s.startswith(prefix))
 check("seed product", bytes(ast.literal_eval(line[len(prefix):])), product_hash)

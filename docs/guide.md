@@ -1,6 +1,10 @@
 # Why repeating one word can solve every scramble
 
+[Project](../README.md) · [Paper](../paper/main.pdf) · [Proof](../Proof.md) · [Run the checks](reproduce.md)
+
 Imagine a cube hidden behind a screen. You can send turns through the screen, but you get no information back. Can you write one list, loop it forever, and guarantee that the cube passes through solved? The observer can stop after any turn. Asking for a solution only at the end of a list would change the problem.
+
+The shortest block has **34,326,986,725,785,600 turns**. To understand how a file with only 15,600 turns can specify it, start with a dial, then follow the first two turns on the cube.
 
 ## Try it with a six-position dial
 
@@ -50,7 +54,7 @@ The equivalent dense tensor has shape $(18,6,9,6,9)$. It has a single 1 per dest
 
 ```python
 import numpy as np
-from tensors import T, tokens
+from construction.tensors import T, tokens
 
 state = np.arange(54)
 next_states = state[T]                    # 18 moves × 54 addresses
@@ -60,9 +64,17 @@ changed = (right != state).reshape(6, 9)
 assert changed.sum() == 20
 ```
 
-Distinct IDs make every displacement visible. Colours alone can conceal movement within a solid face. In [tensors.py](../tensors.py), indexing all 15,600 pre-move positions with the same table computes 280,800 candidate successors in one batch. The [Wolfram calculation](../verification/README.md) rebuilds the turns from three-dimensional face normals and obtains the same final permutation.
+Distinct IDs make every displacement visible. Colours alone can conceal movement within a solid face. In [tensors.py](../construction/tensors.py), indexing all 15,600 pre-move positions with the same table computes 280,800 candidate successors in one batch. The [Wolfram calculation](../verification/README.md) rebuilds the turns from three-dimensional face normals and obtains the same final permutation.
 
-[Download the interactive explorer](face-boards.html) and open it locally to compare all 18 moves. Each starts from the same solved position. Run `python docs/face_boards.py` to regenerate the diagram and viewer.
+### Try the explorer
+
+Open [face-boards.html](face-boards.html) locally. On GitHub, use **Download raw file** first. The file includes the move table, seed and walk case map. It runs offline.
+
+1. In **Follow the seed**, leave the tracked sticker at 20. The first turn shows it moving from Front 20 to Up 2. Press **Next**. The lower row from turn 1 becomes the upper row for turn 2. Find the face by name, since the boards rearrange to follow the transfers.
+2. Enter turn **195**. This starts pair **97**, one of the [five original scalar walks](../extra-checks/README.md#original-five-scalar-walks). Turn numbers start at one and pairs start at zero, so pair $i$ starts at turn $2i+1$.
+3. Switch to **Try a single move** to compare all 18 outcomes from the same solved cube. Select any sticker from 0 to 53 to see which source address supplies its destination.
+
+Run `python docs/face_boards.py` to rebuild the illustration and explorer from their [generator](face_boards.py) and [page template](explorer.html.in).
 
 ## Read the actual seed
 
@@ -96,6 +108,8 @@ On the cube the four corners belong to a square traced by four turns of one face
 
 Protect the first R in pair 0 while joining cycles. Once the tile cycle has identity product, write it as R followed by a path P. Then RP is the identity, so walking P backwards, reversing each turn, has product R. That long detour visits the whole tile. The next B starts from exactly the cube position it would have reached after the original R.
 
+Here is the extra length you get from this one change. The first tile has **73,483,200 vertices**. Cutting one edge leaves **73,483,199 turns** in the path. Those turns replace the original single turn, so the block grows by **73,483,198 turns**. The next turn still sees the same 54 stickers in the same places.
+
 To attach a fresh tile, replace a U edge by D, a path with product U in the new tile, then D′. Opposite faces commute, so D U D′ equals U. The same trick uses L with R. A forest rooted at the seed tiles tells us which fresh tile to attach next. The proof shows why a usable edge remains available for every attachment.
 
 ## What to count
@@ -106,4 +120,4 @@ A symmetry of order 5 reduces a tile to 73,483,200 ÷ 5 = 14,696,640 vertices. Y
 
 The [226 walks](../extra-checks/walks.csv) cover all 7,800 seed tiles. Wolfram reconstructed exactly the same assignment of tiles to cases. The [proof](../Proof.md) extends the construction to every layer and preserves h throughout. The final block visits one representative per vertex. Its 1,260 copies fill out every position. Since the lower bound applies even when half turns cost one move, and the construction uses only quarter turns, the two minima coincide.
 
-[Return to verification instructions](../README.md)
+[Read the full proof](../Proof.md) · [Reproduce the results](reproduce.md) · [Back to the project](../README.md)

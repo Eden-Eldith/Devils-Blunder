@@ -3,11 +3,13 @@ from pathlib import Path
 from html import escape
 from xml.etree import ElementTree
 import sys
+import csv
+import json
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import numpy as np
-from tensors import T, tokens, faces, ops
+from construction.tensors import T, tokens, faces, ops
 
 COLOURS = dict(U='#eaf4ff', R='#ff827e', F='#52dcac',
                D='#ffda63', L='#ffab58', B='#77b4ff')
@@ -96,22 +98,22 @@ if __name__ == '__main__':
         assert (T[i] != np.arange(54)).sum() == 20
     default = tokens.index('R')
     (HERE/'face-boards.svg').write_text(plate(default)+'\n', encoding='utf-8')
-    options = ''.join(f'<option value="{i}" {"selected" if i==default else ""}>{t}</option>' for i,t in enumerate(tokens))
-    views = ''.join(f'<div {"" if i==default else "hidden"}>{plate(i)}</div>' for i in range(len(tokens)))
-    page = """<!doctype html><html lang="en-GB"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Algebra Chess | Six face boards</title>
-<style>body{max-width:1140px;background:#060f1c;color:#eaf4ff;font:18px/1.5 system-ui;margin:1rem auto;padding:0 2vw}svg{width:100%;height:auto}select,button{font:inherit;color:inherit;border:1px solid #5b7991;border-radius:8px;background:#132b42;padding:.35em .75em}button{cursor:pointer}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:1rem}strong{color:#52dcac}code{color:#ffda63}</style>
-<header><label>Turn <select>OPTIONS</select></label><button>Next turn</button><span>′ reverses a turn. 2 makes a half-turn.</span></header>
-<main>VIEWS</main>
-<p><strong>“each side is just another chessboard gpt”</strong> — Research correspondence, 25 December 2026</p>
-<p>Each face is a chessboard reduced to 3×3. The top row shows the solved cube. The lower row shows one move from that same position. Bright squares change occupants. Read each face straight on. The boards are arranged in transfer order for the selected move.</p>
-<p>Each face uses nine consecutive addresses, read across then down, in the storage order U, R, F, D, L, B. For move <i>m</i>, destination <i>j</i> reads from <code>T[m,j]</code>. The single expression <code>state[T]</code> computes all 18 successors from a 54-entry NumPy array.</p>
-<script>
-const sel=document.querySelector('select'),views=[...document.querySelectorAll('main div')];
-function draw(){views.forEach((v,i)=>v.hidden=i!==sel.selectedIndex)}
-sel.onchange=draw;
-document.querySelector('button').onclick=()=>{sel.selectedIndex=(sel.selectedIndex+1)%views.length;draw()};
-draw()
-</script></html>"""
-    (HERE/'face-boards.html').write_text(page.replace('OPTIONS',options).replace('VIEWS',views),encoding='utf-8')
+    # Index k is the state before seed turn k. The final state is the seed product.
+    word = (HERE.parent / 'certificate.txt').read_text(encoding='ascii').split()
+    seed = [tokens.index(t) for t in word]
+    cases = [None] * 7800
+    if len(seed) != 2 * len(cases):
+        raise ValueError('Expected two moves for each seed tile')
+    with (HERE.parent / 'extra-checks/tiles.csv').open(encoding='ascii') as table:
+        for row in csv.DictReader(table):
+            for index in map(int, row['seed_tiles_zero_based'].split()):
+                if not 0 <= index < len(cases) or cases[index] is not None or word[2*index] != row['turn']:
+                    raise ValueError(f'Invalid tile assignment for pair {index}')
+                cases[index] = int(row['case'])
+    if set(cases) != set(range(226)):
+        raise ValueError('Incomplete walk case map')
+    data = dict(faces=faces, names={f: name.title() for f, name in NAMES.items()},
+                colours=COLOURS, tokens=tokens, pulls=T.tolist(), seed=seed, cases=cases)
+    template = (HERE / 'explorer.html.in').read_text(encoding='utf-8')
+    page = template.replace('__BOARD_DATA__', json.dumps(data, separators=(',', ':')))
+    (HERE / 'face-boards.html').write_text(page, encoding='utf-8')

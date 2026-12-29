@@ -2,17 +2,17 @@
 
 **P. C. O’Brien (Eden Eldith) · 25 December 2026 · Revised 29 December 2026**
 
-[Original derivation](https://github.com/Eden-Eldith/Devils-Blunder/blob/dfacb433119e402076a55c45f6c02633a5abeb6c/Proof.md) · [Paper](paper/main.pdf) · [Wolfram calculations and proof checks](verification/README.md) · [Research record](docs/research-excerpts.md)
+[Project](README.md) · [Illustrated guide](docs/guide.md) · [Original derivation](https://github.com/Eden-Eldith/Devils-Blunder/blob/dfacb433119e402076a55c45f6c02633a5abeb6c/Proof.md) · [Paper](paper/main.pdf) · [Wolfram calculations and proof checks](verification/README.md) · [Research record](docs/research-excerpts.md)
 
 ## Theorem and conventions
 
-Use the ordinary fixed-centre cube with indistinguishable centre orientations. A word is a fixed list of legal turns, repeated unchanged. The cube may reach solved after **any individual turn**, including inside a repetition. Let D be the least possible number of turns in the list, with a guarantee for every legal scramble.
+Use the ordinary fixed-centre cube with indistinguishable centre orientations. A word is a fixed list of legal turns, repeated unchanged. The cube may reach solved after **any individual turn**, including inside a repetition. Let $D$ be the least possible number of turns in the list, with a guarantee for every legal scramble.
 
 $$
 D_{\mathrm{QTM}}=D_{\mathrm{HTM}}=34{,}326{,}986{,}725{,}785{,}600.
 $$
 
-QTM permits the twelve signed quarter turns. HTM also permits the six half turns at unit cost. The minimum counts the turns in one repeating block. A single quarter-turn construction attains both minima.
+The quarter-turn metric (QTM) permits the twelve signed quarter turns. The half-turn metric (HTM) also permits the six half turns at unit cost. The minimum counts the turns in one repeating block. A single quarter-turn construction attains both minima.
 
 The [15,600-turn seed](certificate.txt) and the deterministic substitutions in Sections 3–5 specify the block. Each substitution fills a tile while preserving the **product in the full cube group**. That product determines how successive repetitions move between representatives of the same coset.
 
@@ -26,25 +26,25 @@ $$
 
 Starting from $x$ requires a prefix equal to $x^{-1}$. Each offset supplies at most $\operatorname{ord}(g)$ distinct prefixes, so $\ell\operatorname{ord}(g)\ge |G|$. This holds for every legal move set, including QTM and HTM.
 
-For $n$ pieces with orientation modulus $m$, start at size zero with the triple (parity, residue, order) equal to $(0,0,1)$. For each $k$ and residue $j$, extend a triple at size $n-k$ by a $k$-cycle of net orientation $j$. Add $k-1$ to parity modulo two, add $j$ to residue modulo $m$, and take the lcm of the old order and $km/\gcd(m,j)$. After $k$ applications each piece returns to its place with orientation shifted by $j$. Every legal cube state has zero total twist, zero total flip and matching corner and edge parities. Keep zero final residue for corners $(8,3)$ and edges $(12,2)$ and combine equal parities by lcm. [Direct enumeration of partitions](verification/bounds.wl) and the [recurrence](independent.py) give a maximum of 1,260. The seed attains it.
+For $n$ pieces with orientation modulus $m$, start at size zero with the triple (parity, residue, order) equal to $(0,0,1)$. For each $k$ and residue $j$, extend a triple at size $n-k$ by a $k$-cycle of net orientation $j$. Add $k-1$ to parity modulo two, add $j$ to residue modulo $m$, and take the lcm of the old order and $km/\gcd(m,j)$. After $k$ applications each piece returns to its place with orientation shifted by $j$. Every legal cube state has zero total twist, zero total flip and matching corner and edge parities. Keep zero final residue for corners $(8,3)$ and edges $(12,2)$ and combine equal parities by lcm. [Direct enumeration of partitions](verification/bounds.wl) and the [recurrence](independent.py) give a maximum of 1,260. The [seed permutation](replay.log) has six fixed centres and nontrivial cycle lengths $2,2,2,4,7,7,9,15$. Their least common multiple is $1{,}260$, so the seed attains the maximum.
 
 Thus $N=|G|/1260=34{,}326{,}986{,}725{,}785{,}600$ is a lower bound in both metrics. Every quarter turn also has unit cost in HTM.
 
 ## 2. A finite starting cycle
 
-Read certificate.txt in order. It has 7,800 pairs. The first move of each pair is a signed U or R turn. The second is a signed D, L, F or B turn. Let h be the product of this word and H the cyclic subgroup it generates. Use the labelled graph with vertices Hx and moves Hx → Hxs. These are right cosets, with H on the left. There are N vertices. The seed is closed in this graph, and its lift from the identity ends at h.
+Read [certificate.txt](certificate.txt) in order. It has 7,800 pairs. The first move of each pair is a signed $U$ or $R$ turn. The second is a signed $D$, $L$, $F$ or $B$ turn. Let $h$ be the product of this word and $H=\langle h\rangle$. Use the labelled graph with vertices $Hx$ and moves $Hx\to Hxs$. These are right cosets, with $H$ on the left. There are $N$ vertices. The seed is closed in this graph, and its lift from the identity ends at $h$.
 
 Define $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Their orbits under right multiplication are **tiles** $HxK$ and **layers** $HxA$. Write $x_i$ for the prefix just before pair $i$. The [Python checker](independent.py) and [Wolfram calculations](verification/README.md) give the following values.
 
 | Fact | Result |
 |---|---:|
-| Order of h | 1,260 |
-| Number of tiles Hx_i K touched by the seed | 7,800 |
+| Order of $h$ | 1,260 |
+| Number of tiles $Hx_i K$ touched by the seed | 7,800 |
 | Number of layers in the graph | 80 |
 | Layers touched by the seed | 80 |
 | Smallest and largest numbers of seed tiles per layer | 7 and 157 |
-| Size of K | 73,483,200 |
-| Size of A | 21,119,142,223,872,000 |
+| Size of $K$ | 73,483,200 |
+| Size of $A$ | 21,119,142,223,872,000 |
 
 **Face squares.** If two vertices among $Hx,Hxs,Hxs^2,Hxs^3$ coincide, then $xs^kx^{-1}\in H$ for some $k\in\{1,2,3\}$. Squaring for odd $k$ gives $xs^2x^{-1}\in H$ in every case. This would equal the unique involution $h^{630}$. The former moves twenty stickers and the latter moves four, contradicting conjugacy. Thus every face square has four vertices. Each pair visits two vertices of its own tile and moves to the next, closing at the start. With 7,800 distinct tiles this is a simple cycle.
 
@@ -66,21 +66,23 @@ For each sign $u$ of $U$ and $r$ of $R$, both $\langle ur,U^2\rangle$ and $\lang
 
 **Cycle cover.** From each even vertex take $u$, and from each odd vertex take $r$. Each target has a unique predecessor. For a protected $U$-edge take $u=s$ at an even start and $u=s^{-1}$ at an odd start, in which case $vs$ points back to $v$. For an $R$-edge take $r=s$ at an odd start and $r=s^{-1}$ at an even start. Each cycle's even vertices are an orbit under $ur$. Each face square of either type has two opposite selected edges.
 
-**Switches.** If protecting a U edge, switch only on R squares, and conversely. On a square of the switching face replace the two selected edges by the other pair. In the directed cover this swaps the two destinations and merges two cycles when the edges lie on separate cycles. Contract the initial cycles. Two even positions related by the square of the switching turn lie on the same cycle or on two cycles joined by such a switch. The contracted graph is connected because ur and that squared turn generate K+, which acts transitively on the tile's even positions. Use one switch per edge of a spanning tree. Different squares of that face are disjoint. Each tree edge merges two still-separate components. The result is a single cycle. On every square of either face there are still two opposite selected edges.
+**Switches.** If protecting a $U$-edge, switch only on $R$-squares, and conversely. On a square of the switching face replace the two selected edges by the other pair. In the directed cover this swaps the two destinations and merges two cycles when the edges lie on separate cycles. Contract the initial cycles. Two even positions related by the square of the switching turn lie on the same cycle or on two cycles joined by such a switch. The contracted graph is connected because $ur$ and that squared turn generate $K^+$, which acts transitively on the tile's even positions. Use one switch per edge of a spanning tree. Different squares of that face are disjoint. Each tree edge merges two still-separate components. The result is a single cycle. On every square of either face there are still two opposite selected edges.
 
-**Product proof.** Choose a representative $t_v$ of each vertex v in the tile. For a path with label product b from v to w define its displacement d modulo 1,260 by
+**Product proof.** Choose a representative $t_v$ of each vertex $v$ in the tile. For a path with label product $b$ from $v$ to $w$ define its displacement $d$ modulo 1,260 by
 
 $$
 t_v b=h^d t_w.
 $$
 
-This is unique, adds along paths and changes sign on reversal. For any k in K+ define
+This is unique, adds along paths and changes sign on reversal. For any $k\in K^+$ define
 
 $$
 V(k)=\sum_{v\ \mathrm{even}} d(v,k).
 $$
 
-Here $d(v,k)$ uses $w=vk$. Since k permutes the even vertices, composition gives $V(kk')=\sum_{v\ \mathrm{even}}(d(v,k)+d(vk,k'))=V(k)+V(k')$. Thus V is a homomorphism into an abelian group. Every commutator has zero image and K+ equals its commutator subgroup, so V vanishes identically. In particular V(ur) is zero. This is exactly the sum of all directed edge displacements in the initial cycle cover, grouping each even-to-odd step with the following odd-to-even step.
+Here $d(v,k)$ uses $w=vk$. Since $k$ permutes the even vertices, composition gives $V(kk')=\sum_{v\ \mathrm{even}}(d(v,k)+d(vk,k'))=V(k)+V(k')$. Thus $V$ is a homomorphism into an abelian group. Every commutator has zero image and $K^+$ equals its commutator subgroup, so $V$ vanishes identically. In particular $V(ur)=0$. This is exactly the sum of all directed edge displacements in the initial cycle cover, grouping each even-to-odd step with the following odd-to-even step.
+
+![Switching the two selected edges merges the cycles while preserving the outside paths.](docs/switch.svg)
 
 **Switch invariance.** Label the square in cyclic order $A,B,C,D$ with signed turn $s$. Switching $A\to B,C\to D$ to $A\to D,C\to B$ changes the displacement sum by zero. Reversing the new edges gives
 
@@ -96,13 +98,13 @@ Thus the final cycle has displacement zero. Its product $b$ satisfies $t_v b=t_v
 
 ## 4. Expand the seed, then include all remaining tiles
 
-Replace the first turn of each seed pair by the complementary path of Section 3. The seed tiles are disjoint. Their paths plus the original inter-tile moves form one simple cycle with product h when started at the original boundary. All seed tiles are now filled.
+Replace the first turn of each seed pair by the complementary path of Section 3. The seed tiles are disjoint. Their paths plus the original inter-tile moves form one simple cycle with product $h$ when started at the original boundary. All seed tiles are now filled.
 
-In each layer form a directed graph on tiles by allowing only forward D and forward L as connectors, at any vertex of a tile. Within a tile one can use all of K. This directed graph is strongly connected because K, D and L generate A, and inverse D and L can each be effected by three positive turns. Take a directed spanning forest growing outward from all already filled tiles in that layer. Such roots exist by Section 2. A multi-source breadth-first traversal suffices.
+In each layer form a directed graph on tiles by allowing only forward $D$ and forward $L$ as connectors, at any vertex of a tile. Within a tile one can use all of $K$. This directed graph is strongly connected because $K$, $D$ and $L$ generate $A$, and the inverses of $D$ and $L$ can each be effected by three positive turns. Take a directed spanning forest growing outward from all already filled tiles in that layer. Such roots exist by Section 2. A multi-source breadth-first traversal suffices.
 
 For a forward $D$ connection take a selected edge $v\to vu$ with $u\in\{U,U^{-1}\}$ on the witnessing square. Commutation sends all four vertices under $D$ to the same child tile. Replace the edge by $D$, the child's spanning path from $vD$ to $vDu=vuD$, and $D^{-1}$. Its product is $DuD^{-1}=u$. For forward $L$ use an $R$-square and $LrL^{-1}=r$ for either sign $r$. Each insertion visits exactly the fresh child's vertices and preserves the parent traversal.
 
-**Why an edge is always available.** A root or attached tile has lost just one protected internal edge upon admission, leaving at least one selected edge per face square. Reversing a path preserves its undirected edges. On any one U square every positive D connector leads to the same tile. A forest never adds the same child twice. Thus that square is asked for at most one outgoing edge. The identical argument applies to R squares and positive L. Cuts of one face do not remove edges of the other face. This argument is why only forward connectors are used.
+**Why an edge is always available.** A root or attached tile has lost just one protected internal edge upon admission, leaving at least one selected edge per face square. Reversing a path preserves its undirected edges. On any one $U$-square every positive $D$ connector leads to the same tile. A forest never adds the same child twice. Thus that square is asked for at most one outgoing edge. The identical argument applies to $R$-squares and positive $L$. Cuts of one face do not remove edges of the other face. This argument is why only forward connectors are used.
 
 After all attachments, one cycle visits all $N$ vertices and retains product $h$ at the seed boundary. Its prefixes of lengths zero through $N-1$ give one representative per right coset of $H$. If $h^j p_i=h^k p_t$, equality of cosets forces $i=t$, then cancellation forces $j\equiv k\pmod{1260}$. Thus 1,260 copies visit every group element exactly once before returning, including the inverse of every scramble. The $N$ quarter turns per block attain the lower bound in QTM and HTM.
 
@@ -120,4 +122,4 @@ P. C. O’Brien (Eden Eldith) posed the problem, applied Algebra Chess to six re
 
 The 18 turn operators give 280,800 successors over the seed prefixes. On the first tile, Boolean predecessor propagation joins 349,920 cycles with 349,919 switches. [Wolfram](verification/README.md) reconstructs the seed product, tile partition and layer coverage. The [226 distinct C++ walks](extra-checks/walks.csv) span all 7,800 seed cases and return to the starting group element. Sections 3 and 4 prove the substitution for arbitrary tiles and assemble the full cycle.
 
-[Bruce Norskog’s Hamiltonian circuit](https://bruce.cubing.net/ham333/rubikhamiltonexplanation.html) supplies the two-face cycle and nested-subgroup approach in the full group. The [repeating-word counting argument](https://puzzling.stackexchange.com/questions/11797/solving-rubiks-cube-with-one-algorithm/11802) gives the lower bound.
+[Bruce Norskog’s Hamiltonian circuit](https://bruce.cubing.net/ham333/rubikhamiltonexplanation.html) supplies the two-face cycle and nested-subgroup approach in the full group. Raziman T V’s [repeating-word counting argument](https://puzzling.stackexchange.com/questions/11797/solving-rubiks-cube-with-one-algorithm/11800#11800) gives the lower bound.

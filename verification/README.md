@@ -1,6 +1,6 @@
 # Verification of the repeating-word construction
 
-**29 December 2026** · [Proof](../Proof.md) · [Paper](../paper/main.pdf) · [Evaluator output](results.txt)
+**29 December 2026** · [Project](../README.md) · [Reproduction guide](../docs/reproduce.md) · [Proof](../Proof.md) · [Paper](../paper/main.pdf) · [Evaluator output](results.txt)
 
 The order bound and the construction meet at **34,326,986,725,785,600 turns**. Five evaluations in the Wolfram Language Evaluator checked the group calculations, the certificate, the local algebra and the partition into walk cases. The argument below explains why those results suffice for every tile, including the ones outside the seed.
 
@@ -12,14 +12,11 @@ From the repository root, run the [Wolfram script](verify.wls) in a fresh kernel
 wolframscript -file verification/verify.wls
 ```
 
-The script reads [certificate.txt](../certificate.txt), validates each pair and checks the results against the recorded values. For a separate check with the Python dependencies in [requirements.txt](../requirements.txt), run the following.
+The script reads [certificate.txt](../certificate.txt), validates each pair and checks the results against the recorded values. To compare with the saved outputs using the [Python dependencies](../requirements.txt), run the following.
 
 ```sh
 python verification/compare.py
 python independent.py
-sh check.sh
-sh extra-checks/run.sh certificate.txt
-sh extra-checks/batch.sh
 ```
 
 [compare.py](compare.py) reconstructs all five evaluator inputs, checks their SHA-256 digests and compares the two output digests with the seed permutation from the tensor implementation and the 7,800 case numbers in [tiles.csv](../extra-checks/tiles.csv).

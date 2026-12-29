@@ -6,3 +6,16 @@ __pycache__/
 /extra-checks/walk
 /extra-checks/t*.bin
 /initial-bounds/find
+
+# Local TeX build products
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.brf
+/paper/*.bcf
+/paper/*.log
+/paper/*.out
+/paper/*.run.xml
+/paper/*.toc
+/paper/*-blx.bib
+/paper/*.synctex.gz

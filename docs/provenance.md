@@ -40,6 +40,7 @@ Times are the Git commit timestamps in UTC, December 2026. The first row records
 | 28 Dec 15:11:41 | [4b491dc9](https://github.com/Eden-Eldith/Devils-Blunder/commit/4b491dc9018aa41fda61a3f9cb568e644ba5ebf5) | Delivery link and checklist changes |
 | 28 Dec 15:12:17 | [30ae4856](https://github.com/Eden-Eldith/Devils-Blunder/commit/30ae4856c01a966dea335290411ef4bff640c301) | Paper merge |
 | 28 Dec 22:32:40 | [ee394884](https://github.com/Eden-Eldith/Devils-Blunder/commit/ee3948845656af29f180341e73b38fdb66dad698) | Six reduced boards and 18 turn outcomes |
+| 29 Dec 00:48:44 | [92e261d5](https://github.com/Eden-Eldith/Devils-Blunder/commit/92e261d581d96642bb14d3d33b2c9da10e0cd8d5) | Wolfram evaluations, case map, revised proof and preprint |
 
 ## Contributions and subsequent verification
 

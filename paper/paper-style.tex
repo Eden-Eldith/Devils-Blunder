@@ -8,7 +8,18 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage[nobottomtitles*]{titlesec}
 \renewcommand{\bottomtitlespace}{0.12\textheight}
+% Retain numeric citations and two-way links on smaller TeX installations.
+\newif\ifpaperbiblatex
+\IfFileExists{biblatex.sty}{\paperbiblatextrue}{\paperbiblatexfalse}
+\ifpaperbiblatex
+\usepackage[backend=bibtex,style=numeric,sorting=nyt,giveninits=true,
+  maxbibnames=6,minbibnames=3,isbn=false,date=long,urldate=long,backref=true]{biblatex}
 \providecommand{\PaperAssets}{}
+\providecommand{\PaperBibliography}{\addbibresource{references.bib}}
+\PaperBibliography
+\else
+\PassOptionsToPackage{pagebackref}{hyperref}
+\fi
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{}
 \usepackage[unicode,pdfencoding=auto,pdflang={en-GB},bookmarksnumbered,
   bookmarksopen,bookmarksopenlevel=1,linktoc=all,pdfdisplaydoctitle,colorlinks]{hyperref}
@@ -40,6 +51,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \numberwithin{equation}{section}
+% The main theorem precedes Section 1.
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \pagestyle{plain}
@@ -71,8 +83,13 @@
   \noindent\textbf{#1}\par\nopagebreak\smallskip}
 \newcommand{\frontheading}[1]{\section*{\phantomsection#1}\addcontentsline{toc}{section}{#1}}
 \newcommand{\frontsubheading}[1]{\subsection*{\phantomsection#1}\addcontentsline{toc}{subsection}{#1}}
-
-\newcommand{\source}[2][]{\textsuperscript{\cite{#2}}}
+\ifpaperbiblatex
+\defbibheading{paperrefs}[References]{\frontheading{#1}}
+\newcommand{\source}[2][]{\textsuperscript{\cite[#1]{#2}}}
+\else
+\newcommand{\source}[2][]{\textsuperscript{\ifstrempty{#1}{\cite{#2}}{\cite[#1]{#2}}}}
+\renewcommand*{\backrefalt}[4]{\ifcase#1\or\space(Cited on p.~#2.)\else\space(Cited on pp.~#2.)\fi}
+\fi
 \newcommand{\paperkeywords}{%
   \ifdefempty{\PaperKeywords}{}{\par\medskip\noindent\textbf{Keywords}\quad\PaperKeywords\par}%
   \medskip\hrule\medskip}
@@ -82,11 +99,16 @@
   \addcontentsline{toc}{subsection}{Author Contributions (CRediT Taxonomy)}}
 \newcommand{\toolheading}{\frontsubheading{Software \& Tools}}
 \newcommand{\paperreferences}{%
-  \FloatBarrier\clearpage
-  \phantomsection\addcontentsline{toc}{section}{References}
+  \FloatBarrier
   \begingroup\small\raggedright
-  \bibliographystyle{plain}
-  \bibliography{references}\endgroup}
+  \ifpaperbiblatex
+  \setlength{\bibitemsep}{4pt}\setlength{\bibhang}{1.5em}%
+  \printbibliography[heading=paperrefs]
+  \else
+  \phantomsection\addcontentsline{toc}{section}{References}
+  \bibliographystyle{abbrv}\bibliography{references}
+  \fi\endgroup}
+
 \newcommand{\paperopening}{%
   \hypersetup{pageanchor=false}
   \begin{titlepage}
@@ -124,3 +146,6 @@
   \begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
   \clearpage
   \frontheading{Abstract}}
+
+\newcommand{\paperlink}[2]{\href{#1}{#2}}
+\ifpaperbiblatex\AtEveryBibitem{\clearfield{note}}\fi

@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-python tensors.py
+python -m construction.tensors
 python independent.py
-python first_tile.py
+python -m construction.first_tile

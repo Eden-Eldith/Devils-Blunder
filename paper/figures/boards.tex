@@ -1,0 +1,37 @@
+% Sticker IDs in storage order U, R, F, D, L, B. Rows follow the transfer F -> U -> B -> D.
+\begin{tikzpicture}[x=6.35mm,y=6.35mm, font=\sffamily\small]
+\definecolor{boardink}{HTML}{15304A}
+\definecolor{boardmark}{HTML}{076963}
+\foreach \index/\name/\offset/\values in {
+  0/Front/18/{18,19,29,21,22,32,24,25,35},
+  1/Up/0/{0,1,20,3,4,23,6,7,26},
+  2/Back/45/{8,46,47,5,49,50,2,52,53},
+  3/Down/27/{27,28,51,30,31,48,33,34,45},
+  4/Right/9/{15,12,9,16,13,10,17,14,11},
+  5/Left/36/{36,37,38,39,40,41,42,43,44}}{
+  \begin{scope}[shift={({4*\index},0)}]
+    \node[text=boardink,font=\sffamily\bfseries\small] at (1,1.05) {\name};
+    \foreach \dest [count=\i from 0] in \values{
+      \pgfmathtruncatemacro{\address}{\offset+\i}
+      \pgfmathtruncatemacro{\x}{mod(\i,3)}
+      \pgfmathtruncatemacro{\y}{-int(\i/3)}
+      \foreach \labelno/\row in {\address/0,\dest/-4.4}{
+        \ifnum\dest=\address
+          \tikzset{cell/.style={fill=boardink!4,text=boardink!78}}
+        \else
+          \tikzset{cell/.style={fill=boardmark!18,text=boardink,font=\sffamily\bfseries\small}}
+        \fi
+        \ifnum\labelno=20
+          \tikzset{cell/.append style={draw=boardmark,line width=1pt,fill=boardmark,text=white}}
+        \fi
+        \node[cell,rounded corners=1pt,minimum size=5.95mm,inner sep=0pt] at (\x,\y+\row) {\labelno};
+      }
+    }
+  \end{scope}
+}
+\foreach \x/\tag in {1/Up,5/Back,9/Down,13/Front}{
+  \node[font=\sffamily\footnotesize,text=boardmark] at (\x,-3.2) {$\to$ \tag};
+}
+\node[font=\sffamily\footnotesize,text=boardmark] at (17,-3.2) {Rotate};
+\node[font=\sffamily\footnotesize,text=boardink] at (21,-3.2) {Fixed};
+\end{tikzpicture}

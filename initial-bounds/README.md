@@ -53,4 +53,4 @@ batch.py tests the root tile. Its stabiliser is exactly order three (tile.py che
 - P. C. O’Brien, Blunderbust, Sections 1–3 and the board-mask and Boolean predecessor code in `masks.py` and `winning.py`.
 - Bruce Norskog, https://bruce.cubing.net/ham333/rubikhamiltonexplanation.html (UR cycles and hierarchical connection in the full group).
 - Diameter bounds https://www.cube20.org/qtm/ and https://www.cube20.org/
-- Repeating-word lower bound https://puzzling.stackexchange.com/a/11802
+- Repeating-word lower bound https://puzzling.stackexchange.com/questions/11797/solving-rubiks-cube-with-one-algorithm/11800#11800

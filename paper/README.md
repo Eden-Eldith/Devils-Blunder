@@ -2,13 +2,22 @@
 
 P.C. O'Brien (Eden Eldith) · Revised preprint · 29 December 2026
 
-Theorem 1 gives a minimum of 34,326,986,725,785,600 turns per block in both QTM and HTM. Lemma 1 proves the product-preserving substitution used to reach the bound. Section 6 gives the [Wolfram results](../verification/README.md), local walk counts and [file comparisons](../docs/provenance.md) for the 25 December delivery and 26 December Git import. Table 3 links the recorded commits.
+The minimum is **34,326,986,725,785,600 turns per block** in both the quarter-turn and half-turn metrics. Theorem 1 states the result. Lemma 1 shows how to replace a turn by a path with exactly the same effect. Section 4 uses these paths to build a single cycle.
 
-[Read the paper](main.pdf) · [Edit the manuscript](main.tex) · [Bibliography](references.bib)
+[Read the PDF](main.pdf) · [Edit the manuscript](main.tex) · [Bibliography](references.bib) · [Illustrated walkthrough](../docs/guide.md)
 
-## Rebuild
+## Build the PDF
 
-From this folder, run `sh build.sh` with a full TeX Live installation and Python with PyMuPDF 1.23.6 or later. The script runs pdfLaTeX, BibTeX and two more pdfLaTeX passes to produce main.pdf. The last step generates verify-links.html, an initially unticked checklist. Each click opens one link. Tick it after checking the destination, then open the next unchecked link. To rebuild just the PDF, run the following.
+From the repository root, use a TeX distribution with pdfLaTeX, BibTeX, Latin Modern, TikZ and the packages in [paper-style.tex](paper-style.tex). A full TeX Live installation includes them. PyMuPDF generates the link checklist.
+
+```sh
+python -m pip install "PyMuPDF>=1.23.6"
+sh paper/build.sh
+```
+
+The script runs pdfLaTeX, BibTeX and two more pdfLaTeX passes, then reads the PDF to create [verify-links.html](verify-links.html). Open that file locally to check web destinations one at a time. Page numbers in the checklist count the cover as page 1.
+
+The paper folder is self-contained. If you copy it elsewhere, run `sh build.sh` inside the copy. The stylesheet uses biblatex with the BibTeX backend when available. A smaller TeX installation can use the included fallback based on BibTeX’s `abbrv` style and page backlinks. Both use the same bibliography. To build just the paper, run the following commands inside this folder.
 
 ```sh
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -17,21 +26,26 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The layout is in paper-style.tex. All typesetting assets are local. The author's crest is embedded as a 300 dpi PDF. The editable switch diagram is figures/switch.svg. To rebuild its PDF, run `inkscape figures/switch.svg --export-filename=figures/switch.pdf`.
+## Trace each result
 
-## Research records
+Run the commands below from the repository root after [installing the research dependencies](../docs/reproduce.md).
 
-The LaTeX source and local figures build offline. The [repository](https://github.com/Eden-Eldith/Devils-Blunder) includes the seed, Wolfram programs, Python and C++ checks and the two replay tables. From its root run
+| In the paper | Source and reproduction |
+| --- | --- |
+| Figure 1 · First turn | [TikZ board drawing](figures/boards.tex) uses the first `R` of [certificate.txt](../certificate.txt). Compare it with the [six-board diagram](../docs/face-boards.svg) and the move table in [tensors.py](../construction/tensors.py). |
+| Figure 2 · Cycle switch | [Editable SVG](figures/switch.svg) and [vector PDF](figures/switch.pdf). The same switch appears in the [walkthrough](../docs/guide.md#how-to-make-one-cycle-from-two). |
+| Table 1 · Finite checks | `python independent.py` prints the group sizes, seed order, layer counts and collision tests. [Wolfram results](../verification/results.txt) give the second calculation. |
+| Table 2 · Local walks | `sh extra-checks/batch.sh` rebuilds [tiles.csv](../extra-checks/tiles.csv) and [walks.csv](../extra-checks/walks.csv) in a temporary directory and compares both with the recorded files. |
+| Table 3 · Dated commits | The [provenance record](../docs/provenance.md) links each revision and gives the [import manifest](../docs/import-manifest.csv). |
+
+To regenerate the switch artwork, run these commands at the root with Inkscape installed. The first command also rebuilds the charts in the walkthrough.
 
 ```sh
-python -m pip install -r requirements.txt
-wolframscript -file verification/verify.wls
-python verification/compare.py
-sh check.sh
-python extra-checks/verify_batch.py extra-checks certificate.txt
-sh extra-checks/batch.sh
+python docs/figures.py
+cp docs/switch.svg paper/figures/switch.svg
+inkscape paper/figures/switch.svg --export-filename=paper/figures/switch.pdf
 ```
 
-The independent checker reads certificate.txt and prints the group orders, coverage and collision checks for Table 1. The shell check adds the tensor scan and first-tile replay. The CSV verifier checks the recorded partition against the seed and the five scalar walks. The batch script needs g++ with OpenMP and regenerates the two CSVs underlying Table 2, checking both byte for byte.
+The [cover crest](figures/crest.pdf) is supplied locally at 300 dpi. [LICENSE-Blunderbust](../LICENSE-Blunderbust) accompanies the reused board-mask code. Its manuscript and crest note refers to the original Blunderbust project.
 
-[LICENSE-Blunderbust](../LICENSE-Blunderbust) reproduces the source licence for the board masks. The manuscript and crest paths in its appended note belong to the original Blunderbust project.
+[Project overview](../README.md) · [Proof in Markdown](../Proof.md) · [Full reproduction guide](../docs/reproduce.md)
