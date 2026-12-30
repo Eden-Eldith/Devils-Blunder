@@ -14,7 +14,7 @@ $$
 
 The quarter-turn metric (QTM) permits the twelve signed quarter turns. The half-turn metric (HTM) also permits the six half turns at unit cost. The minimum counts the turns in one repeating block. A single quarter-turn construction attains both minima.
 
-The [162-turn certificate](controller/result/certificate.txt), [8,192-turn certificate](algebra/result/certificate.txt) and [original 15,600-turn certificate](certificate.txt) each specify a block by the deterministic substitutions in Sections 3–5. Use one certificate throughout. Each substitution fills a tile while preserving the **product in the full cube group**. That product determines how successive repetitions move between representatives of the same coset.
+The [integer](controller/result/certificate.txt) and [fitted](fitted/result/backup-162.txt) 162-turn certificates, [8,192-turn certificate](algebra/result/certificate.txt) and [original 15,600-turn certificate](certificate.txt) each specify a block by the deterministic substitutions in Sections 3–5. Use one certificate throughout. Each substitution fills a tile while preserving the **product in the full cube group**. That product determines how successive repetitions move between representatives of the same coset.
 
 ## 1. Counting gives the lower bound
 
@@ -34,9 +34,9 @@ Thus $N=|G|/1260=34{,}326{,}986{,}725{,}785{,}600$ is a lower bound in both metr
 
 Read the selected file in order. It contains 7,800, 4,096 or 81 pairs. The first move of each pair is a signed $U$ or $R$ turn. The second is a signed $D$, $L$, $F$ or $B$ turn. Let $h$ be the product of this word and $H=\langle h\rangle$. Use the labelled graph with vertices $Hx$ and moves $Hx\to Hxs$. These are right cosets, with $H$ on the left. There are $N$ vertices. The seed is closed in this graph, and its lift from the identity ends at $h$.
 
-Define $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Their orbits under right multiplication are **tiles** $HxK$ and **layers** $HxA$. Write $x_i$ for the prefix just before pair $i$. The [Python checker](independent.py) and [Wolfram calculations](verification/README.md) give the following values.
+Define $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Their orbits under right multiplication are **tiles** $HxK$ and **layers** $HxA$. Write $x_i$ for the prefix just before pair $i$. The [Python checker](independent.py) and [Wolfram calculations](verification/README.md) give the following values. The fitted 162-turn witness has the same entries in this table. Its comparison and walk counts appear in [Section 8](#8-the-minimum-in-the-paired-format).
 
-| Fact | 15,600 turns | 8,192 turns | 162 turns |
+| Fact | 15,600 turns | 8,192 turns | 162 turns (integer score) |
 | --- | ---: | ---: | ---: |
 | Order of $h$ | 1,260 | 1,260 | 1,260 |
 | Stickers moved by $h^{630}$ | 4 | 8 | 8 |
@@ -142,4 +142,8 @@ A preimage of $E$ chooses one sticker from each edge. Relative to $E$ this gives
 
 If all connectors used only $F$ and $B$ with either sign, every turn would fix address 30, the down sticker of the down-left edge. All marked preimages of $E$ and all their $H$-translates would contain that sticker. Flipping this edge and one other gives an even vector missing from the marked layers. Thus at least one connector uses $D$ or $L$. The whole pair lies in $A$, so two consecutive roots share a layer, also if the pair is last. At least 81 starts are required.
 
-In the [162-turn word](controller/result/certificate.txt), the first 80 roots represent 80 distinct layers. The final pair $U^{-1}D$ starts in the initial layer on a different tile and closes at $H$. The [sticker checker](controller/result/sticker.log) and [Wolfram](controller/result/wolfram.txt) verify all hypotheses, proving attainability. The [22 local walks](controller/result/walks.csv) cover the 81 tiles. Sections 3–5 then give the same minimum repeating-block length $N$. The 162-turn minimum applies specifically to the paired seed format.
+In the [integer-score 162-turn word](controller/result/certificate.txt), the first 80 roots represent 80 distinct layers. The final pair $U^{-1}D$ starts in the initial layer on a different tile and closes at $H$. The [sticker checker](controller/result/sticker.log) and [Wolfram](controller/result/wolfram.txt) verify all hypotheses, proving attainability. The [22 local walks](controller/result/walks.csv) cover the 81 tiles. Sections 3–5 then give the same minimum repeating-block length $N$. The 162-turn minimum applies specifically to the paired seed format.
+
+### A second minimum witness
+
+The [fitted search](fitted/README.md) gives a [different 81-pair word](fitted/result/backup-162.txt). Its product has order 1,260 and its involution moves eight stickers. The [sticker checker](fitted/result/backup-162/sticker.log) and [Wolfram](fitted/result/wolfram.txt) reach 43 exact comparisons with zero collisions and 80 layers. The first tile has stabiliser order three. The [36 walk inputs](fitted/result/backup-162/tiles.csv) account for all 81 starting tiles. Thus the same substitutions apply to this word. The two seeds share the minimum length even though their tile partitions differ.

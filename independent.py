@@ -49,52 +49,64 @@ def spectrum(n,m):
 maximum=max(lcm(i,j) for p,i in spectrum(8,3) for q,j in spectrum(12,2) if p==q)
 assert maximum==1260
 print('maximum order upper bound',maximum)
-import sys
-custom = __name__ == '__main__' and len(sys.argv) == 2
-if __name__ == '__main__' and len(sys.argv) > 2:
-    raise SystemExit('Usage: python independent.py [seed]')
-path = Path(sys.argv[1]) if custom else Path(__file__).with_name('certificate.txt')
-word = path.read_text(encoding='ascii').split()
+
 moves={f+s:p**e for f,p in zip('URFDLB',ops) for s,e in [('',1),("'",-1)]}
-assert len(word) in ((162, 8192, 15600) if custom else (15600,))
-root=[];h=P(53)
-for i,t in enumerate(word):
-    if not i%2:root.append(h)
-    assert t[0] in ('FBDL' if i%2 else 'UR')
-    h=h*moves[t]
-assert h.order()==1260
-# Each certificate has a specific involution. All exclude a face half-turn.
-expected = {162: {2: 4, 1: 46}, 15600: {2: 2, 1: 50}, 8192: {2: 4, 1: 46}}
-assert (h**630).cycle_structure == expected[len(word)]
-assert len((h**630).support()) != 20
-print('seed order',h.order(),'involution',(h**630).cyclic_form)
-by_layer={}
-for st in sorted(states):
-    if st in by_layer:continue
-    for t in closure(st,[h.array_form]):by_layer[t]=st
-used=Counter(by_layer[act((~p).array_form,E)] for p in root)
-assert set(used)==set(by_layer.values()) and len(used)==80
-print('layers total and touched',len(set(by_layer.values())),len(used),'roots per layer range',min(used.values()),max(used.values()))
-# If h^j x K = y K, then (h^j x)^-1 and y^-1 agree at
-# every sticker position fixed by K. Check this necessary condition in
-# batches, then test the exact remaining condition (h^j x)^-1 y in K.
-J=[i for i in range(54) if U(i)==R(i)==i and i%9!=4]
-fixed=np.array([[(~x)(i) for i in J] for x in root],np.uint8)
-def records(a):return np.ascontiguousarray(a).view(f'V{len(J)}').ravel()
-keys=records(fixed);idx=keys.argsort();keys=keys[idx]
-pows=np.array([(h**(-j)).array_form for j in range(1260)],np.uint8)
-tested=collisions=0
-for k in range(0,1260,20):
-    match=records(pows[k:k+20,None,:][:,0,fixed])
-    lo=np.searchsorted(keys,match);hi=np.searchsorted(keys,match,'right')
-    for q in np.flatnonzero(hi>lo):
-        offset,i=divmod(int(q),len(root))
-        for v in idx[lo[q]:hi[q]]:
-            if v<=i:continue
-            tested+=1
-            g=~(h**(k+offset)*root[i])*root[v]
-            assert all(g(t)==t for t in J)
-            if K.contains(g):collisions+=1;print('COLLISION',i,v,k+offset)
-assert collisions==0
-print('root/exponent pairs',len(root)*1260,'exact off-diagonal K tests',tested,'collisions',collisions)
-print('finite certificate checks passed; N =',G.order()//maximum)
+
+
+def verify(word, *, reference=False, emit=print):
+    """Check the paired seed hypotheses. Pin involution data only on reference runs."""
+    assert len(word) >= 162 and len(word)%2 == 0
+    root=[];h=P(53)
+    for i,t in enumerate(word):
+        if not i%2:root.append(h)
+        assert t[0] in ('FBDL' if i%2 else 'UR')
+        assert t in moves
+        h=h*moves[t]
+    assert h.order()==1260
+    if reference:  # The original 15,600-turn file only.
+        assert len(word)==15600 and (h**630).cycle_structure == {2:2,1:50}
+    assert len((h**630).support()) != 20
+    emit('seed order',h.order(),'involution',(h**630).cyclic_form)
+    by_layer={}
+    for st in sorted(states):
+        if st in by_layer:continue
+        for t in closure(st,[h.array_form]):by_layer[t]=st
+    used=Counter(by_layer[act((~p).array_form,E)] for p in root)
+    assert set(used)==set(by_layer.values()) and len(used)==80
+    emit('layers total and touched',len(set(by_layer.values())),len(used),'roots per layer range',min(used.values()),max(used.values()))
+    # If h^j x K = y K, then (h^j x)^-1 and y^-1 agree at
+    # every sticker position fixed by K. Check this necessary condition in
+    # batches, then test the exact remaining condition (h^j x)^-1 y in K.
+    J=[i for i in range(54) if U(i)==R(i)==i and i%9!=4]
+    fixed=np.array([[(~x)(i) for i in J] for x in root],np.uint8)
+    def records(a):return np.ascontiguousarray(a).view(f'V{len(J)}').ravel()
+    keys=records(fixed);idx=keys.argsort();keys=keys[idx]
+    pows=np.array([(h**(-j)).array_form for j in range(1260)],np.uint8)
+    tested=collisions=0
+    for k in range(0,1260,20):
+        match=records(pows[k:k+20,None,:][:,0,fixed])
+        lo=np.searchsorted(keys,match);hi=np.searchsorted(keys,match,'right')
+        for q in np.flatnonzero(hi>lo):
+            offset,i=divmod(int(q),len(root))
+            for v in idx[lo[q]:hi[q]]:
+                if v<=i:continue
+                tested+=1
+                g=~(h**(k+offset)*root[i])*root[v]
+                assert all(g(t)==t for t in J)
+                if K.contains(g):collisions+=1;emit('COLLISION',i,v,k+offset)
+    assert collisions==0
+    emit('root/exponent pairs',len(root)*1260,'exact off-diagonal K tests',tested,'collisions',collisions)
+    emit('finite certificate checks passed; N =',G.order()//maximum)
+    return tested, used, len((h**630).support())
+
+
+if __name__ == '__main__':
+    import sys
+    custom = len(sys.argv) == 2
+    if len(sys.argv) > 2:
+        raise SystemExit('Usage: python independent.py [seed]')
+    path = Path(sys.argv[1]) if custom else Path(__file__).with_name('certificate.txt')
+    word = path.read_text(encoding='ascii').split()
+    if not custom:
+        assert len(word)==15600
+    verify(word, reference=not custom)

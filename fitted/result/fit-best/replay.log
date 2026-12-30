@@ -1,0 +1,16 @@
+order of h 1260
+corner part 29160 edge part 5040 |K|= 73483200
+corner K+ 14580 its commutator subgroup 14580 (edge part A7 is perfect)
+flip patterns 2048 layers 80 touched 80 min/max 1 6
+near misses tested 436 | two seed entries sharing a tile: 0 | tiles with self-symmetry: 85
+|G|/1260 = 34326986725785600 0
+t0.bin tile 0 first turn U self-symmetry order 3
+t1.bin tile 1 first turn R' self-symmetry order 3
+t2.bin tile 2 first turn U self-symmetry order 3
+t3.bin tile 3 first turn R' self-symmetry order 1
+t4.bin tile 4 first turn R self-symmetry order 1
+t0.bin     vertices 24494400 cycles 116640 switches 116639 | walked 24494400, repeats no, all visited yes, product exactly identity yes
+t1.bin     vertices 24494400 cycles 194400 switches 194399 | walked 24494400, repeats no, all visited yes, product exactly identity yes
+t2.bin     vertices 24494400 cycles 116640 switches 116639 | walked 24494400, repeats no, all visited yes, product exactly identity yes
+t3.bin     vertices 73483200 cycles 583200 switches 583199 | walked 73483200, repeats no, all visited yes, product exactly identity yes
+t4.bin     vertices 73483200 cycles 349920 switches 349919 | walked 73483200, repeats no, all visited yes, product exactly identity yes

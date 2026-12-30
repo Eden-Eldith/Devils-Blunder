@@ -8,6 +8,8 @@ The minimum is **34,326,986,725,785,600 turns per block** in both the quarter-tu
 
 Sections 8 and 9 give the [162-turn seed](../controller/result/certificate.txt), its minimum proof and [decision trace](../controller/result/decisions.csv). Run `sh reproduce.sh` with the [controller dependencies](../controller/README.md). Section 7 derives the [second certificate](../algebra/result/certificate.txt) using the Bitboard Generating Function. Run `sh reproduce.sh algebra` for the discovery and dependency checks. The original certificate and historical tables appear in Sections 2 and 6.
 
+Section 10 compares the [64 schedules](../fitted/result/results.csv) and the [second 162-turn certificate](../fitted/result/backup-162.txt). [Search code, data and verification](../fitted/README.md) include the 47 scoring decisions and the two experiments on targets 96–111.
+
 ## Build the PDF
 
 From the repository root, use a TeX distribution with pdfLaTeX, BibTeX, Latin Modern, TikZ and the packages in [paper-style.tex](paper-style.tex). A full TeX Live installation includes them. PyMuPDF generates the link checklist.

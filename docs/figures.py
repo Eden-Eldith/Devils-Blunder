@@ -113,7 +113,8 @@ def charts():
         label(x+38,281,turn,19,ink,'middle',True)
     save('connectors')
     data = runpy.run_path(str(ROOT/'independent.py'))
-    sizes = sorted(data['used'].values(), reverse=True)
+    _, used, _ = data['verify']((ROOT/'certificate.txt').read_text().split(), reference=True)
+    sizes = sorted(used.values(), reverse=True)
     assert len(sizes)==80 and sum(sizes)==7800
     start('All 80 layers contain a starting tile',
           'Seed tiles per layer, ranked from largest to smallest. Each bar represents one layer.', 350)

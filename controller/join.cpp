@@ -19,7 +19,12 @@ State act[32], start, finish[4];
 int n, depthA, depthB;
 vector<Entry> table;
 L mask, seenA, seenB;
-thread_local L localA=0;
+thread_local L localA=0, remaining=~L(0);
+// Optional matched budget. Distribute leaves over four-pair subtrees in
+// deterministic order so worker scheduling cannot change the selected paths.
+static inline L quota(L budget,L n,L i) {
+    return budget ? budget/n + (i < budget%n) : ~L(0);
+}
 vector<Link> links;
 State readState(){
     U m; cin>>m;
@@ -63,11 +68,14 @@ void forward(State x,U used,int d,L path,vector<State>& tasks,vector<L>& keys,ve
         U bit=layer[m];
         if(!(bit & ~used))continue;
         for(int z:{k,k+4}){
+            if(!remaining)return;
             State y{_mm_shuffle_epi8(x.p,act[z].p),m};
             L next=(path<<4)|z;
             if(d+1==depthA){
+                --remaining;
                 if((++localA % 256)==0 && __atomic_add_fetch(&seenA,256,__ATOMIC_RELAXED)>mask*3/4){
-                    cerr<<"table limit"<<endl;exit(3);
+                    #pragma omp critical(limit_message)
+                    {cerr<<"table limit"<<endl;std::_Exit(3);}
                 }
                 add(hashkey(y,used|bit),next);
             }else forward(y,used|bit,d+1,next,tasks,keys,sets,split);
@@ -84,9 +92,11 @@ void backward(State x,U used,int d,L path,int q,vector<State>& tasks,vector<L>& 
         U bit=layer[m];
         if(!(bit & ~used))continue;
         for(int k=a;k<a+8;k++){
+            if(!remaining)return;
             State y{_mm_shuffle_epi8(x.p,act[k].p),m};
             L next=(path<<4)|(k-16);
             if(d+1==depthB){
+                --remaining;
                 visits++;
                 L h=hashkey(y,full^used);
                 for(L j=h&mask;table[j].key;j=(j+1)&mask){
@@ -118,20 +128,25 @@ int main(int argc,char **argv){
     if(a.empty()||b.empty()){cerr<<"empty frontier\n";return 0;}
     int bits=argc>1?atoi(argv[1]):25;
     if(bits<16||bits>28 || omp_get_max_threads()*256ULL >= (1ULL<<(bits-2)))return 2;
+    L budget=argc>2?stoull(argv[2]):0;
     table.resize(1ULL<<bits);
     mask=table.size()-1;
     L countA=0;
     #pragma omp parallel reduction(+:countA)
     {
         #pragma omp for schedule(dynamic,1)
-        for(int i=0;i<(int)a.size();i++)
+        for(int i=0;i<(int)a.size();i++){
+            remaining=quota(budget,a.size(),i);
             forward(a[i],as[i],4,ap[i],a,ap,as,-1);
+        }
         countA+=localA;
     }
     L total=0;
     #pragma omp parallel for schedule(dynamic,1) reduction(+:total)
-    for(int i=0;i<(int)b.size();i++)
+    for(int i=0;i<(int)b.size();i++){
+        remaining=quota(2*budget,b.size(),i);
         backward(b[i],bs[i],4,bp[i]>>2,bp[i]&3,b,bp,bs,-1,total);
+    }
     cerr<<countA<<" "<<total<<" "<<links.size()<<endl;
     for(auto &x:links)cout<<x.a<<" "<<x.b<<" "<<x.q<<"\n";
 }

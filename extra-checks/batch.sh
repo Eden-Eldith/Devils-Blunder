@@ -11,7 +11,9 @@ case "${1:-original}" in
     original) cert=../certificate.txt; reference=. ;;
     controller) cert=../controller/result/certificate.txt; reference=../controller/result ;;
     algebra) cert=../algebra/result/certificate.txt; reference=../algebra/result ;;
-    *) echo 'Expected original, controller or algebra' >&2; exit 2 ;;
+    backup-162|fit-best|novelty-best|backup-best)
+        cert=../fitted/result/$1.txt; reference=../fitted/result/$1 ;;
+    *) echo 'Expected original, controller, algebra or a fitted result stem' >&2; exit 2 ;;
 esac
 python3 batch.py "$cert" "$tmp"
 "$tmp/batch_walk" "$tmp" "$(( $(wc -l < "$tmp/tiles.csv") - 1 ))" > "$tmp/walks.csv"

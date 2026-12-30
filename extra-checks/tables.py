@@ -22,12 +22,32 @@ def pick(j,face,signed=False):
         if (w_[2*i] if signed else w_[2*i][0])!=face:continue
         s=mul(mul(inv(x),pw(h,j)),x)
         if inK(s):return i
-dump(0,0,'t0.bin')
-if len(w_) == 162:
-    # No order-five root here. Sample all four signed turns at order three.
-    for t in ("U","U'","R","R'"):
-        dump(pick(420,t,True),420,"t420"+t.replace("'","inv")+".bin")
-else:
+# Select by the actual stabiliser. Equal seed lengths can have different
+# first-tile symmetries and different sets of orders.
+root = Path(__file__).resolve().parents[1]
+original = root/"controller/result/certificate.txt"
+if any(f.is_file() and w_ == f.read_text().split() for f in
+       (root/"certificate.txt",root/"algebra/result/certificate.txt")):
+    dump(0,0,'t0.bin')
     for j in (420,252):
         for f in 'UR':
             dump(pick(j,f),j,f't{j}{f}.bin')
+elif original.is_file() and w_ == original.read_text().split():
+    dump(0,0,'t0.bin')
+    for t in ("U","U'","R","R'"):
+        dump(pick(420,t,True),420,"t420"+t.replace("'","inv")+".bin")
+else:
+    cases = set()
+    powers = [(j,pw(h,j)) for j in range(1,1261) if 1260%j==0]
+    for i,x in enumerate(roots):
+        for j,y in powers:
+            s = mul(mul(inv(x),y),x)
+            if inK(s):
+                break
+        key = (s,w_[2*i])
+        if key not in cases:
+            dump(i,j,f't{len(cases)}.bin')
+            cases.add(key)
+        if len(cases)==5:
+            break
+    assert len(cases)==5

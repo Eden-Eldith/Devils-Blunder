@@ -13,6 +13,12 @@ sh reproduce.sh
 
 The [controller](../controller/README.md) uses a 1 GiB join table, g++ with OpenMP and an x86-64 CPU with SSE4.1. The source-only run regenerates the word and option scores. For the seed check alone use `python independent.py controller/result/certificate.txt` with the base requirements. Run `sh extra-checks/batch.sh controller` to regenerate all 22 walks and `python verification/compare.py --controller` for the six evaluator inputs and two output digests.
 
+## Reproduce the fitted search
+
+Use the same controller requirements. Start with `sh fitted/reproduce.sh verify` for checks of all four additional words. Rebuild the 162-turn word and controls with `sh fitted/reproduce.sh paired`, all 192 schedule runs with `sh fitted/reproduce.sh study` and the two further 16-target comparisons with `sh fitted/reproduce.sh targets`. [Inputs, results and memory requirements](../fitted/README.md).
+
+Each word has its own walk partition. Run `sh extra-checks/batch.sh backup-162` for the 36 cases of the fitted minimum seed. Other identifiers are `fit-best`, `novelty-best` and `backup-best`.
+
 ## Reproduce the 8,192-turn search
 
 ```sh
@@ -20,7 +26,7 @@ python -m pip install -r requirements.txt
 sh reproduce.sh algebra
 ```
 
-The [command](../algebra/reproduce.sh) generates the [8,192-turn seed](../algebra/result/certificate.txt) from an empty working directory containing only four source files. It compares every turn and the full search record, runs the sticker and first-tile checks, reconciles the stored walks and Wolfram hashes, disables core operations to detect a bypass and cross-checks all 43,936 endings. Expect the final counts `43936 116 116 97 44`.
+The [command](../algebra/reproduce.sh) generates the [8,192-turn seed](../algebra/result/certificate.txt) from an empty working directory containing only four source files. It compares every turn and the full search record, runs the sticker and first-tile checks, reconciles the stored walks and Wolfram hashes, tests both disabled operations and the count-only selector and cross-checks all 43,936 endings. Expect the final counts `43936 116 116 97 44`.
 
 | Separate task | Command |
 | --- | --- |
@@ -56,7 +62,7 @@ The checker builds each face turn from disjoint sticker cycles. Its only data fi
 | Command | Additional requirement | Expected result |
 | --- | --- | --- |
 | `sh reproduce.sh original` | g++ with C++17 | Trial 1,046 reproduces every turn of the seed. |
-| `sh check.sh` | Shell | Both certificate and first-tile checks plus the original scan of 280,800 successors. |
+| `sh check.sh` | Shell | All seven seed checks, the 8,192- and 15,600-turn first tiles and the original scan of 280,800 successors. |
 | `sh initial-bounds/check.sh` | Shell | The [initial construction](../initial-bounds/README.md) gives the intervals from the earlier 80-layer path. |
 
 The [construction notes](../construction/README.md) explain the move table and the first-tile replay. Compare counts and the tensor digest with [replay.log](../replay.log). Elapsed times depend on the machine.

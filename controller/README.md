@@ -22,7 +22,7 @@ P. C. O’Brien supplied the Blunderbust code and specified using the winning fu
 | [rules.py](blunderbust/rules.py) and [masks.py](blunderbust/masks.py) | Generate the strips, square masks, six binary planes, paired moves and availability masks using O’Brien’s algebra and Bitboard Generating Function. |
 | [endgame.py](blunderbust/endgame.py) | The CPU pull loop from `solve_3piece_fast_cpu` computes minimum distances for 1,024 residual masks and solves the 438-node ending tree. Both domains give the opponent one forced identity reply. |
 | [applications/plan_filter.py](blunderbust/applications/plan_filter.py) | `DualDomainSequenceCache` supplies the plans at every decision. It intersects the requested length and permitted first symbols with its two bucket masks before scanning. |
-| [winning.py](blunderbust/winning.py) | `eval_small_integer_formula` ranks the eligible options with `universal_5int`. At each of the 49 decisions with alternatives the formula eliminates at least one option. The last 25 pairs are forced. |
+| [winning.py](blunderbust/winning.py) | `eval_small_integer_formula` ranks the eligible options with `universal_5int`. The score narrows all 49 decisions that offer alternatives. Three of the five terms distinguish plans on this route. The last 25 pairs are forced. |
 
 These five files participate in generation. The two package initialisers load dependencies. The chess audit, mate algebra, search baselines, pursuit and reliability applications make no move choices here. The [8,192-turn run](../algebra/README.md) used the mate algebra separately. Eleven files in the supplied package are unchanged. In `endgame.py`, the original function and our two cube domains call the same extracted loop. Run `python controller/upstream.py path/to/archive.zip` to undo the extraction in memory and compare all twelve files byte for byte. [MIT licence](../LICENSE-Blunderbust).
 
@@ -37,6 +37,18 @@ These five files participate in generation. The two package initialisers load de
 ### What the winning function sees
 
 Minimise $Q=(151+6m-5c-e+2d+b)/32$. The supplied coefficients stay fixed. The cube adapter maps `mob` to blocked exits among 16 pairs, `chk` to a fresh four-element layer hit, `cen` to the number of distinct open neighbouring layers, `kk` to solver distance and `box` to the remaining four-element layers. Distance targets the next priority layer during the prefix and closure during the ending. The two unused features are zero.
+
+**Which terms affected the result?** The [fixed-position tests](../fitted/evidence.py) remove each term separately and compare the entire set of minimisers. The candidate generator already prioritises four-element layers, so the effect of that rule is separate from the effect of `chk` or `box` in the score.
+
+| Feature | Varies across the 49 decisions with options | Removing it changes the minimum set |
+| --- | ---: | ---: |
+| Blocked exits `mob` | 49 | 13 |
+| Fresh rare layer `chk` | 0 | 0 |
+| Open neighbours `cen` | 48 | 16 |
+| Distance `kk` | 7 | 2 |
+| Remaining rare layers `box` | 0 | 0 |
+
+The two distance decisions start at pairs 1 and 11. The reduced formula `6m − e + 2d` reproduces the same prefix and 21 joins. All five coefficients are evaluated, three distinguish candidates, and the cache screening changes lookup work while preserving the plans. [Run the matched controls and the fitted alternative](../fitted/README.md).
 
 The first run stopped at the first valid join. It produced 162 turns with 34 distinct walk cases. In the final source-only run the endgame chooses the finish. At pair 56 all three contenders have $c=b=0$, $e=2$ and $d=25$.
 

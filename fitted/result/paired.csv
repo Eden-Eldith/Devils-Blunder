@@ -1,0 +1,10 @@
+policy,pairs,forward,backward,hash_matches,exact_joins,order1260,verified,selected_word
+integer,55,39196818,366255168,21,21,3,3,U' B R B U F' R F' R' B U' F' U F R F R' F' U F' U B' R B U' B' U F' U B R F U B U' B' U B U' F R' F U' B' R' B' U F' R F' U F U F' R' F' U F' R' B R B' R F U B' U' F R' B U F' U B R B R' B' R B' U' F U F U B' R F R B U' B' R F U' B' U' F R' B' R' F' R' B' R' B' U B R F' U F' U B' U' B R F U F' U' F U' F' U B' U' B R F U' F U' B' U' F R' F' R F' R B' R' B' R' F U B R' F U B R' B U' F R F' R B U D
+reduced,55,39196818,366255168,21,21,3,3,U' B R B U F' R F' R' B U' F' U F R F R' F' U F' U B' R B U' B' U F' U B R F U B U' B' U B U' F R' F U' B' R' B' U F' R F' U F U F' R' F' U F' R' B R B' R F U B' U' F R' B U F' U B R B R' B' R B' U' F U F U B' R F R B U' B' R F U' B' U' F R' B' R' F' R' B' R' B' U B R F' U F' U B' U' B R F U F' U' F U' F' U B' U' B R F U' F U' B' U' F R' F' R F' R B' R' B' R' F U B R' F U B R' B U' F R F' R B U D
+first,55,0,0,0,0,0,0,
+equal,55,0,0,0,0,0,0,
+blocked,55,6897774,35792552,0,0,0,0,
+exits,55,0,0,0,0,0,0,
+fit,55,0,0,0,0,0,0,
+backup,55,28353098,374912704,19,19,2,2,U F U' F' R B' U B U' B U' F U' F R' B U' F U F' R F' R' F' R' F' U F' R F' U' B U F' R F R' F R F' R' F' R F R F U' B U B' U B' U' B U B' R B' U B' R B' R F R' F' R B R B' U F' U B U B R B' R B U B' R' B U B' R' F U F' R B' R' B R' B' U' F' U F' U B R F R' F R' F' U' F' R' F U F U' B' U B' R B U' B U B R' B' U' B' R' B U F' R F' R' F U' B' R' B U' F R B' R F R' B U F' R F U' B' R' F R' B R' F' U' D
+exact,55,0,0,0,0,0,0,

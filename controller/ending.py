@@ -67,8 +67,9 @@ def finish(ops, goal, word, used, endpoints, choose_first=False, scores=None):
             # on the start. It does not earn a fresh-layer bonus.
             feats.append([mob,0,cen,kk,0,0,0])
             options[token] = (nxt,after,z)
-        costs = bb.eval_small_integer_formula(np.asarray(feats),'universal_5int')
-        best = int(np.argmin(costs)) if not choose_first else 0
+        costs = (np.zeros(len(options)) if choose_first else
+                 bb.eval_small_integer_formula(np.asarray(feats),'universal_5int'))
+        best = int(np.argmin(costs))
         if scores is not None:
             for i,token in enumerate(options):
                 scores.append([len(word)+len(path)+1,(token,),float(costs[i]),i==best,feats[i][:5]])

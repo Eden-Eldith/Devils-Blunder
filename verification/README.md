@@ -2,7 +2,11 @@
 
 **29–30 December 2026** · [Project](../README.md) · [Reproduction guide](../docs/reproduce.md) · [Proof](../Proof.md) · [Paper](../paper/main.pdf) · [Evaluator output](results.txt)
 
-## 30 December · 162 turns
+## 30 December · Fitted and first-eligible searches
+
+[Four Wolfram evaluations](../fitted/result/wolfram.txt) cover the new 162-turn word and the 396-, 398- and 438-turn schedule winners. All four have order 1,260, reach 80 layers and have zero tile collisions. Run `python fitted/wolfram.py backup-162` for a standalone kernel input, or use `fit`, `novelty` and `backup` for the three schedules. [Reconcile all four](../fitted/README.md#verification).
+
+## 30 December · Integer score, 162 turns
 
 [Six evaluations](../controller/result/wolfram.txt) cover the paired minimum, group facts, 80 layers, 16 exact comparisons with zero collisions, 81 stabilisers and 22 distinct walk inputs. Run `python verification/compare.py --controller` to reconcile inputs and output hashes. [Kernel input generator](../controller/wolfram.py) · [Method](../controller/README.md)
 

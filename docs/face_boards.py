@@ -133,7 +133,30 @@ if __name__ == '__main__':
             short['trace'].extend([step]*(len(row['turns'].split())//2))
     if len(short['trace']) != 81:
         raise ValueError('Bad trace length')
-    data = dict(short=short, faces=faces, names={f: name.title() for f, name in NAMES.items()},
+    fitted = HERE.parent/'fitted/result'
+    extra = {stem:dataset(fitted/(stem+'.txt'),fitted/stem/'tiles.csv',size,n)
+             for stem,size,n in [('backup-162',81,36),('fit-best',198,57),
+                                 ('novelty-best',199,48),('backup-best',219,55)]}
+    backup = extra['backup-162']
+    backup['trace'] = []
+    groups = {}
+    with (fitted/'backup-options.csv').open() as f:
+        for row in csv.DictReader(f):
+            groups.setdefault(int(row['first_pair']),[]).append(row)
+    for i,(k,options) in enumerate(groups.items(),1):
+        row, = [r for r in options if int(r['chosen'])]
+        plan = row['plan'].split()
+        best = min(float(r['score']) for r in options)
+        ties = sum(float(r['score'])==best for r in options)
+        start = len(backup['trace'])
+        if (start+1!=k or float(row['score'])!=best or
+                [tokens.index(t) for t in plan]!=backup['seed'][2*start:2*start+len(plan)]):
+            raise ValueError('Fitted trace does not match seed or minimum')
+        decision = [i,row['plan'],len(options),ties,round(best,6)]
+        backup['trace'].extend([decision]*(len(plan)//2))
+    if len(backup['trace'])!=55 or len(groups)!=47:
+        raise ValueError('Incomplete fitted trace')
+    data = dict(extra=extra,short=short, faces=faces, names={f: name.title() for f, name in NAMES.items()},
                 colours=COLOURS, tokens=tokens, pulls=T.tolist(),
                 plans=[[[d, str(m)] for d, m in engine.plans[i].items()] for i in ids],
                 fresh=dataset(result/'certificate.txt', result/'tiles.csv', 4096, 161),

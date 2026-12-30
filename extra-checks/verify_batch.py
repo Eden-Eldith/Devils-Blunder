@@ -15,9 +15,9 @@ with (folder/'walks.csv').open() as f:
 assert len(groups) == len(walks)
 turns = ['U', "U'", 'R', "R'"]
 seed = Path(sys.argv[2]).read_text().split()
-assert len(seed) in (162, 8192, 15600)
+assert len(seed)>=162 and len(seed)%2==0
 size = len(seed) // 2
-assert len(groups) == {81: 22, 4096: 161, 7800: 226}[size]
+assert groups
 by_tile = {}
 visits = weighted = 0
 for k, (g, r) in enumerate(zip(groups, walks)):
@@ -38,9 +38,21 @@ for k, (g, r) in enumerate(zip(groups, walks)):
 assert set(by_tile) == set(range(size))
 
 here = Path(__file__).resolve().parent
-recorded = here if size == 7800 else here.parent / 'algebra/result'
-if size == 81:
-    recorded = here.parent / "controller/result"
+root = here.parent
+reference = [(root/'certificate.txt',here), (root/'algebra/result/certificate.txt',root/'algebra/result'),
+             (root/'controller/result/certificate.txt',root/'controller/result')]
+location = root/'fitted/result'
+reference.extend((path,location/path.stem) for path in location.glob('*.txt') if path.stem in
+                 ('backup-162','fit-best','novelty-best','backup-best'))
+recorded = next((d for path,d in reference if path.is_file() and path.read_text().split()==seed),folder)
+counts = {here:226, root/'algebra/result':161, root/'controller/result':22,
+          location/'backup-162':36, location/'fit-best':57,
+          location/'novelty-best':48, location/'backup-best':55}
+if recorded in counts:
+    assert len(walks) == counts[recorded]
+if folder.resolve()!=recorded.resolve() and (recorded/'tiles.csv').exists():
+    assert (folder/'tiles.csv').read_bytes()==(recorded/'tiles.csv').read_bytes()
+    assert (folder/'walks.csv').read_bytes()==(recorded/'walks.csv').read_bytes()
 log = ((folder if (folder/'replay.log').is_file() else recorded) / 'replay.log').read_text()
 files = dict(re.findall(r'^(\S+\.bin) tile (\d+) ', log, re.M))
 refs = re.findall(r'^(\S+\.bin) +vertices (\d+) cycles (\d+) switches (\d+) '

@@ -136,7 +136,7 @@ class Planning:
         return choices
 
 
-def prefix(planning, trial, n, goal, policy='universal_5int'):
+def prefix(planning, trial, n, goal, policy='universal_5int', *, rank=None):
     """At each step rank cached shortest paths into unvisited layers."""
     ops = planning.ops
     rng = np.random.default_rng(100000 + trial)
@@ -202,9 +202,14 @@ def prefix(planning, trial, n, goal, policy='universal_5int'):
             kk = int(rem.min())
             box = int((sizes[~after]==4).sum())
             feats.append([mob,chk,cen,kk,box,0,0])
-        costs = bb.eval_small_integer_formula(np.asarray(feats),policy)
-        ties = np.flatnonzero(costs == costs.min())
-        k = int(rng.choice(ties))
+        if rank is None:
+            costs = bb.eval_small_integer_formula(np.asarray(feats),policy)
+            ties = np.flatnonzero(costs == costs.min())
+            k = int(rng.choice(ties))
+        else:
+            costs, k = rank(options, np.array(feats), visited, labels, rng)
+            ties = np.flatnonzero(costs == costs.min())
+            assert k in ties
         for i,path in enumerate(options):
             planning.scores.append([len(word)+1, path, float(costs[i]), i==k, feats[i][:5]])
         pick = list(options)[k]

@@ -22,7 +22,7 @@ def test():
         value = [] if function == 'squares_from_bitboard' else (1 if function == 'poly' else 0)
         with patch.object(bb, function, return_value=value):
             reject(runner.discover, 'strip')
-    print('No turn compiler without rook roots and square masks.')
+    print('Degenerate rook roots or square masks stop turn compilation.')
     t = Turns()
     prefix, roots, state = prefixes(t)
     levels, edges = endings(t, prefix, state)
@@ -55,7 +55,27 @@ def test():
         unweighted = report['chosen_path']
         if unweighted == path or original == modified:
             raise AssertionError('counts had no effect')
-    print('No witness without terminal wins, Boolean pull, length masks or bucket selection.')
+    # Match the successful leaves and the policy. Count descendants under
+    # each child directly, without any Boolean, length or source screening.
+    # Ties are broken by the same first-occurrence rule.
+    counts = wins.astype(int)
+    levels_of_counts = [counts]
+    for parent,_ in reversed(edges):
+        counts = np.bincount(parent,weights=counts).astype(int)
+        levels_of_counts.append(counts)
+    direct = [int(counts.argmax())]
+    for (parent,_),child_counts in zip(edges,reversed(levels_of_counts[:-1]),strict=True):
+        children = np.flatnonzero(parent==direct[-1])
+        direct.append(int(children[child_counts[children].argmax()]))
+    if direct != path:
+        raise AssertionError('count-only path differs')
+    # Passing every bucket is a neutral screen. Rejecting every bucket
+    # would simply break the pipeline and cannot measure ranking effect.
+    with patch.object(bb,'bucket_screen',return_value=True):
+        if from_prefixes()[0]!=original:
+            raise AssertionError('bucket pass-through changed the selected word')
+    print('Zeroing Boolean, length or eligibility inputs stops the pipeline.')
+    print('Count-only selection matches all five indices. Passing all buckets preserves all 8192 turns.')
     print('Chosen, chosen leaf excluded, equal branch weights:', path, alternate, unweighted)
 
 

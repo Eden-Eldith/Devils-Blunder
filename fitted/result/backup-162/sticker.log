@@ -1,0 +1,6 @@
+group orders G, A, K, K+, [K+,K+] 43252003274489856000 21119142223872000 73483200 36741600 36741600
+maximum order upper bound 1260
+seed order 1260 involution [[7, 19], [21, 41], [25, 28], [30, 43]]
+layers total and touched 80 80 roots per layer range 1 2
+root/exponent pairs 102060 exact off-diagonal K tests 43 collisions 0
+finite certificate checks passed; N = 34326986725785600

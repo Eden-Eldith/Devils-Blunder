@@ -10,7 +10,7 @@ P. C. O’Brien (Eden Eldith) · Algebra Chess / Blunderbust · [Derivation of 2
 
 ## The shortest seed in this construction
 
-The [162-turn certificate](controller/result/certificate.txt) is **81 pairs**. It reaches 80 layers, with exactly one repeated layer. [The proof](Proof.md#8-the-minimum-in-the-paired-format) shows why 80 pairs cannot work in this format. The seed specifies the full block through expansion.
+The [integer-score 162-turn certificate](controller/result/certificate.txt) is **81 pairs**. It reaches 80 layers, with exactly one repeated layer. [The proof](Proof.md#8-the-minimum-in-the-paired-format) shows why 80 pairs cannot work in this format. The seed specifies the full block through expansion.
 
 O’Brien’s endgame solver, planning cache and winning function select 55 pairs on six reduced chessboards. A C++ search supplies 21 possible endings. The solver finds three winning continuations and the winning function selects the final route. [See the calculation](controller/README.md) · [Inspect 74 decisions](controller/result/decisions.csv) · [Compare all 628 scored options](controller/result/options.csv)
 
@@ -21,6 +21,17 @@ sh reproduce.sh
 ```
 
 The independent check needs only the [base requirements](requirements.txt). The search uses Linux x86-64, SSE4.1 and g++ with OpenMP. It starts with source files alone and compares every turn and score after generation.
+
+## What changes when the winning function learns cube distances?
+
+The [fitted function with two Bellman backups](fitted/README.md) generates a [different 162-turn seed](fitted/result/backup-162.txt). It scores 464 plans across 47 decisions before the ending search. Removing both backups rules out the chosen plan at **24 of those positions**. Of 19 exact joins, two win. The endgame solver and cache take the first eligible finish.
+
+The [64-schedule experiment](fitted/result/results.csv) uses a wider set of moves. The fitted score gives the shortest word there, **396 turns**. Two backups give the most successful schedules, **60 of 64**. [Compare the policies, including failed searches](fitted/README.md) · [See every fitted option in the 162-turn search](fitted/result/backup-options.csv)
+
+```sh
+sh fitted/reproduce.sh verify
+sh fitted/reproduce.sh paired
+```
 
 ## Earlier searches
 
@@ -35,11 +46,15 @@ This command starts with four source files in a temporary directory, recreates t
 
 | Construction | Seed turns | Distinct starting tiles | Layers reached | Walk inputs |
 | --- | ---: | ---: | ---: | ---: |
-| [Blunderbust planning, 30 December](controller/README.md) | 162 | 81 | 80 of 80 | [22](controller/result/walks.csv) |
+| [Integer score](controller/README.md) | 162 | 81 | 80 of 80 | [22](controller/result/walks.csv) |
+| [Fit + two backups, target 12](fitted/result/backup-162.txt) | 162 | 81 | 80 of 80 | [36](fitted/result/backup-162/walks.csv) |
+| [Fit, schedule 33](fitted/result/fit-best.txt) | 396 | 198 | 80 of 80 | [57](fitted/result/fit-best/walks.csv) |
+| [First eligible, schedule 4](fitted/result/novelty-best.txt) | 398 | 199 | 80 of 80 | [48](fitted/result/novelty-best/walks.csv) |
+| [Fit + two backups, schedule 51](fitted/result/backup-best.txt) | 438 | 219 | 80 of 80 | [55](fitted/result/backup-best/walks.csv) |
 | [Algebra Chess, 30 December](algebra/README.md) | 8,192 | 4,096 | 80 of 80 | [161](algebra/result/walks.csv) |
 | [Original C++ search, 25 December](construction/README.md) | 15,600 | 7,800 | 80 of 80 | [226](extra-checks/walks.csv) |
 
-All three seeds expand to the same optimal block length. The [research record](docs/provenance.md) explains exactly which code ran in each construction.
+All seven seeds expand to the same optimal block length. The [research record](docs/provenance.md) explains exactly which code ran in each construction.
 
 ## Follow one sticker
 
@@ -59,7 +74,7 @@ The original and 8,192-turn certificates start with `R B`. Can we take a longer 
 
 The [construction](Proof.md#3-a-product-preserving-cycle-in-any-tile) replaces `R` itself with a path through **73,483,200 vertices** of the first tile. Every sticker ends up exactly where `R` would have put it. We can now take `B` as planned. Repeating this idea fills each seed tile and attaches every remaining tile across 80 layers.
 
-The diagram follows the original 15,600 turns. The same steps apply to both shorter seeds.
+The diagram follows the original 15,600 turns. The same steps apply to every shorter seed.
 
 ![The seed reaches all 80 layers. Product-preserving paths fill and connect the tiles into one cycle.](docs/construction.svg)
 
@@ -67,7 +82,9 @@ Why is the result shortest? Pick any offset in a repeating block. The cube can s
 
 ## Check a seed
 
-For the 162-turn seed the [sticker checker](controller/result/sticker.log) and [Wolfram](controller/result/wolfram.txt) find 16 exact comparisons, zero collisions and all 80 layers. Run `sh extra-checks/batch.sh controller` to repeat the [22 distinct walks](controller/result/walks.csv).
+For the integer-score 162-turn seed the [sticker checker](controller/result/sticker.log) and [Wolfram](controller/result/wolfram.txt) find 16 exact comparisons, zero collisions and all 80 layers. Run `sh extra-checks/batch.sh controller` to repeat the [22 distinct walks](controller/result/walks.csv).
+
+For the fitted 162-turn seed the [sticker check](fitted/result/backup-162/sticker.log) and [Wolfram](fitted/result/wolfram.txt) find 43 exact comparisons, zero collisions and all 80 layers. Run `sh extra-checks/batch.sh backup-162` for the [36 distinct walks](fitted/result/backup-162/walks.csv).
 
 For the 8,192-turn construction, `python independent.py algebra/result/certificate.txt` checks the [4,096 tiles](algebra/result/sticker.log). [Wolfram](algebra/result/wolfram.txt) independently obtains the same nine candidate comparisons, zero collisions and 80 layers. Use `sh extra-checks/batch.sh algebra` for the complete local walks.
 
@@ -97,7 +114,7 @@ finite certificate checks passed; N = 34326986725785600
 | How do I read the notation? | [Six-position example and worked cube turn](docs/guide.md) |
 | How is the exact word specified? | [Expansion rules](Proof.md#5-deterministic-expansion-prescription) and [81-pair certificate](controller/result/certificate.txt) |
 | How were the seed and first tile constructed? | [Blunderbust planning](controller/README.md) · [Bitboard search](algebra/README.md) · [Original search and first tile](construction/README.md) |
-| What did Wolfram verify? | [162-turn results](controller/result/wolfram.txt) · [Original calculations](verification/README.md) · [30 December](algebra/result/wolfram.txt) · [29 December](verification/results.txt) |
+| What did Wolfram verify? | [Integer](controller/result/wolfram.txt) · [Fitted and control](fitted/result/wolfram.txt) · [Original calculations](verification/README.md) · [30 December](algebra/result/wolfram.txt) · [29 December](verification/results.txt) |
 | How do 226 walks cover 7,800 seed tiles? | [Case map, scalar checks and replay](extra-checks/README.md) |
 | What happened on 25–30 December? | [Selected correspondence](docs/research-excerpts.md) · [JSON](docs/research-excerpts.json) · [File hashes and Git history](docs/provenance.md) |
 | What changed from the first construction? | [Initial bounds](initial-bounds/README.md) · [Exact proof](Proof.md) |

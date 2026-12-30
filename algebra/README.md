@@ -13,7 +13,7 @@ python -m pip install -r requirements.txt
 sh reproduce.sh algebra
 ```
 
-[The script](reproduce.sh) creates an empty directory and copies exactly four files into it. They are [blunderbust.py](blunderbust.py), [boards.py](boards.py), [targets.py](targets.py) and [discover.py](discover.py). The search reads neither certificate, external move tables nor stored results. After it writes the seed and record, the script compares both byte for byte, runs the sticker checker and first-tile construction, checks the saved walks and Wolfram digests, tests the method dependencies and recomputes the complete set of successful endings using geometry.
+[The script](reproduce.sh) creates an empty directory and copies exactly four files into it. They are [blunderbust.py](blunderbust.py), [boards.py](boards.py), [targets.py](targets.py) and [discover.py](discover.py). The search reads only the staged sources. After it writes the seed and record, the script compares both byte for byte, runs the sticker checker and first-tile construction, checks the saved walks and Wolfram digests, tests the method dependencies and recomputes the complete set of successful endings using geometry.
 
 To retain a fresh run, `python algebra/discover.py new-run` writes both outputs into a new directory. The recorded run used Python 3.12, NumPy 2.3.5 on CPU and one fixed batch. Each target word is drawn uniformly from zero through $2^{54}-1$ in lane order and then digit order. The search uses integer arithmetic throughout.
 
@@ -25,7 +25,7 @@ P. C. O’Brien supplied the Algebra Chess representation and Blunderbust implem
 | --- | --- | --- |
 | `rules.py` | `a`, `poly`, `geom` | Read coefficients, select a line on a board and test first-turn availability. |
 | `masks.py` | `bitboard_from_squares`, `squares_from_bitboard` | Build and read the state, strip masks, shift masks, layer sets and subgroup projections. |
-| `masks.py` | `compose_length_mask`, `bucket_screen` | Propagate successful lengths and restrict the next turn to a permitted class. |
+| `masks.py` | `compose_length_mask`, `bucket_screen` | Propagate successful lengths and check a permitted class. On this fixed-depth tree the screen accepts every live bucket. |
 | `mate.py` | `QuantifierAlgebra`, `BooleanAlgebra`, `ProofCountAlgebra` | Supply the interface, existential pull and counts that select the prefix and ending. |
 
 The cube-specific work adds the face orientations, six binary digits per sticker label, the batch sampling rule, the group conditions and witness extraction. The cube has one decision maker, so the pull uses the attacking (existential) branch at every step. The 3×3 board stride is three. Chess piece legality, endgame solvers, search baselines and application examples are outside this calculation.
@@ -63,7 +63,7 @@ For separation, group roots by the product orbits of their labels at the 16 non-
 
 ## What would expose a bypass?
 
-[The dependency tests](test_method.py) and their [recorded results](result/controls.log) show what happens when we disable the rook polynomial, geometry and square-mask operations separately. Each removal stops compilation. With the original candidate tree held fixed, disabling Boolean pull, length composition or dual-domain screening prevents the selector from producing a certificate. Removing the chosen success changes the selected leaf from 11,354 to 11,375. Giving all surviving branches equal weight changes the selected lane from 16 to 8 and changes the word.
+[The dependency tests](test_method.py) and their [recorded results](result/controls.log) show what happens when we disable the rook polynomial, geometry and square-mask operations separately. Each removal stops compilation. Forcing Boolean, length or screening results to zero stops the pipeline. A matched test holds the 44 successful leaves fixed and lets every bucket pass. The same 8,192 turns result. Direct counts of winning descendants alone reproduce the selected lane and all four suffix indices. The screen checks eligibility and the counts decide the ranking. Removing the chosen success changes the selected leaf from 11,354 to 11,375. Giving all surviving branches equal weight changes the selected lane from 16 to 8 and changes the word.
 
 ## Check the selected certificate
 

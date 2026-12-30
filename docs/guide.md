@@ -76,9 +76,11 @@ Distinct IDs make every displacement visible. Colours alone can conceal movement
 
 ### Try the explorer
 
-Open [face-boards.html](face-boards.html) locally. On GitHub, use **Download raw file** first. The file includes the shift masks, three seeds and their walk case maps. It runs offline.
+Open [face-boards.html](face-boards.html) locally. On GitHub, use **Download raw file** first. The file includes the shift masks, seven seeds and their walk case maps. It runs offline.
 
 In **Blunderbust · 162**, enter turn **111**. Three winning continuations are available. The [scores](../controller/result/options.csv) show why the winning function chooses `U′ B′`. At turn **161** all 80 layers have been reached and the last pair starts in layer zero. [Why is this repeat necessary?](../Proof.md#8-the-minimum-in-the-paired-format)
+
+Switch to **Fitted + 2 backups · 162**. Turn **1** starts the four-turn plan `U F U′ F′`, the unique minimum among eight plans. Turn **111** starts the first eligible finish from two winning continuations. [Compare all alternatives](../fitted/result/backup-options.csv). The case numbers belong to the selected seed.
 
 1. In **Blunderbust · 8,192**, leave the tracked sticker at 20. The first turn shows it moving from Front 20 to Up 2. Press **Next**. The lower row from turn 1 becomes the upper row for turn 2. Find the face by name, since the boards rearrange to follow the transfers.
 2. Set the digit to **2** under **Inside a bitboard**. Try **4** to see the other plane carrying sticker 20. Switch to **Original · 15,600** and enter turn **195**. This starts pair **97**, one of the [five original scalar walks](../extra-checks/README.md#original-five-scalar-walks). Turn numbers start at one and pairs start at zero, so pair $i$ starts at turn $2i+1$.

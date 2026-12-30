@@ -1,0 +1,14 @@
+group orders G, A, K, K+, [K+,K+] 43252003274489856000 21119142223872000 73483200 36741600 36741600
+maximum order upper bound 1260
+alternatives 47
+decisions 47
+exact_changes_minima 10
+exact_excludes_selection 1
+first_strictly_worse 36
+fit_changes_minima 28
+fit_excludes_selection 24
+reduces_set 46
+scored 464
+unique_minimum 34
+Prefix cache {'queries': 216, 'scanned': 503, 'accepted': 464, 'skipped': 1}
+Linear lookup preserves all 55 pairs. An empty cache prevents the first move.
