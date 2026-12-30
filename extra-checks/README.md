@@ -2,7 +2,9 @@
 
 [Project](../README.md) · [Reproduction guide](../docs/reproduce.md) · [Tile lemma](../Proof.md#3-a-product-preserving-cycle-in-any-tile)
 
-For the **30 December seed**, run `sh extra-checks/batch.sh algebra` from the repository root. The same walker regenerated [161 walks](../algebra/result/walks.csv) covering [4,096 tiles](../algebra/result/tiles.csv). There are 4, 80 and 77 distinct inputs of stabiliser orders 1, 3 and 5 respectively. The [scalar replay](../algebra/result/replay.log) checks tiles 0, 3, 4, 16 and 98. The total is 3,385,126,080 visits or 224,094,366,720 counting repeated uses.
+For the **162-turn seed**, run `sh extra-checks/batch.sh controller`. The [22 walks](../controller/result/walks.csv) cover [81 tiles](../controller/result/tiles.csv). The [scalar replay](../controller/result/replay.log) checks the first tile and the four signed turns at stabiliser order three. There are no order-five tiles in this seed.
+
+For the **8,192-turn seed**, run `sh extra-checks/batch.sh algebra` from the repository root. The same walker regenerated [161 walks](../algebra/result/walks.csv) covering [4,096 tiles](../algebra/result/tiles.csv). There are 4, 80 and 77 distinct inputs of stabiliser orders 1, 3 and 5 respectively. The [scalar replay](../algebra/result/replay.log) checks tiles 0, 3, 4, 16 and 98. The total is 3,385,126,080 visits or 224,094,366,720 counting repeated uses.
 
 ## Original certificate
 

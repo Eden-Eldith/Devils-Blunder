@@ -1,6 +1,6 @@
 # Finding a seed with Blunderbust
 
-[Project](../README.md) · [Proof](../Proof.md) · [Paper, `7](../paper/main.pdf) · [New certificate](result/certificate.txt) · [Search record](result/record.json)
+[Project](../README.md) · [Proof](../Proof.md) · [Paper, Section 7](../paper/main.pdf) · [New certificate](result/certificate.txt) · [Search record](result/record.json)
 
 **The search starts with a solved cube.** It constructs turns from six reduced chessboards, compares the resulting bitboards and pulls successful continuations back to their starting positions. The selected seed has **8,192 quarter turns**. Substituting it into the proof gives **34,326,986,725,785,600 turns per repeating block**. The minimisation concerns the block length. The seed is a compact specification.
 
@@ -10,7 +10,7 @@ From the repository root with Python 3.11 or 3.12, run
 
 ```sh
 python -m pip install -r requirements.txt
-sh reproduce.sh
+sh reproduce.sh algebra
 ```
 
 [The script](reproduce.sh) creates an empty directory and copies exactly four files into it. They are [blunderbust.py](blunderbust.py), [boards.py](boards.py), [targets.py](targets.py) and [discover.py](discover.py). The search reads neither certificate, external move tables nor stored results. After it writes the seed and record, the script compares both byte for byte, runs the sticker checker and first-tile construction, checks the saved walks and Wolfram digests, tests the method dependencies and recomputes the complete set of successful endings using geometry.

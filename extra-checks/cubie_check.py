@@ -45,7 +45,7 @@ from pathlib import Path
 if len(sys.argv) < 2:
     raise SystemExit("Usage: python extra-checks/cubie_check.py certificate.txt")
 w = Path(sys.argv[1]).read_text(encoding="ascii").split()
-assert len(w) in (8192, 15600)
+assert len(w) in (162, 8192, 15600)
 mv={f+s:(pw(M[f],3) if s else M[f]) for f in M for s in("","'")}
 roots=[];h=I
 for i,t in enumerate(w):

@@ -1,11 +1,12 @@
 #!/bin/sh
-# Use the Algebra Chess discovery path by default. The original remains reproducible.
+# Use the 162-turn Blunderbust path by default. The original remains reproducible.
 set -eu
 cd "$(dirname "$0")"
-case "${1:-algebra}" in
+case "${1:-controller}" in
+    controller) exec sh controller/reproduce.sh ;;
     algebra) exec sh algebra/reproduce.sh ;;
     original) ;;
-    *) echo 'Expected algebra or original' >&2; exit 2 ;;
+    *) echo 'Expected controller, algebra or original' >&2; exit 2 ;;
 esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

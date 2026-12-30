@@ -123,7 +123,17 @@ if __name__ == '__main__':
         return dict(seed=seed, cases=cases)
 
     result = HERE.parent / 'algebra/result'
-    data = dict(faces=faces, names={f: name.title() for f, name in NAMES.items()},
+    run = HERE.parent / 'controller/result'
+    short = dataset(run/'certificate.txt', run/'tiles.csv', 81, 22)
+    short['layers'] = json.loads((run/'record.json').read_text())['root_layers']
+    short['trace'] = []
+    with (run/'decisions.csv').open() as trace:
+        for i, row in enumerate(csv.DictReader(trace),1):
+            step = [i, row['turns'], row['options'], row['minima'], row['Q']]
+            short['trace'].extend([step]*(len(row['turns'].split())//2))
+    if len(short['trace']) != 81:
+        raise ValueError('Bad trace length')
+    data = dict(short=short, faces=faces, names={f: name.title() for f, name in NAMES.items()},
                 colours=COLOURS, tokens=tokens, pulls=T.tolist(),
                 plans=[[[d, str(m)] for d, m in engine.plans[i].items()] for i in ids],
                 fresh=dataset(result/'certificate.txt', result/'tiles.csv', 4096, 161),

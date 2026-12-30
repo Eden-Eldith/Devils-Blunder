@@ -53,7 +53,7 @@ footer{max-width:80ch;margin:1.2rem 0;font-size:.94rem}
 <header>
 <div><div class="kicker">Algebra Chess &nbsp; / &nbsp; Devil’s Blunder</div>
 <h1>Six faces, six 3×3 boards</h1></div>
-<label>View &nbsp;<select id="mode"><option value="seed">Blunderbust · 8,192</option><option value="original">Original · 15,600</option><option value="single">Try a single move</option></select></label>
+<label>View &nbsp;<select id="mode"><option value="short">Blunderbust · 162</option><option value="seed">Blunderbust · 8,192</option><option value="original">Original · 15,600</option><option value="single">Try a single move</option></select></label>
 </header>
 <p>Read each face from top to bottom. The upper grid shows the stickers before the turn, the lower grid shows them afterwards.</p>
 <section class="controls" aria-label="Choose a turn">
@@ -66,7 +66,7 @@ footer{max-width:80ch;margin:1.2rem 0;font-size:.94rem}
 <button id="prev">← Previous</button><button id="next">Next →</button><button id="reset">Reset</button>
 </div>
 </section>
-<div aria-live="polite"><h2 id="turn"></h2><p id="context"></p></div>
+<div aria-live="polite"><h2 id="turn"></h2><p id="context"></p><p id="decision" style="color:var(--mint)"></p></div>
 <div id="boards"></div>
 <div class="trace">
 <label>Track sticker <input id="sticker" type="number" min="0" max="53" value="20"></label>
@@ -84,13 +84,13 @@ footer{max-width:80ch;margin:1.2rem 0;font-size:.94rem}
 <footer>
 <p><strong>Read the numbers.</strong> A number follows a sticker. Bright cells change occupants. Colour identifies the sticker’s original face. The white outline follows your chosen sticker. Each turn transfers 12 stickers and rotates another eight.</p>
 <p><strong>Read the addresses.</strong> Count each face across, then down. Up uses 0–8, Right 9–17, Front 18–26, Down 27–35, Left 36–44 and Back 45–53. The boards are arranged in transfer order for each move. A prime (′) reverses a turn and 2 makes a half-turn.</p>
-<p><strong>Read the seed.</strong> Each pair begins inside a tile and ends with a connector. Pair and walk case numbers start at zero, matching the two replay tables. The proof expands the first turn of each pair into a path with the same effect.</p>
+<p><strong>Read the seed.</strong> Each pair begins inside a tile and ends with a connector. Pair and walk case numbers start at zero, matching the CSV files. The proof expands the first turn of each pair into a path with the same effect.</p>
 </footer>
-<noscript>Enable JavaScript to step through the certificate. The companion SVG shows the first turn.</noscript>
+<noscript>Enable JavaScript to step through the certificate. The companion SVG shows R.</noscript>
 </main>
 <script>
 'use strict';
-const {faces,names,colours,tokens,pulls,plans,fresh,original} = __BOARD_DATA__;
+const {faces,names,colours,tokens,pulls,plans,fresh,original,short} = __BOARD_DATA__;
 const el = id => document.getElementById(id);
 const pretty = token => token.replace("'", "′");
 const face = i => faces[Math.floor(i / 9)];
@@ -99,7 +99,7 @@ const number = n => n.toLocaleString('en-GB');
 const initial = Uint8Array.from({length:54}, (_, i) => i);
 let states, seed, cases;
 function choose() {
-  ({seed, cases} = el('mode').value === 'original' ? original : fresh);
+  ({seed, cases} = el('mode').value === 'original' ? original : el('mode').value === 'short' ? short : fresh);
   states = [initial];
 for (const m of seed) {
   const before = states[states.length-1];
@@ -145,6 +145,15 @@ function draw() {
   el('context').textContent = follow ?
     'Pair ' + number(pair) + '  ·  ' + turns + '  ·  ' + (index%2 ? 'Connector' : 'Inside the tile') + '  ·  Walk case ' + cases[pair] :
     'Each of the 18 moves starts from the solved cube.';
+  const detail = el('decision');
+  detail.hidden = el('mode').value !== 'short';
+  if (!detail.hidden) {
+    const [n, plan, options, ties, q] = short.trace[pair];
+    const choice = Number(options) === 1 ? 'Forced continuation' :
+      options+' plans · '+ties+' at minimum Q';
+    detail.textContent = 'Decision '+n+' of 74 · '+plan.replaceAll("'",'′')+' · '+choice+' · Q = '+q+
+      ' · Starting layer '+short.layers[pair]+' · '+new Set(short.layers.slice(0,pair+1)).size+' of 80 reached';
+  }
   const routes = {};
   pull.forEach((src,dst) => { if (face(src) !== face(dst)) routes[face(src)] = face(dst); });
   const order = [];

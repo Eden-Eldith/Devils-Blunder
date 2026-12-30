@@ -1,0 +1,25 @@
+Wolfram Language Evaluator | 30 December 2026 | six separate evaluations
+
+algebra
+Input SHA-256  1a94f5fb643435c4d1fab6f50154add3298c18bd07c802e78b704c0b32ac59dd
+Out[1]= {{43252003274489856000, 21119142223872000, 73483200, {36741600, 36741600, 36741600, 36741600, 36741600, 36741600, 36741600, 36741600}, 36741600, {20, 20, 20, 20, 20, 20}, True}, {{1260, 840}, 43252003274489856000, 34326986725785600}, {True, True, True, True, True, True, True, True, True, True}}
+
+distinct
+Input SHA-256  6fc7402bcd6f2a6dfcb8f06aee62eecd64307f7e671a974990afe1a39de591e6
+Out[1]= {{162, 1260, Cycles[{{8, 20}, {22, 42}, {26, 29}, {31, 44}}], 16, 68, 3, 14}, {14, 16, True, 0}, <|False -> 16|>}
+
+layers
+Input SHA-256  2e644d45c0c55f9415204231f89a2ed34b1d5bd487a921fbaa66103a79e21e7d
+Out[1]= {{162, 1260, Cycles[{{8, 20}, {22, 42}, {26, 29}, {31, 44}}], 16, 68, 3, 14}, {True, 2048, 80, {{4, 8}, {28, 72}}, 80, True, {1, 2}}}
+
+stabilisers
+Input SHA-256  27bef76d00c92026f510864eaffca44bf6864fbac02a9b0a7ef30aa82568d43a
+Out[1]= {{162, 1260, Cycles[{{8, 20}, {22, 42}, {26, 29}, {31, 44}}], 16, 68, 3, 14}, {{{1, 59}, {3, 22}}, {{1, 4}, {3, 18}}, 734832000, 4874385600}}
+
+partition
+Input SHA-256  8ead1b67c704e5c14ec61c680cb1bde79ec66a2cfe5df0f641f151c12c919cad
+Out[1]= {{162, 1260, Cycles[{{8, 20}, {22, 42}, {26, 29}, {31, 44}}], 16, 68, 3, 14}, {{{1, 59}, {3, 22}}, {{1, 4}, {3, 18}}, 734832000, 4874385600}, {True, "04d00a2d8ca17f7b128432e8ea6e2671c770d2b722e3ecbe4cd4f7502c577633", "9489c3778676ac1dc393812be3eebe37879966add1ed6bdc64a80a1640fd54fe"}}
+
+minimum
+Input SHA-256  9b7e2639c460333d074ba160902638848028e07776a6e50badebd05223b0c7ba
+Out[1]= {{{45, {{7, 2, 2, 1}, 28}}}, True, 32, 162}

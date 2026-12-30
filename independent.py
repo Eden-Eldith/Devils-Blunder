@@ -56,15 +56,15 @@ if __name__ == '__main__' and len(sys.argv) > 2:
 path = Path(sys.argv[1]) if custom else Path(__file__).with_name('certificate.txt')
 word = path.read_text(encoding='ascii').split()
 moves={f+s:p**e for f,p in zip('URFDLB',ops) for s,e in [('',1),("'",-1)]}
-assert len(word) in ((8192, 15600) if custom else (15600,))
+assert len(word) in ((162, 8192, 15600) if custom else (15600,))
 root=[];h=P(53)
 for i,t in enumerate(word):
     if not i%2:root.append(h)
     assert t[0] in ('FBDL' if i%2 else 'UR')
     h=h*moves[t]
 assert h.order()==1260
-# Each certificate has a specific involution. Both exclude a face half-turn.
-expected = {15600: {2: 2, 1: 50}, 8192: {2: 4, 1: 46}}
+# Each certificate has a specific involution. All exclude a face half-turn.
+expected = {162: {2: 4, 1: 46}, 15600: {2: 2, 1: 50}, 8192: {2: 4, 1: 46}}
 assert (h**630).cycle_structure == expected[len(word)]
 assert len((h**630).support()) != 20
 print('seed order',h.order(),'involution',(h**630).cyclic_form)

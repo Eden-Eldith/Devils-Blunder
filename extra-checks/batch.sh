@@ -9,8 +9,9 @@ export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
 g++ -std=c++17 -O3 -fopenmp batch_walk.cpp -o "$tmp/batch_walk"
 case "${1:-original}" in
     original) cert=../certificate.txt; reference=. ;;
+    controller) cert=../controller/result/certificate.txt; reference=../controller/result ;;
     algebra) cert=../algebra/result/certificate.txt; reference=../algebra/result ;;
-    *) echo 'Expected original or algebra' >&2; exit 2 ;;
+    *) echo 'Expected original, controller or algebra' >&2; exit 2 ;;
 esac
 python3 batch.py "$cert" "$tmp"
 "$tmp/batch_walk" "$tmp" "$(( $(wc -l < "$tmp/tiles.csv") - 1 ))" > "$tmp/walks.csv"

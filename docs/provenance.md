@@ -49,6 +49,8 @@ On **25 December** the [original C++ search](../construction/seed.cpp) used perm
 
 On **30 December** O’Brien requested a search driven by his framework. The [new implementation](../algebra/README.md) uses ten definitions from `rules.py`, `masks.py` and `mate.py`. Its [record](../algebra/result/record.json) identifies the batch of 64 prefixes, the full set of suffix states, the success vector and the selected 8,192 turns by digest. The rerun starts with no certificate. The fixed initial `R` keeps the same worked example. The [Wolfram evaluations](../algebra/result/wolfram.txt) and 161 new walks relate to this second certificate.
 
+The **162-turn construction on 30 December** follows O’Brien’s request to generate the word with his winning function, endgame solver and planning cache. The [controller](../controller/README.md) builds the first 55 pairs, a C++ join supplies candidate continuations and the controller chooses the final 26 pairs. The first experiment selected the first feasible join and required 34 walk inputs. The final run selects a different ending at pair 56 and requires 22. The [record](../controller/result/record.json) includes the first word’s digest. The final seed has SHA-256 `611aee634fd39bee7db8590fe4cd4081729a35dc769da09ba6b1ae2cbd08a29a`. This work extends the [8,192-turn revision](https://github.com/Eden-Eldith/Devils-Blunder/commit/16d217c1a9d8c56e56fdec489aa14d6ee34241bd). The 25 December files remain separate.
+
 ## Contributions and subsequent verification
 
 - **P. C. O’Brien (Eden Eldith)** authored the research, developed the Blunderbust masks and Boolean predecessor method, directed the move batching and requested coverage of all 7,800 seed tiles and Wolfram verification.

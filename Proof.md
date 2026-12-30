@@ -14,7 +14,7 @@ $$
 
 The quarter-turn metric (QTM) permits the twelve signed quarter turns. The half-turn metric (HTM) also permits the six half turns at unit cost. The minimum counts the turns in one repeating block. A single quarter-turn construction attains both minima.
 
-Either the [original 15,600-turn certificate](certificate.txt) or the [8,192-turn Blunderbust certificate](algebra/result/certificate.txt) specifies a block by the deterministic substitutions in Sections 3–5. Use one certificate throughout. Each substitution fills a tile while preserving the **product in the full cube group**. That product determines how successive repetitions move between representatives of the same coset.
+The [162-turn certificate](controller/result/certificate.txt), [8,192-turn certificate](algebra/result/certificate.txt) and [original 15,600-turn certificate](certificate.txt) each specify a block by the deterministic substitutions in Sections 3–5. Use one certificate throughout. Each substitution fills a tile while preserving the **product in the full cube group**. That product determines how successive repetitions move between representatives of the same coset.
 
 ## 1. Counting gives the lower bound
 
@@ -32,23 +32,23 @@ Thus $N=|G|/1260=34{,}326{,}986{,}725{,}785{,}600$ is a lower bound in both metr
 
 ## 2. A finite starting cycle
 
-Read the selected file in order. It contains 7,800 or 4,096 pairs. The first move of each pair is a signed $U$ or $R$ turn. The second is a signed $D$, $L$, $F$ or $B$ turn. Let $h$ be the product of this word and $H=\langle h\rangle$. Use the labelled graph with vertices $Hx$ and moves $Hx\to Hxs$. These are right cosets, with $H$ on the left. There are $N$ vertices. The seed is closed in this graph, and its lift from the identity ends at $h$.
+Read the selected file in order. It contains 7,800, 4,096 or 81 pairs. The first move of each pair is a signed $U$ or $R$ turn. The second is a signed $D$, $L$, $F$ or $B$ turn. Let $h$ be the product of this word and $H=\langle h\rangle$. Use the labelled graph with vertices $Hx$ and moves $Hx\to Hxs$. These are right cosets, with $H$ on the left. There are $N$ vertices. The seed is closed in this graph, and its lift from the identity ends at $h$.
 
 Define $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Their orbits under right multiplication are **tiles** $HxK$ and **layers** $HxA$. Write $x_i$ for the prefix just before pair $i$. The [Python checker](independent.py) and [Wolfram calculations](verification/README.md) give the following values.
 
-| Fact | 25 December | 30 December |
-| --- | ---: | ---: |
-| Order of $h$ | 1,260 | 1,260 |
-| Stickers moved by $h^{630}$ | 4 | 8 |
-| Distinct tiles $Hx_i K$ | 7,800 | 4,096 |
-| Layers reached out of 80 | 80 | 80 |
-| Fewest and most seed tiles in a layer | 7 and 157 | 2 and 84 |
-| Size of $K$ | 73,483,200 | 73,483,200 |
-| Size of $A$ | 21,119,142,223,872,000 | 21,119,142,223,872,000 |
+| Fact | 15,600 turns | 8,192 turns | 162 turns |
+| --- | ---: | ---: | ---: |
+| Order of $h$ | 1,260 | 1,260 | 1,260 |
+| Stickers moved by $h^{630}$ | 4 | 8 | 8 |
+| Distinct tiles $Hx_i K$ | 7,800 | 4,096 | 81 |
+| Layers reached out of 80 | 80 | 80 | 80 |
+| Fewest and most seed tiles in a layer | 7 and 157 | 2 and 84 | 1 and 2 |
+| Size of $K$ | 73,483,200 | 73,483,200 | 73,483,200 |
+| Size of $A$ | 21,119,142,223,872,000 | 21,119,142,223,872,000 | 21,119,142,223,872,000 |
 
 **Face squares.** If two vertices among $Hx,Hxs,Hxs^2,Hxs^3$ coincide, then $xs^kx^{-1}\in H$ for some $k\in\{1,2,3\}$. Squaring for odd $k$ gives $xs^2x^{-1}\in H$ in every case. This would equal the unique involution $h^{630}$. The former moves twenty stickers and the latter moves four or eight, contradicting conjugacy. Thus every face square has four vertices. Each pair visits two vertices of its own tile and moves to the next, closing at the start. Since every pair starts in a different tile, this is a simple cycle.
 
-**Tile distinctness.** A collision requires $x_v=pk$, with $p=h^jx_i$ and $k\in K$. At every address $a$ fixed by $K$, the preimages agree because $(pk)^{-1}(a)=p^{-1}(k^{-1}(a))=p^{-1}(a)$. Python scans all 9,828,000 or 5,160,960 root/exponent combinations respectively. Wolfram groups the roots by the $H$-orbits of the 16 fixed non-centre preimages and intersects the admissible exponents at every address. The methods agree on 38 comparisons for the original seed and nine for the new seed with $v>i$ and find zero instances of $p^{-1}x_v\in K$. Exchanging indices negates the exponent.
+**Tile distinctness.** A collision requires $x_v=pk$, with $p=h^jx_i$ and $k\in K$. At every address $a$ fixed by $K$, the preimages agree because $(pk)^{-1}(a)=p^{-1}(k^{-1}(a))=p^{-1}(a)$. Python scans all 9,828,000, 5,160,960 or 102,060 root/exponent combinations respectively. Wolfram groups the roots by the $H$-orbits of the 16 fixed non-centre preimages and intersects the admissible exponents at every address. The methods agree on 38, nine and 16 comparisons respectively with $v>i$ and find zero instances of $p^{-1}x_v\in K$. Exchanging indices negates the exponent.
 
 **Layer coverage.** The 12-address set $E$ in [the checker](independent.py) is invariant under $A$. Its orbit under $G$ has size $2{,}048=[G:A]$, so its stabiliser is $A$. The preimage of $E$ under $x$ identifies $xA$. Left multiplication by powers of $h$ permutes those preimages. The 2,048 sets split into eight orbits of size four and 72 of size 28. Each seed reaches all 80.
 
@@ -131,3 +131,15 @@ For O’Brien’s six reduced boards, face $f$ has generating function $x^{9f}(1
 The [search](algebra/discover.py) samples 64 prefixes using distances to target bits, then enumerates 43,936 four-turn endings. Of these, 116 attain order 1,260 and satisfy the face-square condition, 97 also cover all layers, and 44 also have distinct starting tiles. Pull success back by $w_p=1-\prod_c(1-w_c)$ and lengths by $L_p=\bigvee_c (L_c\ll 1)$. Among eligible children prefer the largest number of successful completions, taking the first tie. This selects lane 16 and the ending $R\,D\,U\,D$. The [record](algebra/result/record.json) and [independent calculation](algebra/crosscheck.py) agree on the full success set.
 
 The [selected word](algebra/result/certificate.txt) has its own product $h$ and hence its own subgroup $H$. The second column of results in Section 2 and the [five Wolfram evaluations](algebra/result/wolfram.txt) establish the seed conditions. All [161 distinct local walks](algebra/result/walks.csv) passed. Sections 3–5 depend only on those seed conditions and the group facts, so this construction also gives a block of $34{,}326{,}986{,}725{,}785{,}600$ turns.
+
+## 8. The minimum in the paired format
+
+**Theorem.** Under the conditions of Section 2, a seed requires at least 81 pairs. The [Blunderbust controller](controller/README.md) attains that minimum in 162 quarter turns.
+
+**Proof.** Each pair is even on corners and on edges. Retain the partitions in Section 1 with even parity, zero orientation residue and combined order 1,260. The [Python enumeration](controller/limit.py) and [Wolfram calculation](controller/minimum.wl) leave only corner order 45, edge order 28 and edge cycle lengths 7, 2, 2, 1.
+
+A preimage of $E$ chooses one sticker from each edge. Relative to $E$ this gives an even vector of twelve bits. All $2^{11}$ vectors occur by the orbit count. On the five positions outside the seven-cycle, $h^4$ is the identity. On the seven-cycle it acts by a single seven-cycle with net flip zero. Choosing one bit fixes the other six for an invariant vector. Even parity therefore gives $2^{5+1-1}=32$ vectors fixed by $h^4$. The orbits of these vectors have size at most four, and every other orbit has size at most 28. Thus there are at least $32/4+(2048-32)/28=80$ layers.
+
+If all connectors used only $F$ and $B$ with either sign, every turn would fix address 30, the down sticker of the down-left edge. All marked preimages of $E$ and all their $H$-translates would contain that sticker. Flipping this edge and one other gives an even vector missing from the marked layers. Thus at least one connector uses $D$ or $L$. The whole pair lies in $A$, so two consecutive roots share a layer, also if the pair is last. At least 81 starts are required.
+
+In the [162-turn word](controller/result/certificate.txt), the first 80 roots represent 80 distinct layers. The final pair $U^{-1}D$ starts in the initial layer on a different tile and closes at $H$. The [sticker checker](controller/result/sticker.log) and [Wolfram](controller/result/wolfram.txt) verify all hypotheses, proving attainability. The [22 local walks](controller/result/walks.csv) cover the 81 tiles. Sections 3–5 then give the same minimum repeating-block length $N$. The 162-turn minimum applies specifically to the paired seed format.

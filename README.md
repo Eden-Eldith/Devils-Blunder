@@ -8,23 +8,38 @@ P. C. O’Brien (Eden Eldith) · Algebra Chess / Blunderbust · [Derivation of 2
 
 [Illustrated walkthrough](docs/guide.md) · [Paper (PDF)](paper/main.pdf) · [Proof](Proof.md) · [Reproduce the results](docs/reproduce.md)
 
-## Generate the seed from six boards
+## The shortest seed in this construction
+
+The [162-turn certificate](controller/result/certificate.txt) is **81 pairs**. It reaches 80 layers, with exactly one repeated layer. [The proof](Proof.md#8-the-minimum-in-the-paired-format) shows why 80 pairs cannot work in this format. The seed specifies the full block through expansion.
+
+O’Brien’s endgame solver, planning cache and winning function select 55 pairs on six reduced chessboards. A C++ search supplies 21 possible endings. The solver finds three winning continuations and the winning function selects the final route. [See the calculation](controller/README.md) · [Inspect 74 decisions](controller/result/decisions.csv) · [Compare all 628 scored options](controller/result/options.csv)
+
+```sh
+python -m pip install -r controller/requirements.txt
+python independent.py controller/result/certificate.txt
+sh reproduce.sh
+```
+
+The independent check needs only the [base requirements](requirements.txt). The search uses Linux x86-64, SSE4.1 and g++ with OpenMP. It starts with source files alone and compares every turn and score after generation.
+
+## Earlier searches
 
 The **[8,192-turn Blunderbust seed](algebra/result/certificate.txt)** comes from a search that starts on the solved cube. O’Brien’s Bitboard Generating Function builds each turn. The search evaluates 18 moves at once, then tests every permitted four-turn ending for 64 prefixes. Of 43,936 endings, 44 satisfy the seed conditions. The Boolean pull and continuation counts choose one.
 
 ```sh
 python -m pip install -r requirements.txt
-sh reproduce.sh
+sh reproduce.sh algebra
 ```
 
 This command starts with four source files in a temporary directory, recreates the seed and [search record](algebra/result/record.json), and runs checks that detect a bypass of the method. [Follow the code and the mathematics](algebra/README.md) or [read Section 7 of the paper](paper/main.pdf).
 
 | Construction | Seed turns | Distinct starting tiles | Layers reached | Walk inputs |
 | --- | ---: | ---: | ---: | ---: |
+| [Blunderbust planning, 30 December](controller/README.md) | 162 | 81 | 80 of 80 | [22](controller/result/walks.csv) |
 | [Algebra Chess, 30 December](algebra/README.md) | 8,192 | 4,096 | 80 of 80 | [161](algebra/result/walks.csv) |
 | [Original C++ search, 25 December](construction/README.md) | 15,600 | 7,800 | 80 of 80 | [226](extra-checks/walks.csv) |
 
-Both seeds expand to the same optimal block length. The [research record](docs/provenance.md) explains exactly which code ran in each construction.
+All three seeds expand to the same optimal block length. The [research record](docs/provenance.md) explains exactly which code ran in each construction.
 
 ## Follow one sticker
 
@@ -32,19 +47,19 @@ Both seeds expand to the same optimal block length. The [research record](docs/p
 >
 > — [P. C. O’Brien, 25 December 2026](docs/research-excerpts.md)
 
-Each face is a chessboard reduced to **3×3**. Find sticker **20** on the front face in the top row. The first turn, `R`, takes it to address **2** on the upper face. The bright squares show all 20 stickers that move.
+Each face is a chessboard reduced to **3×3**. Find sticker **20** on the front face in the top row. The original seed’s first turn, `R`, takes it to address **2** on the upper face. The bright squares show all 20 stickers that move.
 
 ![Six boards before and after R. Front stickers 20, 23 and 26 land at upper addresses 2, 5 and 8.](docs/face-boards.svg)
 
-[Open the explorer file](docs/face-boards.html) and choose **Download raw file** on GitHub. Open the saved HTML in a browser to step through either seed or try all 18 turns offline. Choose a binary digit under **Inside a bitboard** to follow its polynomial and packed integer through the turn.
+[Open the explorer file](docs/face-boards.html) and choose **Download raw file** on GitHub. Open the saved HTML in a browser to step through any seed or try all 18 turns offline. Choose a binary digit under **Inside a bitboard** to follow its polynomial and packed integer through the turn.
 
 ## How a short seed determines the whole list
 
-Both certificates start with `R B`. Can we take a longer route in place of `R` and still start `B` from exactly the same position?
+The original and 8,192-turn certificates start with `R B`. Can we take a longer route in place of `R` and still start `B` from exactly the same position?
 
 The [construction](Proof.md#3-a-product-preserving-cycle-in-any-tile) replaces `R` itself with a path through **73,483,200 vertices** of the first tile. Every sticker ends up exactly where `R` would have put it. We can now take `B` as planned. Repeating this idea fills each seed tile and attaches every remaining tile across 80 layers.
 
-The diagram follows the original 15,600 turns. The same steps apply to the 8,192-turn seed.
+The diagram follows the original 15,600 turns. The same steps apply to both shorter seeds.
 
 ![The seed reaches all 80 layers. Product-preserving paths fill and connect the tiles into one cycle.](docs/construction.svg)
 
@@ -52,7 +67,9 @@ Why is the result shortest? Pick any offset in a repeating block. The cube can s
 
 ## Check a seed
 
-For the new construction, `python independent.py algebra/result/certificate.txt` checks the [4,096 tiles](algebra/result/sticker.log). [Wolfram](algebra/result/wolfram.txt) independently obtains the same nine candidate comparisons, zero collisions and 80 layers. Use `sh extra-checks/batch.sh algebra` for the complete local walks.
+For the 162-turn seed the [sticker checker](controller/result/sticker.log) and [Wolfram](controller/result/wolfram.txt) find 16 exact comparisons, zero collisions and all 80 layers. Run `sh extra-checks/batch.sh controller` to repeat the [22 distinct walks](controller/result/walks.csv).
+
+For the 8,192-turn construction, `python independent.py algebra/result/certificate.txt` checks the [4,096 tiles](algebra/result/sticker.log). [Wolfram](algebra/result/wolfram.txt) independently obtains the same nine candidate comparisons, zero collisions and 80 layers. Use `sh extra-checks/batch.sh algebra` for the complete local walks.
 
 ### Original certificate
 
@@ -78,9 +95,9 @@ finite certificate checks passed; N = 34326986725785600
 | Question | Where to look |
 | --- | --- |
 | How do I read the notation? | [Six-position example and worked cube turn](docs/guide.md) |
-| How is the exact word specified? | [Expansion rules](Proof.md#5-deterministic-expansion-prescription) and [either seed](algebra/README.md) |
-| How were the seed and first tile constructed? | [Blunderbust search](algebra/README.md) · [Original search and first tile](construction/README.md) |
-| What did Wolfram verify? | [Five calculations and their role in the proof](verification/README.md) · [30 December](algebra/result/wolfram.txt) · [29 December](verification/results.txt) |
+| How is the exact word specified? | [Expansion rules](Proof.md#5-deterministic-expansion-prescription) and [81-pair certificate](controller/result/certificate.txt) |
+| How were the seed and first tile constructed? | [Blunderbust planning](controller/README.md) · [Bitboard search](algebra/README.md) · [Original search and first tile](construction/README.md) |
+| What did Wolfram verify? | [162-turn results](controller/result/wolfram.txt) · [Original calculations](verification/README.md) · [30 December](algebra/result/wolfram.txt) · [29 December](verification/results.txt) |
 | How do 226 walks cover 7,800 seed tiles? | [Case map, scalar checks and replay](extra-checks/README.md) |
 | What happened on 25–30 December? | [Selected correspondence](docs/research-excerpts.md) · [JSON](docs/research-excerpts.json) · [File hashes and Git history](docs/provenance.md) |
 | What changed from the first construction? | [Initial bounds](initial-bounds/README.md) · [Exact proof](Proof.md) |

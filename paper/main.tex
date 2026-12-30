@@ -27,10 +27,10 @@
 \linenumbers
 
 \paperopening
-How short can a fixed list of turns be if repeating it must solve every legal scramble of a fixed-centre cube? If the cube can pass through solved after any turn, the answer is 34,326,986,725,785,600 turns in both the quarter-turn and half-turn metrics. Each offset covers at most 1,260 positions. Two certificates attain the bound. The original has 7,800 turn pairs. Applying the Bitboard Generating Function to six reduced chessboards gives a second with 4,096 pairs. Each reaches all 80 layers. Replacing edges by paths with the same cube product gives a block whose repetitions visit every position.
+How short can a fixed list of turns be if repeating it must solve every legal scramble of a fixed-centre cube? If the cube can pass through solved after any turn, the answer is 34,326,986,725,785,600 turns in both the quarter-turn and half-turn metrics. Each offset covers at most 1,260 positions. The shortest seed in our paired format has 162 turns. Blunderbust generates the seed on six reduced chessboards. Its 81 pairs reach every layer, with exactly one repeated layer. Replacing edges by paths with the same cube product gives a block whose repetitions visit every position.
 \paperkeywords
 \frontheading{Statement of AI Contribution \& Methodology}
-P.C. O'Brien (Eden Eldith) posed the question on 25 December 2026 and specified Algebra Chess and batched moves. ChatGPT used a sequential C++ search for the original seed. The 30 December search uses O'Brien's Blunderbust code to generate moves and select a seed. Section~\ref{sec:algebra} gives the calculation.
+P.C. O'Brien (Eden Eldith) posed the question on 25 December 2026 and specified Algebra Chess and batched moves. ChatGPT used a sequential C++ search for the original seed. O'Brien directed the 30 December searches using Blunderbust. Sections~\ref{sec:algebra}--\ref{sec:controller} give the methods and results.
 
 \creditheading
 {\small
@@ -55,7 +55,7 @@ Writing -- review \& editing & Gemini Neon suggested clarifications. ChatGPT inc
 \textbf{Tool} & \textbf{Purpose}\\\midrule
 NumPy 2.3.5 & Apply masked shifts and evaluate batches of positions.\\
 SymPy 1.14.0 & Compute group orders and test subgroup membership.\\
-C++17 and OpenMP & Reproduce the first search and replay both sets of walks.\\
+C++17 and OpenMP & Search for seeds, join paths and replay the tile walks.\\
 Wolfram Language & Recompute the bound, group and seed data, walk partitions and local identities on 29 and 30 December 2026.\\
 \bottomrule
 \end{tabularx}\par}
@@ -76,7 +76,7 @@ A single block consisting entirely of quarter turns attains both minima.
 The construction replaces individual turns by long detours. A detour can visit millions of new positions as long as the next turn starts with every sticker in exactly the right place.
 
 \minihead{From a chessboard to a turn}
-In the \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/research-excerpts.md}{research correspondence} O'Brien wrote “each side is just another chessboard gpt”. Reduce each board to three rows and three columns. Number the faces $U,R,F,D,L,B$ from zero. Square $(r,c)$ on face $f$ has address $9f+3r+c$, with both coordinates starting at zero. Figure~\ref{fig:boards} follows the first turn of both certificates.
+In the \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/research-excerpts.md}{research correspondence} O'Brien wrote “each side is just another chessboard gpt”. Reduce each board to three rows and three columns. Number the faces $U,R,F,D,L,B$ from zero. Square $(r,c)$ on face $f$ has address $9f+3r+c$, with both coordinates starting at zero. Figure~\ref{fig:boards} follows the first turn of the original seed.
 
 \begin{figure}[htbp]
 \centering
@@ -86,7 +86,7 @@ In the \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/resear
 \FloatBarrier
 For each move $m$, store the source address $T[m,j]$ of every destination $j$. If $X$ lists the current stickers, all possible successors are $Y_{m,j}=X_{T[m,j]}$. In particular, $T[R,2]=20$. Four right turns take sticker 20 through addresses $2,51,29,20$.
 
-Both begin $R\,B$. Suppose we replace $R$ by a long path through other positions. Every sticker must arrive where $R$ would put it so that $B$ acts on exactly the same cube. Section~\ref{sec:tile} constructs that path. First we count how many positions the repeating block must cover.
+The original seed begins $R\,B$. Suppose we replace $R$ by a long path through other positions. Every sticker must arrive where $R$ would put it so that $B$ acts on exactly the same cube. Section~\ref{sec:tile} constructs that path. First we count how many positions the repeating block must cover.
 \clearpage
 \section{Counting gives the lower bound}\label{sec:lower}
 Write products in execution order, so that $xy$ acts first by $x$, then by $y$. Let $G$ be the cube group, of order $43{,}252{,}003{,}274{,}489{,}856{,}000$. For a block of length $\ell$ and product $g$, let $p_i$ be its prefix of length $i$, with $p_0=1$. The counting argument of Raziman T V\source{count} tracks the offset $i$ within a copy. At that offset the first three copies give $p_i$, $gp_i$ and $g^2p_i$. All prefixes take the form
@@ -285,7 +285,7 @@ Date and time (UTC) & Commit & Recorded change\\\midrule
 \end{table}
 \FloatBarrier
 \frontheading{Concurrent work}
-Tseng's abstract reports a quarter-turn construction at the same lower bound using a cyclic subgroup of order $1{,}260$ and joining 80 quotient components.\source{tseng} Both seeds here attain the bound in QTM and HTM after expansion.
+Tseng's abstract reports a quarter-turn construction at the same lower bound using a cyclic subgroup of order $1{,}260$ and joining 80 quotient components.\source{tseng} All three seeds here attain the bound in QTM and HTM after expansion.
 
 \clearpage
 \section{Generating a seed with Algebra Chess}\label{sec:algebra}
@@ -317,12 +317,74 @@ Here $\ll1$ adds one turn and $w$ records success. Require the remaining length 
 The new $h^{630}$ moves eight stickers, again excluding twenty. The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/algebra/result/wolfram.txt}{Wolfram calculation} and the sticker checker find $4{,}096$ distinct tiles across all 80 layers, with 2 to 84 roots per layer. Nine exact comparisons give zero collisions. Thus Sections~\ref{sec:tile}--\ref{sec:order} apply with the new $H$. The $8{,}192$-turn seed specifies a block of the same optimal length.
 
 \clearpage
+\section{A shortest seed in the paired format}\label{sec:short}
+The length of a seed counts the instructions supplied to the expansion. The length of the block counts the turns after expansion. We can minimise the first quantity as well, once the format is fixed.
+
+\begin{theorem}\label{thm:seed}
+Among seeds of Section~\ref{sec:seed} with pairs from $\{U^{\pm1},R^{\pm1}\}\times\{F^{\pm1},B^{\pm1},D^{\pm1},L^{\pm1}\}$, product of order $1{,}260$, distinct starting tiles and a start in every layer, the minimum is $81$ pairs, or $162$ quarter turns.
+\end{theorem}
+
+\begin{proof}
+Both piece permutations are even, since each pair uses two quarter turns. In the order calculation of Section~\ref{sec:lower}, retain the partitions giving an even permutation in each part and combined order $1{,}260$. The only corner and edge orders are $45$ and $28$, with edge cycle lengths $7,2,2,1$. The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/controller/limit.py}{Python enumeration} and \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/controller/minimum.wl}{Wolfram enumeration} agree.
+
+Each preimage of $E$ selects one sticker per edge. Relative to $E$, the selection is a twelve-bit vector of even parity. All $2^{11}$ such vectors occur by Section~\ref{sec:seed}. The fourth power of $h$ fixes the five coordinates off the seven-cycle and permutes the rest in one cycle with net flip zero. One bit determines the seven bits of a fixed vector on that cycle. Even parity leaves $2^{5+1-1}=32$ fixed vectors in total. These form orbits of size at most four under $h$. The remaining orbits have size at most 28. Thus the number of layers is at least
+\[
+ 32/4+(2{,}048-32)/28=80.
+\]
+If every connector were an $F$ or $B$ turn, all prefixes and $h$ would fix the down sticker of the down-left edge, address 30. Every marked preimage and its orbit would contain that sticker. Flipping this edge and one other gives an omitted vector. Hence some pair ends in a $D$ or $L$ turn. Both turns of that pair lie in $A$, so consecutive starts share a layer, including across the cyclic boundary. We need at least 81 starts.
+
+The word below attains the bound. Its product has order $1{,}260$ and its involution moves eight stickers. The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/controller/result/sticker.log}{sticker check} and \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/controller/result/wolfram.txt}{Wolfram calculation} give 16 exact membership tests, zero collisions and 80 layers. Only the first and last starts share a layer.
+\end{proof}
+
+\minihead{Read across each row, then down}
+Each entry gives two turns. A prime reverses the direction. The left column counts pairs from one. The final $U'D$ stays in the starting layer and closes the cycle at $H$.
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rccccccccc@{}}
+\toprule
+1--9 & $U'\,B$ & $R\,B$ & $U\,F'$ & $R\,F'$ & $R'\,B$ & $U'\,F'$ & $U\,F$ & $R\,F$ & $R'\,F'$\\
+10--18 & $U\,F'$ & $U\,B'$ & $R\,B$ & $U'\,B'$ & $U\,F'$ & $U\,B$ & $R\,F$ & $U\,B$ & $U'\,B'$\\
+19--27 & $U\,B$ & $U'\,F$ & $R'\,F$ & $U'\,B'$ & $R'\,B'$ & $U\,F'$ & $R\,F'$ & $U\,F$ & $U\,F'$\\
+28--36 & $R'\,F'$ & $U\,F'$ & $R'\,B$ & $R\,B'$ & $R\,F$ & $U\,B'$ & $U'\,F$ & $R'\,B$ & $U\,F'$\\
+37--45 & $U\,B$ & $R\,B$ & $R'\,B'$ & $R\,B'$ & $U'\,F$ & $U\,F$ & $U\,B'$ & $R\,F$ & $R\,B$\\
+46--54 & $U'\,B'$ & $R\,F$ & $U'\,B'$ & $U'\,F$ & $R'\,B'$ & $R'\,F'$ & $R'\,B'$ & $R'\,B'$ & $U\,B$\\
+55--63 & $R\,F'$ & $U'\,B'$ & $R'\,F$ & $R\,F$ & $U\,B$ & $U'\,B$ & $R\,F'$ & $R\,F$ & $U\,B$\\
+64--72 & $U\,B$ & $U\,B'$ & $U\,F$ & $U'\,B$ & $R\,B'$ & $U'\,F$ & $U'\,B$ & $U'\,F'$ & $R'\,B'$\\
+73--81 & $U\,B$ & $U\,B'$ & $U'\,B$ & $U'\,F$ & $U\,F'$ & $U\,F'$ & $U'\,F'$ & $R\,F$ & $U'\,D$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\clearpage
+\section{How Blunderbust chooses the 81 pairs}\label{sec:controller}
+O'Brien specified the winning function, endgame solver and planning cache for this search. The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/main/controller}{implementation} generates the turn operators from the six boards in Section~\ref{sec:algebra}. It uses an edge target to name the layers before the final product is known.
+
+\minihead{Pairs 1 to 55}
+Choose a signed edge permutation $g$ with a seven-cycle, two transpositions with odd flip sums and one fixed edge. Its fourth power rotates the seven-cycle. We seek a product inducing a generator of $\langle g\rangle$, so the target partition into layers will remain valid. Reserve the only $D$ or $L$ connector for the final pair.
+
+With the down-left edge fixed, $1{,}024$ even flip masks remain. Express each target in the current frame and call the residual $r$. A pair with action $a$ sends the residual to $a^{-1}r$. Give the other side one forced identity reply. The pull solver in \texttt{endgame.py} starts at zero and computes the minimum number of pairs to zero. The counts at distances zero through five are $1,8,55,348,526,86$.
+
+The cache stores $45{,}012$ distinct initial segments of shortest plans, keyed by residual and limited to three pairs. Aim first at unvisited layers of size four, then at the others. Query by horizon and available first actions. Discard plans that repeat a layer. For the shortest feasible horizon, minimise O'Brien's \texttt{universal\_5int} score
+\[
+ Q=(151+6m-5c-e+2d+b)/32 .
+\]
+Here $m$ counts blocked exits among 16 pairs, $c$ rewards arrival in a fresh four-element layer, $e$ counts distinct open neighbouring layers, $d$ is distance to the next target and $b$ counts remaining four-element layers. The cube supplies these features. The coefficients are unchanged. In 48 decisions the policy selects seven two-pair plans and 41 single pairs, visiting 56 layers including the start.
+
+\minihead{Pairs 56 to 81}
+A C++ search joins 12 forward pairs to 13 backward pairs across the remaining 24 layers. The backward search allows four choices for the closing pair. Match complementary layer sets and signed edge actions up to a power of $g^4$. Of 21 exact joins, three have full sticker order $1{,}260$. Their common prefix tree with the other 18 endings has 438 nodes. Pulling success back from the three leaves marks 79 winning nodes.
+
+The cache supplies continuations with a winning first pair and the required length. Use the same score with $d$ now the distance to closure and $c=b=0$. At pair 56, $UF'$ and $U'F'$ each score $271/32$. The unique minimum $259/32$ selects $U'B'$, leaving 25 forced pairs. The final edge action is $g^9$. Since $\gcd(9,28)=1$, it gives exactly the target layers.
+
+\minihead{From the seed to the full block}
+The 81 tiles have 59 trivial stabilisers and 22 of order three. The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/controller/result/walks.csv}{22 distinct walks} visit $734{,}832{,}000$ vertices. Each returns to the identity with every vertex visited once. Sections~\ref{sec:tile}--\ref{sec:order} expand the seed to $N$ turns.
+
+\clearpage
 \frontheading{How long must the list be?}
-At the first expansion step we replace $R$ by a path through all $73{,}483{,}200$ vertices of its tile. The next $B$ still starts from the lower row of Figure~\ref{fig:boards}. The same principle lets us fill every remaining tile. Each of the $34{,}326{,}986{,}725{,}785{,}600$ offsets supplies exactly $1{,}260$ positions over successive copies. This gives the shortest fixed list in both turn metrics.
+In the original seed we replace $R$ by a path through all $73{,}483{,}200$ vertices of its tile. The next $B$ still starts from the lower row of Figure~\ref{fig:boards}. The same principle lets us fill every remaining tile. Each of the $34{,}326{,}986{,}725{,}785{,}600$ offsets supplies exactly $1{,}260$ positions over successive copies. This gives the shortest fixed list in both turn metrics.
 
 \frontheading{Data and research materials}
 The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/92e261d581d96642bb14d3d33b2c9da10e0cd8d5/verification}{Wolfram source and results} include the partition enumeration, exact group tests and symbolic identities for switch and cut displacements. In particular, conjugates of the commutator of $UR$ and $R^2$ generate a subgroup of order $36{,}741{,}600$ inside $[K^+,K^+]$, proving the equality used in Lemma~\ref{lem:tile}.
 
-Run \texttt{python independent.py} for Table~\ref{tab:seed} and \texttt{sh extra-checks/batch.sh} for Table~\ref{tab:walks}. Run \texttt{sh reproduce.sh} for Section~\ref{sec:algebra}. The 161 distinct walks for the new seed visit $3{,}385{,}126{,}080$ vertices. Wolfram reconstructs the turns from face normals. Lemma~\ref{lem:tile} and the directed forest argument extend the substitutions to every tile.
+Run \texttt{python independent.py} for Table~\ref{tab:seed} and \texttt{sh extra-checks/batch.sh} for Table~\ref{tab:walks}. Run \texttt{sh reproduce.sh algebra} for Section~\ref{sec:algebra} and \texttt{sh reproduce.sh} for Sections~\ref{sec:short}--\ref{sec:controller}. The 161 distinct walks for the $8{,}192$-turn seed visit $3{,}385{,}126{,}080$ vertices. Wolfram reconstructs the turns from face normals. Lemma~\ref{lem:tile} and the directed forest argument extend the substitutions to every tile.
 \paperreferences
 \end{document}

@@ -51,7 +51,7 @@ for (s, t), ids in groups.items():
     assert raw not in inputs
     inputs[raw] = ids
     (out / f'{len(inputs)-1}.bin').write_bytes(raw)
-assert len(inputs) == len(groups) == {4096: 161, 7800: 226}[len(roots)]
+assert len(inputs) == len(groups) == {81: 22, 4096: 161, 7800: 226}[len(roots)]
 assert sorted(i for ids in inputs.values() for i in ids) == list(range(len(roots)))
 with (out/'tiles.csv').open('w') as f:
     print('case,order,turn,count,seed_tiles_zero_based', file=f)

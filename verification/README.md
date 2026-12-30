@@ -2,7 +2,11 @@
 
 **29–30 December 2026** · [Project](../README.md) · [Reproduction guide](../docs/reproduce.md) · [Proof](../Proof.md) · [Paper](../paper/main.pdf) · [Evaluator output](results.txt)
 
-## 30 December · Blunderbust seed
+## 30 December · 162 turns
+
+[Six evaluations](../controller/result/wolfram.txt) cover the paired minimum, group facts, 80 layers, 16 exact comparisons with zero collisions, 81 stabilisers and 22 distinct walk inputs. Run `python verification/compare.py --controller` to reconcile inputs and output hashes. [Kernel input generator](../controller/wolfram.py) · [Method](../controller/README.md)
+
+## 30 December · 8,192 turns
 
 [Five new evaluations](../algebra/result/wolfram.txt) use the [8,192-turn certificate](../algebra/result/certificate.txt). The product has order 1,260 and its halfway power moves eight stickers. The 4,096 roots give 2,984 signature groups, 1,611 pairs within groups, nine exact tests and zero collisions. All 80 layers are reached. The partition gives 2,542, 1,476 and 78 tiles at orders 1, 3 and 5, with 4, 80 and 77 distinct walk inputs.
 

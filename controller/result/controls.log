@@ -1,0 +1,7 @@
+Distance recurrence checked on all 1024 legal masks. All 45012 cached plans descend.
+All 162 turns reconstructed from the 74 decisions. Q narrowed 49 choices, 25 forced steps.
+All Q costs equal | pairs emitted 55 | eligible prefix True | first difference 1 | opening U F U' F'
+Flip bound in place of pull distances | pairs emitted 0 | eligible prefix False | first difference 1 | opening (none)
+Replan after every pair | pairs emitted 55 | eligible prefix True | first difference 3 | opening U' B R B
+Linear lookup of identical plans | pairs emitted 55 | eligible prefix True | first difference None | opening U' B R B
+Empty cache | pairs emitted 0 | eligible prefix False | first difference 1 | opening (none)

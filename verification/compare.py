@@ -1,4 +1,4 @@
-"""Compare the five evaluator inputs, tile map and seed product to results.txt."""
+"""Compare evaluator inputs, tile map and seed product to recorded results."""
 import ast
 import csv
 import hashlib
@@ -8,9 +8,14 @@ import sys
 from export import HERE, PARTS, program, FRESH
 
 root = HERE.parent
-if sys.argv[1:] not in ([], ["--algebra-seed"]):
-    raise SystemExit("Usage: python verification/compare.py [--algebra-seed]")
+if sys.argv[1:] not in ([], ["--algebra-seed"], ["--controller"]):
+    raise SystemExit("Usage: python verification/compare.py [--algebra-seed | --controller]")
 fresh = bool(sys.argv[1:])
+short = "--controller" in sys.argv
+if short:
+    FRESH = root / "controller/result"
+    sys.path.insert(0, str(root / "controller"))
+    from wolfram import PARTS, program as short_program
 report = ((FRESH / "wolfram.txt") if fresh else (HERE / "results.txt")).read_text(encoding="utf-8")
 
 
@@ -23,8 +28,8 @@ def check(name, raw, expected):
 
 for section in PARTS:
     sha = re.search(rf"\n{section}\nInput SHA-256  ([0-9a-f]{{64}})", report)
-    check(section, program(section, fresh).encode("utf-8"), sha[1])
-mapping = [None]*(4096 if fresh else 7800)
+    check(section, (short_program(section) if short else program(section, fresh)).encode("utf-8"), sha[1])
+mapping = [None]*(81 if short else 4096 if fresh else 7800)
 with ((FRESH if fresh else root / "extra-checks") / "tiles.csv").open(encoding="ascii") as f:
     for row in csv.DictReader(f):
         for item in row["seed_tiles_zero_based"].split():

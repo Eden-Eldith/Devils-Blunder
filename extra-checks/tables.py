@@ -17,11 +17,17 @@ def dump(i,j,fn):
     a+=[par(c[0]) for c in Cl]; a+=[par(e) for e in El]
     tok=w_[2*i]; t={'U':0,"U'":1,'R':2,"R'":3}[tok]
     np.array([nC,nE,Ci[ec],Ei[I[2]],order(s),t]+a,np.int32).tofile(fn); print(fn,'tile',i,'first turn',tok,'self-symmetry order',order(s))
-def pick(j,face):
+def pick(j,face,signed=False):
     for i,x in enumerate(roots):
-        if w_[2*i][0]!=face:continue
+        if (w_[2*i] if signed else w_[2*i][0])!=face:continue
         s=mul(mul(inv(x),pw(h,j)),x)
         if inK(s):return i
 dump(0,0,'t0.bin')
-for j in(420,252):
-    for f in'UR': dump(pick(j,f),j,f't{j}{f}.bin')
+if len(w_) == 162:
+    # No order-five root here. Sample all four signed turns at order three.
+    for t in ("U","U'","R","R'"):
+        dump(pick(420,t,True),420,"t420"+t.replace("'","inv")+".bin")
+else:
+    for j in (420,252):
+        for f in 'UR':
+            dump(pick(j,f),j,f't{j}{f}.bin')

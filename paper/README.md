@@ -6,7 +6,7 @@ The minimum is **34,326,986,725,785,600 turns per block** in both the quarter-tu
 
 [Read the PDF](main.pdf) · [Edit the manuscript](main.tex) · [Bibliography](references.bib) · [Illustrated walkthrough](../docs/guide.md)
 
-Section 7 derives the [second certificate](../algebra/result/certificate.txt) using the Bitboard Generating Function. Run `sh reproduce.sh` for the discovery and dependency checks. The original certificate and historical tables appear in Sections 2 and 6.
+Sections 8 and 9 give the [162-turn seed](../controller/result/certificate.txt), its minimum proof and [decision trace](../controller/result/decisions.csv). Run `sh reproduce.sh` with the [controller dependencies](../controller/README.md). Section 7 derives the [second certificate](../algebra/result/certificate.txt) using the Bitboard Generating Function. Run `sh reproduce.sh algebra` for the discovery and dependency checks. The original certificate and historical tables appear in Sections 2 and 6.
 
 ## Build the PDF
 

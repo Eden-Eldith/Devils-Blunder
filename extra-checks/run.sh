@@ -11,4 +11,4 @@ python3 "$here/cubie_check.py" "$cert"
 python3 "$here/tables.py" "$cert" > tables.log
 grep tile tables.log
 g++ -O3 -o walk "$here/walk.cpp"
-for t in t0 t252R t252U t420R t420U; do ./walk "$t.bin"; done
+for t in t*.bin; do ./walk "$t"; done
