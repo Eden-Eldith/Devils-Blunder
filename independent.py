@@ -1,5 +1,5 @@
 """Independent checker: explicit disjoint cycles, no geometric move builder.
-Computes every possible exponent on all 7,800 roots; K membership by BSGS.
+Computes every possible exponent on all supplied roots; K membership by BSGS.
 Run without -O. Products are read left to right."""
 if not __debug__:
     raise SystemExit("Verification requires assertions. Remove -O or PYTHONOPTIMIZE.")
@@ -49,22 +49,31 @@ def spectrum(n,m):
 maximum=max(lcm(i,j) for p,i in spectrum(8,3) for q,j in spectrum(12,2) if p==q)
 assert maximum==1260
 print('maximum order upper bound',maximum)
-word=Path(__file__).with_name('certificate.txt').read_text().split()
+import sys
+custom = __name__ == '__main__' and len(sys.argv) == 2
+if __name__ == '__main__' and len(sys.argv) > 2:
+    raise SystemExit('Usage: python independent.py [seed]')
+path = Path(sys.argv[1]) if custom else Path(__file__).with_name('certificate.txt')
+word = path.read_text(encoding='ascii').split()
 moves={f+s:p**e for f,p in zip('URFDLB',ops) for s,e in [('',1),("'",-1)]}
-assert len(word)==15600
+assert len(word) in ((8192, 15600) if custom else (15600,))
 root=[];h=P(53)
 for i,t in enumerate(word):
     if not i%2:root.append(h)
     assert t[0] in ('FBDL' if i%2 else 'UR')
     h=h*moves[t]
-assert h.order()==1260 and (h**630).cycle_structure=={2:2,1:50}
+assert h.order()==1260
+# Each certificate has a specific involution. Both exclude a face half-turn.
+expected = {15600: {2: 2, 1: 50}, 8192: {2: 4, 1: 46}}
+assert (h**630).cycle_structure == expected[len(word)]
+assert len((h**630).support()) != 20
 print('seed order',h.order(),'involution',(h**630).cyclic_form)
 by_layer={}
 for st in sorted(states):
     if st in by_layer:continue
     for t in closure(st,[h.array_form]):by_layer[t]=st
 used=Counter(by_layer[act((~p).array_form,E)] for p in root)
-assert set(used)==set(by_layer.values())
+assert set(used)==set(by_layer.values()) and len(used)==80
 print('layers total and touched',len(set(by_layer.values())),len(used),'roots per layer range',min(used.values()),max(used.values()))
 # If h^j x K = y K, then (h^j x)^-1 and y^-1 agree at
 # every sticker position fixed by K. Check this necessary condition in

@@ -4,7 +4,26 @@
 
 All commands start at the repository root. Each check can be run separately. Use Python 3.11 or 3.12 with assertions enabled. The shell scripts use a POSIX shell and expect `python` and `python3` to have the [pinned packages](../requirements.txt).
 
-## 1. Check the certificate
+## Start with the 30 December Blunderbust search
+
+```sh
+python -m pip install -r requirements.txt
+sh reproduce.sh
+```
+
+The [default command](../algebra/reproduce.sh) generates the [8,192-turn seed](../algebra/result/certificate.txt) from an empty working directory containing only four source files. It compares every turn and the full search record, runs the sticker and first-tile checks, reconciles the stored walks and Wolfram hashes, disables core operations to detect a bypass and cross-checks all 43,936 endings. Expect the final counts `43936 116 116 97 44`.
+
+| Separate task | Command |
+| --- | --- |
+| Keep a new copy of the search outputs | `python algebra/discover.py new-run` |
+| Check just the new seed | `python independent.py algebra/result/certificate.txt` |
+| Rerun the five cubie walks | `sh extra-checks/run.sh algebra/result/certificate.txt` |
+| Recompute all 161 walk inputs and outputs | `sh extra-checks/batch.sh algebra` |
+| Check the second set of Wolfram hashes | `python verification/compare.py --algebra-seed` |
+
+[Read the discovery algorithm and controls](../algebra/README.md). The next four sections reproduce the **25 December construction** and its subsequent checks.
+
+## 1. Check the original certificate
 
 ```sh
 python -m pip install -r requirements.txt
@@ -27,8 +46,8 @@ The checker builds each face turn from disjoint sticker cycles. Its only data fi
 
 | Command | Additional requirement | Expected result |
 | --- | --- | --- |
-| `sh reproduce.sh` | g++ with C++17 | Trial 1,046 reproduces every turn of the seed. |
-| `sh check.sh` | Shell | 280,800 successors, the certificate checks above and one cycle through 73,483,200 first-tile vertices. |
+| `sh reproduce.sh original` | g++ with C++17 | Trial 1,046 reproduces every turn of the seed. |
+| `sh check.sh` | Shell | Both certificate and first-tile checks plus the original scan of 280,800 successors. |
 | `sh initial-bounds/check.sh` | Shell | The [initial construction](../initial-bounds/README.md) gives the intervals from the earlier 80-layer path. |
 
 The [construction notes](../construction/README.md) explain the move table and the first-tile replay. Compare counts and the tensor digest with [replay.log](../replay.log). Elapsed times depend on the machine.

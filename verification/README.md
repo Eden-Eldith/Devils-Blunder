@@ -1,6 +1,14 @@
 # Verification of the repeating-word construction
 
-**29 December 2026** · [Project](../README.md) · [Reproduction guide](../docs/reproduce.md) · [Proof](../Proof.md) · [Paper](../paper/main.pdf) · [Evaluator output](results.txt)
+**29–30 December 2026** · [Project](../README.md) · [Reproduction guide](../docs/reproduce.md) · [Proof](../Proof.md) · [Paper](../paper/main.pdf) · [Evaluator output](results.txt)
+
+## 30 December · Blunderbust seed
+
+[Five new evaluations](../algebra/result/wolfram.txt) use the [8,192-turn certificate](../algebra/result/certificate.txt). The product has order 1,260 and its halfway power moves eight stickers. The 4,096 roots give 2,984 signature groups, 1,611 pairs within groups, nine exact tests and zero collisions. All 80 layers are reached. The partition gives 2,542, 1,476 and 78 tiles at orders 1, 3 and 5, with 4, 80 and 77 distinct walk inputs.
+
+Run `python verification/compare.py --algebra-seed` to compare five input digests and the two output digests for this run. To evaluate the mathematics afresh, print each standalone program with `python verification/export.py --algebra-seed distinct`, replacing `distinct` in turn by `algebra`, `layers`, `stabilisers` and `partition`. Evaluate each complete output in a fresh Wolfram Language kernel. The four seed-dependent programs decode 2,560 bytes into 4,096 pairs. The algebra program is common to both runs.
+
+## 29 December · Original seed
 
 The order bound and the construction meet at **34,326,986,725,785,600 turns**. Five evaluations in the Wolfram Language Evaluator checked the group calculations, the certificate, the local algebra and the partition into walk cases. The argument below explains why those results suffice for every tile, including the ones outside the seed.
 

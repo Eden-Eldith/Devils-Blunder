@@ -1,10 +1,12 @@
 # A shortest repeating word for the 3×3×3 cube
 
-P.C. O'Brien (Eden Eldith) · Revised preprint · 29 December 2026
+P.C. O'Brien (Eden Eldith) · Revised preprint · 30 December 2026
 
 The minimum is **34,326,986,725,785,600 turns per block** in both the quarter-turn and half-turn metrics. Theorem 1 states the result. Lemma 1 shows how to replace a turn by a path with exactly the same effect. Section 4 uses these paths to build a single cycle.
 
 [Read the PDF](main.pdf) · [Edit the manuscript](main.tex) · [Bibliography](references.bib) · [Illustrated walkthrough](../docs/guide.md)
+
+Section 7 derives the [second certificate](../algebra/result/certificate.txt) using the Bitboard Generating Function. Run `sh reproduce.sh` for the discovery and dependency checks. The original certificate and historical tables appear in Sections 2 and 6.
 
 ## Build the PDF
 
@@ -38,6 +40,8 @@ Run the commands below from the repository root after [installing the research d
 | Table 2 · Local walks | `sh extra-checks/batch.sh` rebuilds [tiles.csv](../extra-checks/tiles.csv) and [walks.csv](../extra-checks/walks.csv) in a temporary directory and compares both with the recorded files. |
 | Table 3 · Dated commits | The [provenance record](../docs/provenance.md) links each revision and gives the [import manifest](../docs/import-manifest.csv). |
 
+For Section 7 the [search record](../algebra/result/record.json), [Wolfram results](../algebra/result/wolfram.txt) and [walk data](../algebra/result/walks.csv) give the counts. The original search remains available with `sh reproduce.sh original`.
+
 To regenerate the switch artwork, run these commands at the root with Inkscape installed. The first command also rebuilds the charts in the walkthrough.
 
 ```sh
@@ -46,6 +50,6 @@ cp docs/switch.svg paper/figures/switch.svg
 inkscape paper/figures/switch.svg --export-filename=paper/figures/switch.pdf
 ```
 
-The [cover crest](figures/crest.pdf) is supplied locally at 300 dpi. [LICENSE-Blunderbust](../LICENSE-Blunderbust) accompanies the reused board-mask code. Its manuscript and crest note refers to the original Blunderbust project.
+The [cover crest](figures/crest.pdf) is supplied locally at 300 dpi. [LICENSE-Blunderbust](../LICENSE-Blunderbust) accompanies the reused Blunderbust definitions. Its manuscript and crest note refers to the original Blunderbust project.
 
 [Project overview](../README.md) · [Proof in Markdown](../Proof.md) · [Full reproduction guide](../docs/reproduce.md)

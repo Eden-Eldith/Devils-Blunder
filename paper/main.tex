@@ -11,7 +11,7 @@
 \newcommand{\PaperTitle}{A shortest repeating word for the 3×3×3 cube}
 \newcommand{\PaperSubtitle}{The Devil’s number in two turn metrics}
 \newcommand{\PaperKeywords}{Devil’s number, Rubik’s Cube, Hamiltonian cycles, permutation groups}
-\newcommand{\PaperDate}{29 December 2026}
+\newcommand{\PaperDate}{30 December 2026}
 \newcommand{\PaperEdition}{Revised preprint}
 \newcommand{\PaperRepository}{https://github.com/Eden-Eldith/Devils-Blunder}
 \newcommand{\PaperDOI}{}
@@ -27,10 +27,10 @@
 \linenumbers
 
 \paperopening
-How short can a fixed block of turns be if repeating it must solve every legal scramble of a fixed-centre cube? Allowing the solved state to occur after any turn, we obtain 34,326,986,725,785,600 moves in both the quarter-turn and half-turn metrics. A block can cover at most 1,260 positions per offset. To attain this bound, we start from a certificate of 7,800 turn pairs and expand each protected edge into a path with the same product in the cube group. The seed reaches all 80 layers of the quotient. Attaching the remaining tiles preserves that product, so successive copies of the expanded block visit every position.
+How short can a fixed list of turns be if repeating it must solve every legal scramble of a fixed-centre cube? If the cube can pass through solved after any turn, the answer is 34,326,986,725,785,600 turns in both the quarter-turn and half-turn metrics. Each offset covers at most 1,260 positions. Two certificates attain the bound. The original has 7,800 turn pairs. Applying the Bitboard Generating Function to six reduced chessboards gives a second with 4,096 pairs. Each reaches all 80 layers. Replacing edges by paths with the same cube product gives a block whose repetitions visit every position.
 \paperkeywords
 \frontheading{Statement of AI Contribution \& Methodology}
-P.C. O'Brien (Eden Eldith) posed the question on 25 December 2026. Working with ChatGPT, he adapted Algebra Chess to the cube. The first upper bound was 24 quarter turns above the lower bound. O'Brien identified a sequential step and asked for every possible next turn to be evaluated together. The new seed and a proof that each substitution preserves its product closed the gap.
+P.C. O'Brien (Eden Eldith) posed the question on 25 December 2026 and specified Algebra Chess and batched moves. ChatGPT used a sequential C++ search for the original seed. The 30 December search uses O'Brien's Blunderbust code to generate moves and select a seed. Section~\ref{sec:algebra} gives the calculation.
 
 \creditheading
 {\small
@@ -40,8 +40,8 @@ P.C. O'Brien (Eden Eldith) posed the question on 25 December 2026. Working with 
 Conceptualization & O'Brien asked for the shortest fixed list that solves every scramble under repetition.\\
 Methodology & O'Brien represented the six faces as reduced chessboards and supplied the Blunderbust masks and predecessor method.\\
 Formal analysis & ChatGPT assisted with the group argument and the proof that substitutions preserve the full cube product.\\
-Investigation & O'Brien directed the batched evaluation, the replay of all $7{,}800$ seed tiles and the Wolfram checks.\\
-Software & ChatGPT implemented the search, tensor scan, checks and batch replay. Claude supplied the cubie checker and five scalar walks.\\
+Investigation & O'Brien directed the batched calculation, tile replays and Wolfram checks.\\
+Software & ChatGPT adapted O'Brien's code and implemented the searches and batch replay. Claude supplied cubie and scalar checks.\\
 Validation & Grok reported reproducing the seed and first-tile checks. Gemini Neon reviewed the argument in the draft.\\
 Visualization & ChatGPT prepared the board and cycle diagrams.\\
 Writing -- original draft & ChatGPT assisted with the derivation and manuscript.\\
@@ -53,10 +53,10 @@ Writing -- review \& editing & Gemini Neon suggested clarifications. ChatGPT inc
 \begin{tabularx}{\linewidth}{@{}P{.255\linewidth}Y@{}}
 \toprule
 \textbf{Tool} & \textbf{Purpose}\\\midrule
-NumPy 2.3.5 & Evaluate the move tensors and Boolean predecessor sets.\\
+NumPy 2.3.5 & Apply masked shifts and evaluate batches of positions.\\
 SymPy 1.14.0 & Compute group orders and test subgroup membership.\\
-C++17 and OpenMP & Search for the seed and replay 226 distinct walk inputs.\\
-Wolfram Language & Recompute the order bound, groups, seed product, tiles and layers, and check the local identities on 29 December 2026.\\
+C++17 and OpenMP & Reproduce the first search and replay both sets of walks.\\
+Wolfram Language & Recompute the bound, group and seed data, walk partitions and local identities on 29 and 30 December 2026.\\
 \bottomrule
 \end{tabularx}\par}
 \clearpage
@@ -76,7 +76,7 @@ A single block consisting entirely of quarter turns attains both minima.
 The construction replaces individual turns by long detours. A detour can visit millions of new positions as long as the next turn starts with every sticker in exactly the right place.
 
 \minihead{From a chessboard to a turn}
-In the \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/research-excerpts.md}{research correspondence} O'Brien wrote “each side is just another chessboard gpt”. Reduce each board to three rows and three columns. Number the faces $U,R,F,D,L,B$ from zero. Square $(r,c)$ on face $f$ has address $9f+3r+c$, with both coordinates starting at zero. Figure~\ref{fig:boards} follows the first turn of the certificate.
+In the \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/research-excerpts.md}{research correspondence} O'Brien wrote “each side is just another chessboard gpt”. Reduce each board to three rows and three columns. Number the faces $U,R,F,D,L,B$ from zero. Square $(r,c)$ on face $f$ has address $9f+3r+c$, with both coordinates starting at zero. Figure~\ref{fig:boards} follows the first turn of both certificates.
 
 \begin{figure}[htbp]
 \centering
@@ -86,7 +86,7 @@ In the \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/resear
 \FloatBarrier
 For each move $m$, store the source address $T[m,j]$ of every destination $j$. If $X$ lists the current stickers, all possible successors are $Y_{m,j}=X_{T[m,j]}$. In particular, $T[R,2]=20$. Four right turns take sticker 20 through addresses $2,51,29,20$.
 
-The certificate begins $R\,B$. Suppose we replace $R$ by a long path through other positions. Every sticker must arrive where $R$ would put it so that $B$ acts on exactly the same cube. Section~\ref{sec:tile} constructs that path. First we count how many positions the repeating block must cover.
+Both begin $R\,B$. Suppose we replace $R$ by a long path through other positions. Every sticker must arrive where $R$ would put it so that $B$ acts on exactly the same cube. Section~\ref{sec:tile} constructs that path. First we count how many positions the repeating block must cover.
 \clearpage
 \section{Counting gives the lower bound}\label{sec:lower}
 Write products in execution order, so that $xy$ acts first by $x$, then by $y$. Let $G$ be the cube group, of order $43{,}252{,}003{,}274{,}489{,}856{,}000$. For a block of length $\ell$ and product $g$, let $p_i$ be its prefix of length $i$, with $p_0=1$. The counting argument of Raziman T V\source{count} tracks the offset $i$ within a copy. At that offset the first three copies give $p_i$, $gp_i$ and $g^2p_i$. All prefixes take the form
@@ -118,7 +118,7 @@ A repetition restores all the stickers precisely when its count is divisible by 
 
 \clearpage
 \section{A finite starting cycle}\label{sec:seed}
-The file \texttt{certificate.txt} contains $7{,}800$ turn pairs. Each starts with a signed $U$ or $R$ and ends with a signed $D$, $L$, $F$ or $B$. Let $h$ be the product of the seed and $H=\langle h\rangle$. The labelled graph on the $N$ right cosets in $H\backslash G$ has edges $Hx\xrightarrow{s}Hxs$. The seed closes at $H$ and its lift from the identity ends at $h$.
+The original \texttt{certificate.txt} contains $7{,}800$ turn pairs. Each starts with a signed $U$ or $R$ and ends with a signed $D$, $L$, $F$ or $B$. Let $h$ be the product of the seed and $H=\langle h\rangle$. The labelled graph on the $N$ right cosets in $H\backslash G$ has edges $Hx\xrightarrow{s}Hxs$. The seed closes at $H$ and its lift from the identity ends at $h$.
 
 Set $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Call the orbits $HxK$ \emph{tiles} and $HxA$ \emph{layers}. Their sizes may vary. Write $x_i$ for the prefix just before pair $i$. Table~\ref{tab:seed} gives the results of \texttt{independent.py} and the Wolfram calculation.
 
@@ -238,10 +238,10 @@ A free sign is positive. The signs of the seed turns are fixed by the certificat
 
 \textbf{Between tiles.} Process the seed roots and each succeeding breadth-first level in tile order. For each new child take the first eligible parent in that order. If the same parent reaches that child via both $D$ and $L$, choose $D$ first. Only after choosing the connector take its least witnessing face square. Use the least available selected edge on that square in the current cycle direction. Insert children in breadth-first order, breaking ties for a given parent by child order.
 
-The $15{,}600$ seed turns and these rules determine a single block of $N$ quarter turns. Every choice is fixed before the scramble is known.
+Each seed and these rules determine a single block of $N$ quarter turns. Every choice is fixed before the scramble is known.
 
 \section{Computations and provenance}\label{sec:checks}
-O'Brien's Blunderbust method supplies the board masks and Boolean predecessor calculation. The tensor scan evaluates 18 turns at each of $15{,}600$ prefixes, giving $280{,}800$ successors. The C++ search reproduces the seed at zero-based trial $1{,}046$. Its product $h$ determines the quotient used here.
+The original C++ search used permutation tables and found the $15{,}600$-turn seed at zero-based trial $1{,}046$. The tensor scan then evaluated $280{,}800$ successors. The Blunderbust masks checked turn support at this stage. Section~\ref{sec:algebra} uses them to generate the turns.
 
 For the first tile, Boolean propagation joins $349{,}920$ cycles by $349{,}919$ switches. The resulting cycle has $73{,}483{,}200$ vertices. The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/main/initial-bounds}{initial construction} used a different product and an open path through 80 layers. Here the seed closes directly at $H$ and all substitutions preserve its lift.
 
@@ -280,11 +280,41 @@ Date and time (UTC) & Commit & Recorded change\\\midrule
 28 Dec 15:12:17 & \revision{30ae4856c01a966dea335290411ef4bff640c301}{30ae4856} & Preprint merged into \texttt{main}\\
 28 Dec 22:32:40 & \revision{ee3948845656af29f180341e73b38fdb66dad698}{ee394884} & Six boards and 18 turn outcomes\\
 29 Dec 00:48:44 & \revision{92e261d581d96642bb14d3d33b2c9da10e0cd8d5}{92e261d5} & Wolfram calculations, case map and revised paper\\
+29 Dec 21:48:49 & \revision{716c1cdeb743fc78b97078119e99f75cbb42d895}{716c1cde} & Six-board explorer, preprint and reproduction guide\\
 \bottomrule\end{tabularx}
 \end{table}
 \FloatBarrier
 \frontheading{Concurrent work}
-Tseng's abstract reports a quarter-turn construction at the same lower bound using a cyclic subgroup of order $1{,}260$ and joining 80 quotient components.\source{tseng} Here the $15{,}600$-turn certificate and the product-preserving expansion attain the common bound for both QTM and HTM.
+Tseng's abstract reports a quarter-turn construction at the same lower bound using a cyclic subgroup of order $1{,}260$ and joining 80 quotient components.\source{tseng} Both seeds here attain the bound in QTM and HTM after expansion.
+
+\clearpage
+\section{Generating a seed with Algebra Chess}\label{sec:algebra}
+On 30 December 2026 we repeated the search from the solved cube. The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/main/algebra}{discovery code} uses O'Brien's displacement polynomial, Bitboard Generating Function and continuation rules. Its inputs are six oriented boards, the turn rules and a fixed stream of target bits. No certificate file enters the search.
+
+\minihead{From a square to a turn}
+Face $f$ has generating function $G_f(x)=x^{9f}(1+x+x^2)(1+x^3+x^6)$. Write $b(n)$ for the sticker at address $n=9f+3r+c$. For each binary digit $j=0,\ldots,5$, store the coefficients as a single integer
+\[
+ B_j(x)=\sum_{n=0}^{53}\bigl(\lfloor b(n)/2^j\rfloor\bmod 2\bigr)x^n,
+ \qquad W_j=B_j(2).
+\]
+On a face, the rook polynomial $uv=0$ selects a strip from a probe just outside the grid. From $(c,r)=(2,-1)$ it gives $(c-2)(r+1)=0$, hence the right column. For $R$, Figure~\ref{fig:boards} takes front addresses $20,23,26$ to $2,5,8$. On every plane the contribution is
+\[
+ \bigl(W_j\mathbin{\mathrm{AND}}(2^{20}+2^{23}+2^{26})\bigr)\gg18 .
+\]
+Here $\gg18$ shifts bits down by 18 addresses. Rotate the right face by $(r,c)\mapsto(c,2-r)$. Combine contributions for all displacements, including zero, by bitwise OR. Applying this rule twice or three times gives the half-turn or inverse.
+
+\minihead{Which continuations succeed?}
+Run 64 prefixes of $8{,}188$ turns each, starting with $R$. At each step evaluate all 18 successors, giving $9{,}432{,}576$ in total. Among the permitted turns choose the least Hamming distance to six fresh target words (NumPy PCG64, seed 54). Alternate the two turn classes in Section~\ref{sec:seed}. Exclude inverse successive connectors, including across the join. Branch over every permitted ending of four turns.
+
+Of $43{,}936$ endings, 116 give order $1{,}260$ and pass the face-square test. Of these, 97 reach all layers and 44 pass tile separation. Give a successful leaf length mask 1 and the others 0. For child masks $L_c$, pull back by
+\[
+ L_p=\bigvee_c (L_c\ll 1),\qquad
+ w_p=1-\prod_c(1-w_c).
+\]
+Here $\ll1$ adds one turn and $w$ records success. Require the remaining length and a permitted first turn in the two masks. The successive numbers of live nodes are $44,41,39,33,19$. Among eligible branches maximise the count of successful completions, breaking ties by first occurrence. Prefix 16 (from zero) has six successful endings. The selected one is $R\,D\,U\,D$. A separate geometric replay recovers the same set of 44 endings.
+
+\minihead{Why the second certificate suffices}
+The new $h^{630}$ moves eight stickers, again excluding twenty. The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/algebra/result/wolfram.txt}{Wolfram calculation} and the sticker checker find $4{,}096$ distinct tiles across all 80 layers, with 2 to 84 roots per layer. Nine exact comparisons give zero collisions. Thus Sections~\ref{sec:tile}--\ref{sec:order} apply with the new $H$. The $8{,}192$-turn seed specifies a block of the same optimal length.
 
 \clearpage
 \frontheading{How long must the list be?}
@@ -293,6 +323,6 @@ At the first expansion step we replace $R$ by a path through all $73{,}483{,}200
 \frontheading{Data and research materials}
 The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/92e261d581d96642bb14d3d33b2c9da10e0cd8d5/verification}{Wolfram source and results} include the partition enumeration, exact group tests and symbolic identities for switch and cut displacements. In particular, conjugates of the commutator of $UR$ and $R^2$ generate a subgroup of order $36{,}741{,}600$ inside $[K^+,K^+]$, proving the equality used in Lemma~\ref{lem:tile}.
 
-Run \texttt{python independent.py} for Table~\ref{tab:seed} and \texttt{sh extra-checks/batch.sh} for Table~\ref{tab:walks}. The Wolfram calculation reconstructs the turns from face normals. Lemma~\ref{lem:tile} and the directed forest argument extend the substitutions to every tile.
+Run \texttt{python independent.py} for Table~\ref{tab:seed} and \texttt{sh extra-checks/batch.sh} for Table~\ref{tab:walks}. Run \texttt{sh reproduce.sh} for Section~\ref{sec:algebra}. The 161 distinct walks for the new seed visit $3{,}385{,}126{,}080$ vertices. Wolfram reconstructs the turns from face normals. Lemma~\ref{lem:tile} and the directed forest argument extend the substitutions to every tile.
 \paperreferences
 \end{document}

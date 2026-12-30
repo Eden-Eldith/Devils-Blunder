@@ -4,7 +4,7 @@
 
 Imagine a cube hidden behind a screen. You can send turns through the screen, but you get no information back. Can you write one list, loop it forever, and guarantee that the cube passes through solved? The observer can stop after any turn. Asking for a solution only at the end of a list would change the problem.
 
-The shortest block has **34,326,986,725,785,600 turns**. To understand how a file with only 15,600 turns can specify it, start with a dial, then follow the first two turns on the cube.
+The shortest block has **34,326,986,725,785,600 turns**. To understand how a file of 8,192 or 15,600 turns can specify it, start with a dial, then follow the first two turns on the cube.
 
 ## Try it with a six-position dial
 
@@ -40,7 +40,15 @@ Read the upper row first. Each number identifies a sticker by its original addre
 
 The reversals follow from looking straight at each face. The right board also rotates, moving eight stickers around its fixed centre. That gives 12 transfers and 8 rotations. The other 34 addresses stay fixed.
 
-### Compute every successor together
+### Turn a column into a bitboard
+
+The right column of the front face is a polynomial $x^{20}+x^{23}+x^{26}$. Put $x=2$ and its three coefficients become a single integer mask. On each of six planes, keep those bits and shift right by 18. The exponents become 2, 5 and 8, the upper face’s right column. This is one term of the turn used by the [Blunderbust search](../algebra/boards.py).
+
+Why six planes? Sticker 20 is binary `010100`. On the solved cube its address has a bit in planes 2 and 4, counting from zero. After `R` those two bits sit at address 2. Reading all six digits there gives sticker 20. One plane can track many stickers at once.
+
+In [the search](../algebra/discover.py), all 18 successors exist before a choice is made. For each of 64 lanes, the code chooses the allowed successor closest in bits to a fresh target. It branches over all legal endings of two more pairs and pulls the successful choices back. [The record](../algebra/result/record.json) gives the intermediate counts.
+
+### Check the same turn with a lookup table
 
 Let $X$ be a vector of 54 sticker IDs or colours. For move $m$ and destination $j$, the table $T[m,j]$ gives the source address. The entire update is
 
@@ -68,15 +76,17 @@ Distinct IDs make every displacement visible. Colours alone can conceal movement
 
 ### Try the explorer
 
-Open [face-boards.html](face-boards.html) locally. On GitHub, use **Download raw file** first. The file includes the move table, seed and walk case map. It runs offline.
+Open [face-boards.html](face-boards.html) locally. On GitHub, use **Download raw file** first. The file includes the shift masks, both seeds and both walk case maps. It runs offline.
 
-1. In **Follow the seed**, leave the tracked sticker at 20. The first turn shows it moving from Front 20 to Up 2. Press **Next**. The lower row from turn 1 becomes the upper row for turn 2. Find the face by name, since the boards rearrange to follow the transfers.
-2. Enter turn **195**. This starts pair **97**, one of the [five original scalar walks](../extra-checks/README.md#original-five-scalar-walks). Turn numbers start at one and pairs start at zero, so pair $i$ starts at turn $2i+1$.
+1. In **Blunderbust · 8,192**, leave the tracked sticker at 20. The first turn shows it moving from Front 20 to Up 2. Press **Next**. The lower row from turn 1 becomes the upper row for turn 2. Find the face by name, since the boards rearrange to follow the transfers.
+2. Set the digit to **2** under **Inside a bitboard**. Try **4** to see the other plane carrying sticker 20. Switch to **Original · 15,600** and enter turn **195**. This starts pair **97**, one of the [five original scalar walks](../extra-checks/README.md#original-five-scalar-walks). Turn numbers start at one and pairs start at zero, so pair $i$ starts at turn $2i+1$.
 3. Switch to **Try a single move** to compare all 18 outcomes from the same solved cube. Select any sticker from 0 to 53 to see which source address supplies its destination.
 
 Run `python docs/face_boards.py` to rebuild the illustration and explorer from their [generator](face_boards.py) and [page template](explorer.html.in).
 
 ## Read the actual seed
+
+The [new seed](../algebra/result/certificate.txt) opens with `R B U L' U' D`. The original agrees through turn five and then takes the opposite turn. The examples and charts below follow the original.
 
 [The certificate](../certificate.txt) starts with `R B U L' U' D'`. Divide it into pairs.
 

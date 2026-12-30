@@ -5,10 +5,13 @@ import hashlib
 import re
 import subprocess
 import sys
-from export import HERE, PARTS, program
+from export import HERE, PARTS, program, FRESH
 
 root = HERE.parent
-report = (HERE / "results.txt").read_text(encoding="utf-8")
+if sys.argv[1:] not in ([], ["--algebra-seed"]):
+    raise SystemExit("Usage: python verification/compare.py [--algebra-seed]")
+fresh = bool(sys.argv[1:])
+report = ((FRESH / "wolfram.txt") if fresh else (HERE / "results.txt")).read_text(encoding="utf-8")
 
 
 def check(name, raw, expected):
@@ -20,9 +23,9 @@ def check(name, raw, expected):
 
 for section in PARTS:
     sha = re.search(rf"\n{section}\nInput SHA-256  ([0-9a-f]{{64}})", report)
-    check(section, program(section).encode("utf-8"), sha[1])
-mapping = [None]*7800
-with (root / "extra-checks/tiles.csv").open(encoding="ascii") as f:
+    check(section, program(section, fresh).encode("utf-8"), sha[1])
+mapping = [None]*(4096 if fresh else 7800)
+with ((FRESH if fresh else root / "extra-checks") / "tiles.csv").open(encoding="ascii") as f:
     for row in csv.DictReader(f):
         for item in row["seed_tiles_zero_based"].split():
             i = int(item)
@@ -31,7 +34,7 @@ with (root / "extra-checks/tiles.csv").open(encoding="ascii") as f:
             mapping[i] = int(row["case"])
 case_hash, product_hash = re.findall(r'"([a-f0-9]{64})"', report)
 check("case per seed tile", bytes(mapping), case_hash)
-out = subprocess.check_output([sys.executable, "-m", "construction.tensors"], cwd=root, text=True)
+out = subprocess.check_output([sys.executable, "-m", "construction.tensors"] + ([str(FRESH / "certificate.txt")] if fresh else []), cwd=root, text=True)
 prefix = "final forward permutation "
 line, = (s for s in out.splitlines() if s.startswith(prefix))
 check("seed product", bytes(ast.literal_eval(line[len(prefix):])), product_hash)

@@ -16,11 +16,12 @@ def prefixes(w):
         x[k:]=mul(x[:-k],x[k:]);k*=2
     return x
 if __name__=='__main__':
-    import hashlib
+    import hashlib, sys
     dense=np.eye(54,dtype=np.uint8)[T].reshape(18,6,9,6,9)
     assert np.all(dense.sum((1,2))==1) and np.all(dense.sum((3,4))==1)
     assert all(bits(np.flatnonzero(a!=np.arange(54)).tolist()).bit_count()==20 for a in T)
-    w=np.array([tokens.index(t) for t in (Path(__file__).resolve().parents[1] / 'certificate.txt').read_text().split()])
+    path = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).resolve().parents[1] / 'certificate.txt'
+    w=np.array([tokens.index(t) for t in path.read_text().split()])
     p=prefixes(w)
     before=np.roll(p,1,axis=0);before[0]=np.arange(54)
     successors=before[:,T]

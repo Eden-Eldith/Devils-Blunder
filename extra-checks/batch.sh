@@ -7,9 +7,14 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' INT TERM HUP
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
 g++ -std=c++17 -O3 -fopenmp batch_walk.cpp -o "$tmp/batch_walk"
-python3 batch.py ../certificate.txt "$tmp"
-"$tmp/batch_walk" "$tmp" > "$tmp/walks.csv"
-python3 verify_batch.py "$tmp" ../certificate.txt
-cmp tiles.csv "$tmp/tiles.csv"
-cmp walks.csv "$tmp/walks.csv"
+case "${1:-original}" in
+    original) cert=../certificate.txt; reference=. ;;
+    algebra) cert=../algebra/result/certificate.txt; reference=../algebra/result ;;
+    *) echo 'Expected original or algebra' >&2; exit 2 ;;
+esac
+python3 batch.py "$cert" "$tmp"
+"$tmp/batch_walk" "$tmp" "$(( $(wc -l < "$tmp/tiles.csv") - 1 ))" > "$tmp/walks.csv"
+python3 verify_batch.py "$tmp" "$cert"
+cmp "$reference/tiles.csv" "$tmp/tiles.csv"
+cmp "$reference/walks.csv" "$tmp/walks.csv"
 echo 'Both CSV files match the recorded run.'

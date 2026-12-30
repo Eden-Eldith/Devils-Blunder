@@ -43,12 +43,17 @@ input[type=range]{min-width:100px;flex:1;margin:0;padding:0}
 footer{max-width:80ch;margin:1.2rem 0;font-size:.94rem}
 @media(max-width:850px){#boards{grid-template-columns:repeat(3,1fr);row-gap:1.4rem}main{max-width:680px}.cell{font-size:1rem}#position{flex-basis:100%}}
 @media(max-width:510px){main{padding:1rem .6rem}#boards{grid-template-columns:repeat(2,1fr);gap:1rem}.strip{gap:.45rem}.actions{gap:.4rem}input[type=range]{flex-basis:100%}.trace{gap:.6rem}.trace label{width:100%}}
+#planes {margin:1rem 0;padding:1rem;border:1px solid var(--rule);border-radius:12px}
+#planes h3 {margin:0;font-size:1.05rem}
+#planes code {color:var(--mint);display:block;overflow-wrap:anywhere}
+#planes input {width:4.6em}
+#mode {max-width:100%}
 </style>
 <main>
 <header>
 <div><div class="kicker">Algebra Chess &nbsp; / &nbsp; Devil’s Blunder</div>
 <h1>Six faces, six 3×3 boards</h1></div>
-<label>View &nbsp;<select id="mode"><option value="seed">Follow the seed</option><option value="single">Try a single move</option></select></label>
+<label>View &nbsp;<select id="mode"><option value="seed">Blunderbust · 8,192</option><option value="original">Original · 15,600</option><option value="single">Try a single move</option></select></label>
 </header>
 <p>Read each face from top to bottom. The upper grid shows the stickers before the turn, the lower grid shows them afterwards.</p>
 <section class="controls" aria-label="Choose a turn">
@@ -68,6 +73,14 @@ footer{max-width:80ch;margin:1.2rem 0;font-size:.94rem}
 <output id="track" for="sticker"></output>
 <code id="lookup"></code>
 </div>
+<section id="planes">
+<h3>Inside a bitboard</h3>
+<p>Each sticker number fits in six binary digits. Pick a digit to see one of the six boards of bits used by the search. Digit 0 marks odd sticker numbers.</p>
+<label>Digit <input type="number" id="digit" value="0" min="0" max="5"></label>
+<code id="polynomial"></code>
+<code id="packed"></code>
+<p>The exponents are occupied addresses. Putting 2 in place of x gives the packed integer. The turn shifts each group of bits to its new addresses.</p>
+</section>
 <footer>
 <p><strong>Read the numbers.</strong> A number follows a sticker. Bright cells change occupants. Colour identifies the sticker’s original face. The white outline follows your chosen sticker. Each turn transfers 12 stickers and rotates another eight.</p>
 <p><strong>Read the addresses.</strong> Count each face across, then down. Up uses 0–8, Right 9–17, Front 18–26, Down 27–35, Left 36–44 and Back 45–53. The boards are arranged in transfer order for each move. A prime (′) reverses a turn and 2 makes a half-turn.</p>
@@ -77,20 +90,25 @@ footer{max-width:80ch;margin:1.2rem 0;font-size:.94rem}
 </main>
 <script>
 'use strict';
-const {faces,names,colours,tokens,pulls,seed,cases} = __BOARD_DATA__;
+const {faces,names,colours,tokens,pulls,plans,fresh,original} = __BOARD_DATA__;
 const el = id => document.getElementById(id);
 const pretty = token => token.replace("'", "′");
 const face = i => faces[Math.floor(i / 9)];
 const locationOf = i => names[face(i)] + ' ' + i;
 const number = n => n.toLocaleString('en-GB');
 const initial = Uint8Array.from({length:54}, (_, i) => i);
-const states = [initial];
+let states, seed, cases;
+function choose() {
+  ({seed, cases} = el('mode').value === 'original' ? original : fresh);
+  states = [initial];
 for (const m of seed) {
   const before = states[states.length-1];
   states.push(Uint8Array.from(pulls[m], address => before[address]));
 }
 el('step').max = el('seek').max = seed.length;
 el('total').textContent = number(seed.length);
+}
+choose();
 tokens.forEach((t,i) => el('move').add(new Option(pretty(t), i)));
 el('move').value = tokens.indexOf('R');
 let index = 0, tracked = 20;
@@ -110,7 +128,7 @@ function grid(state, pull, start, label) {
   return grid;
 }
 function draw() {
-  const follow = el('mode').value === 'seed';
+  const follow = el('mode').value !== 'single';
   const m = follow ? seed[index] : Number(el('move').value);
   const token = tokens[m], axis = token[0], pull = pulls[m];
   const before = follow ? states[index] : initial;
@@ -149,10 +167,18 @@ function draw() {
   }
   const src = before.indexOf(tracked), dst = after.indexOf(tracked);
   el('track').textContent = src === dst ? locationOf(src)+' · stays here' : locationOf(src)+' → '+locationOf(dst);
+  const digit = Number(el('digit').value) || 0;
+  const active = grid => Array.from(grid.keys()).filter(i => (grid[i] >> digit) & 1);
+  const pack = list => list.reduce((bits,i) => bits | (1n << BigInt(i)), 0n);
+  const addresses = active(before), startWord = pack(addresses);
+  const endWord = plans[m].reduce((out,[d,mask]) => out | ((startWord & BigInt(mask)) << BigInt(d)), 0n);
+  if (endWord !== pack(active(after))) throw new Error('Bitboard mismatch');
+  el('polynomial').textContent = 'Before   B(x) = ' + addresses.map(i => i===0 ? '1' : i===1 ? 'x' : 'x^'+i).join(' + ');
+  el('packed').textContent = 'B(2) = ' + startWord + '   →   ' + pretty(token) + '   →   ' + endWord;
   el('lookup').textContent = 'after['+dst+'] = before['+src+']';
 }
 function advance(delta) {
-  if (el('mode').value === 'seed') index = Math.max(0,Math.min(seed.length-1,index+delta));
+  if (el('mode').value !== 'single') index = Math.max(0,Math.min(seed.length-1,index+delta));
   else el('move').selectedIndex = (el('move').selectedIndex+delta+tokens.length)%tokens.length;
   draw();
 }
@@ -167,7 +193,12 @@ el('sticker').onchange = event => {
 };
 el('prev').onclick = () => advance(-1);
 el('next').onclick = () => advance(1);
-el('mode').onchange = el('move').onchange = draw;
+el('mode').onchange = () => { index = 0; choose(); draw(); };
+el('move').onchange = draw;
+el('digit').onchange = event => {
+  el('digit').value = Math.max(0,Math.min(5,Math.trunc(Number(event.target.value))));
+  draw();
+};
 el('reset').onclick = () => {
   index = 0;
   el('move').value = tokens.indexOf('R');

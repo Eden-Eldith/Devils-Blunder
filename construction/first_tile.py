@@ -5,7 +5,9 @@ from .cube import *
 from pathlib import Path
 # Use R as the protected face and U as the switched face.
 seed=P(53)
-word=(Path(__file__).resolve().parents[1] / "certificate.txt").read_text().split()
+import sys
+path = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).resolve().parents[1] / "certificate.txt"
+word = path.read_text().split()
 for t in word:seed=seed*ops[faces.index(t[0])]**(1 if len(t)==1 else -1)
 assert word[0]=="R" and all(not K.contains(seed**i) for i in range(1,1260))
 U,R=R,U

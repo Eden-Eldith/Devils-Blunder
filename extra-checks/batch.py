@@ -11,7 +11,7 @@ from cubie_check import (h, I, roots, w, inv, mul, pw, inK, order, fe,
                          C, EK, M, ec, cm, cor, em, par)
 
 out = Path(sys.argv[2])
-assert len(roots) == 7800 and order(h) == 1260
+assert len(roots) * 2 == len(w) and order(h) == 1260
 powers = [(j, pw(h, j)) for j in range(1,1261) if 1260 % j == 0]
 groups = {}
 for i, x in enumerate(roots):
@@ -51,8 +51,8 @@ for (s, t), ids in groups.items():
     assert raw not in inputs
     inputs[raw] = ids
     (out / f'{len(inputs)-1}.bin').write_bytes(raw)
-assert len(inputs)==226
-assert sorted(i for ids in inputs.values() for i in ids) == list(range(7800))
+assert len(inputs) == len(groups) == {4096: 161, 7800: 226}[len(roots)]
+assert sorted(i for ids in inputs.values() for i in ids) == list(range(len(roots)))
 with (out/'tiles.csv').open('w') as f:
     print('case,order,turn,count,seed_tiles_zero_based', file=f)
     for k, ((s,t),ids) in enumerate(groups.items()):

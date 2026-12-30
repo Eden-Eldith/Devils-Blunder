@@ -1,6 +1,6 @@
 # A shortest repeating word for the 3×3×3 cube
 
-**P. C. O’Brien (Eden Eldith) · 25 December 2026 · Revised 29 December 2026**
+**P. C. O’Brien (Eden Eldith) · 25 December 2026 · Revised 30 December 2026**
 
 [Project](README.md) · [Illustrated guide](docs/guide.md) · [Original derivation](https://github.com/Eden-Eldith/Devils-Blunder/blob/dfacb433119e402076a55c45f6c02633a5abeb6c/Proof.md) · [Paper](paper/main.pdf) · [Wolfram calculations and proof checks](verification/README.md) · [Research record](docs/research-excerpts.md)
 
@@ -14,7 +14,7 @@ $$
 
 The quarter-turn metric (QTM) permits the twelve signed quarter turns. The half-turn metric (HTM) also permits the six half turns at unit cost. The minimum counts the turns in one repeating block. A single quarter-turn construction attains both minima.
 
-The [15,600-turn seed](certificate.txt) and the deterministic substitutions in Sections 3–5 specify the block. Each substitution fills a tile while preserving the **product in the full cube group**. That product determines how successive repetitions move between representatives of the same coset.
+Either the [original 15,600-turn certificate](certificate.txt) or the [8,192-turn Blunderbust certificate](algebra/result/certificate.txt) specifies a block by the deterministic substitutions in Sections 3–5. Use one certificate throughout. Each substitution fills a tile while preserving the **product in the full cube group**. That product determines how successive repetitions move between representatives of the same coset.
 
 ## 1. Counting gives the lower bound
 
@@ -32,25 +32,25 @@ Thus $N=|G|/1260=34{,}326{,}986{,}725{,}785{,}600$ is a lower bound in both metr
 
 ## 2. A finite starting cycle
 
-Read [certificate.txt](certificate.txt) in order. It has 7,800 pairs. The first move of each pair is a signed $U$ or $R$ turn. The second is a signed $D$, $L$, $F$ or $B$ turn. Let $h$ be the product of this word and $H=\langle h\rangle$. Use the labelled graph with vertices $Hx$ and moves $Hx\to Hxs$. These are right cosets, with $H$ on the left. There are $N$ vertices. The seed is closed in this graph, and its lift from the identity ends at $h$.
+Read the selected file in order. It contains 7,800 or 4,096 pairs. The first move of each pair is a signed $U$ or $R$ turn. The second is a signed $D$, $L$, $F$ or $B$ turn. Let $h$ be the product of this word and $H=\langle h\rangle$. Use the labelled graph with vertices $Hx$ and moves $Hx\to Hxs$. These are right cosets, with $H$ on the left. There are $N$ vertices. The seed is closed in this graph, and its lift from the identity ends at $h$.
 
 Define $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Their orbits under right multiplication are **tiles** $HxK$ and **layers** $HxA$. Write $x_i$ for the prefix just before pair $i$. The [Python checker](independent.py) and [Wolfram calculations](verification/README.md) give the following values.
 
-| Fact | Result |
-|---|---:|
-| Order of $h$ | 1,260 |
-| Number of tiles $Hx_i K$ touched by the seed | 7,800 |
-| Number of layers in the graph | 80 |
-| Layers touched by the seed | 80 |
-| Smallest and largest numbers of seed tiles per layer | 7 and 157 |
-| Size of $K$ | 73,483,200 |
-| Size of $A$ | 21,119,142,223,872,000 |
+| Fact | 25 December | 30 December |
+| --- | ---: | ---: |
+| Order of $h$ | 1,260 | 1,260 |
+| Stickers moved by $h^{630}$ | 4 | 8 |
+| Distinct tiles $Hx_i K$ | 7,800 | 4,096 |
+| Layers reached out of 80 | 80 | 80 |
+| Fewest and most seed tiles in a layer | 7 and 157 | 2 and 84 |
+| Size of $K$ | 73,483,200 | 73,483,200 |
+| Size of $A$ | 21,119,142,223,872,000 | 21,119,142,223,872,000 |
 
-**Face squares.** If two vertices among $Hx,Hxs,Hxs^2,Hxs^3$ coincide, then $xs^kx^{-1}\in H$ for some $k\in\{1,2,3\}$. Squaring for odd $k$ gives $xs^2x^{-1}\in H$ in every case. This would equal the unique involution $h^{630}$. The former moves twenty stickers and the latter moves four, contradicting conjugacy. Thus every face square has four vertices. Each pair visits two vertices of its own tile and moves to the next, closing at the start. With 7,800 distinct tiles this is a simple cycle.
+**Face squares.** If two vertices among $Hx,Hxs,Hxs^2,Hxs^3$ coincide, then $xs^kx^{-1}\in H$ for some $k\in\{1,2,3\}$. Squaring for odd $k$ gives $xs^2x^{-1}\in H$ in every case. This would equal the unique involution $h^{630}$. The former moves twenty stickers and the latter moves four or eight, contradicting conjugacy. Thus every face square has four vertices. Each pair visits two vertices of its own tile and moves to the next, closing at the start. Since every pair starts in a different tile, this is a simple cycle.
 
-**Tile distinctness.** A collision requires $x_v=pk$, with $p=h^jx_i$ and $k\in K$. At every address $a$ fixed by $K$, the preimages agree because $(pk)^{-1}(a)=p^{-1}(k^{-1}(a))=p^{-1}(a)$. Python scans all 9,828,000 root/exponent combinations. Wolfram groups the roots by the $H$-orbits of the 16 fixed non-centre preimages and intersects the admissible exponents at every address. Each method leaves 38 comparisons for $v>i$ and finds zero instances of $p^{-1}x_v\in K$. Exchanging indices negates the exponent.
+**Tile distinctness.** A collision requires $x_v=pk$, with $p=h^jx_i$ and $k\in K$. At every address $a$ fixed by $K$, the preimages agree because $(pk)^{-1}(a)=p^{-1}(k^{-1}(a))=p^{-1}(a)$. Python scans all 9,828,000 or 5,160,960 root/exponent combinations respectively. Wolfram groups the roots by the $H$-orbits of the 16 fixed non-centre preimages and intersects the admissible exponents at every address. The methods agree on 38 comparisons for the original seed and nine for the new seed with $v>i$ and find zero instances of $p^{-1}x_v\in K$. Exchanging indices negates the exponent.
 
-**Layer coverage.** The 12-address set $E$ in [the checker](independent.py) is invariant under $A$. Its orbit under $G$ has size $2{,}048=[G:A]$, so its stabiliser is $A$. The preimage of $E$ under $x$ identifies $xA$. Left multiplication by powers of $h$ permutes those preimages. The 2,048 sets split into eight orbits of size four and 72 of size 28. The seed reaches all 80.
+**Layer coverage.** The 12-address set $E$ in [the checker](independent.py) is invariant under $A$. Its orbit under $G$ has size $2{,}048=[G:A]$, so its stabiliser is $A$. The preimage of $E$ under $x$ identifies $xA$. Left multiplication by powers of $h$ permutes those preimages. The 2,048 sets split into eight orbits of size four and 72 of size 28. Each seed reaches all 80.
 
 ## 3. A product-preserving cycle in any tile
 
@@ -120,6 +120,14 @@ Between tiles, process each breadth-first level in tile order, starting with all
 
 P. C. O’Brien (Eden Eldith) posed the problem, applied Algebra Chess to six reduced 3×3 boards and directed the batching of individual moves and the replay of all seed tiles. The [research record](docs/research-excerpts.md) traces the construction from the [initial bounds](initial-bounds/README.md) to this exact result. The [paper](paper/main.pdf) documents the AI contributions and commit history.
 
-The 18 turn operators give 280,800 successors over the seed prefixes. On the first tile, Boolean predecessor propagation joins 349,920 cycles with 349,919 switches. [Wolfram](verification/README.md) reconstructs the seed product, tile partition and layer coverage. The [226 distinct C++ walks](extra-checks/walks.csv) span all 7,800 seed cases and return to the starting group element. Sections 3 and 4 prove the substitution for arbitrary tiles and assemble the full cycle.
+For the original seed [the sequential search](construction/seed.cpp) used permutation tables. Afterwards the 18 turn operators gave 280,800 successors over the seed prefixes and the board masks checked support. On the first tile, Boolean predecessor propagation joins 349,920 cycles with 349,919 switches. [Wolfram](verification/README.md) reconstructs the seed product, tile partition and layer coverage. The [226 distinct C++ walks](extra-checks/walks.csv) span all 7,800 seed cases and return to the starting group element. Sections 3 and 4 prove the substitution for arbitrary tiles and assemble the full cycle.
 
 [Bruce Norskog’s Hamiltonian circuit](https://bruce.cubing.net/ham333/rubikhamiltonexplanation.html) supplies the two-face cycle and nested-subgroup approach in the full group. Raziman T V’s [repeating-word counting argument](https://puzzling.stackexchange.com/questions/11797/solving-rubiks-cube-with-one-algorithm/11800#11800) gives the lower bound.
+
+## 7. Generating a seed with Algebra Chess
+
+For O’Brien’s six reduced boards, face $f$ has generating function $x^{9f}(1+x+x^2)(1+x^3+x^6)$. The [30 December construction](algebra/README.md) encodes the sticker at each address in six binary digits. Each digit plane is an integer obtained by evaluating its square polynomial at two. On the front board a rook probe at $(2,-1)$ selects $(c-2)(r+1)=0$, the right column. During $R$ the contribution of that column to each plane is the value masked by $2^{20}+2^{23}+2^{26}$ and shifted right 18 bits. Combine all such disjoint terms to obtain each successor.
+
+The [search](algebra/discover.py) samples 64 prefixes using distances to target bits, then enumerates 43,936 four-turn endings. Of these, 116 attain order 1,260 and satisfy the face-square condition, 97 also cover all layers, and 44 also have distinct starting tiles. Pull success back by $w_p=1-\prod_c(1-w_c)$ and lengths by $L_p=\bigvee_c (L_c\ll 1)$. Among eligible children prefer the largest number of successful completions, taking the first tie. This selects lane 16 and the ending $R\,D\,U\,D$. The [record](algebra/result/record.json) and [independent calculation](algebra/crosscheck.py) agree on the full success set.
+
+The [selected word](algebra/result/certificate.txt) has its own product $h$ and hence its own subgroup $H$. The second column of results in Section 2 and the [five Wolfram evaluations](algebra/result/wolfram.txt) establish the seed conditions. All [161 distinct local walks](algebra/result/walks.csv) passed. Sections 3–5 depend only on those seed conditions and the group facts, so this construction also gives a block of $34{,}326{,}986{,}725{,}785{,}600$ turns.

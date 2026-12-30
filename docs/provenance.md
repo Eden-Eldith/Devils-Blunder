@@ -41,6 +41,13 @@ Times are the Git commit timestamps in UTC, December 2026. The first row records
 | 28 Dec 15:12:17 | [30ae4856](https://github.com/Eden-Eldith/Devils-Blunder/commit/30ae4856c01a966dea335290411ef4bff640c301) | Paper merge |
 | 28 Dec 22:32:40 | [ee394884](https://github.com/Eden-Eldith/Devils-Blunder/commit/ee3948845656af29f180341e73b38fdb66dad698) | Six reduced boards and 18 turn outcomes |
 | 29 Dec 00:48:44 | [92e261d5](https://github.com/Eden-Eldith/Devils-Blunder/commit/92e261d581d96642bb14d3d33b2c9da10e0cd8d5) | Wolfram evaluations, case map, revised proof and preprint |
+| 29 Dec 21:48:49 | [716c1cde](https://github.com/Eden-Eldith/Devils-Blunder/commit/716c1cdeb743fc78b97078119e99f75cbb42d895) | Illustrated preprint, board explorer and reproduction guide |
+
+## How each search used Blunderbust
+
+On **25 December** the [original C++ search](../construction/seed.cpp) used permutation tables and Mersenne Twister sampling. None of the twelve Blunderbust Python modules drove that search. The tensor scan used the copied square-mask code to check support after generation. The first-tile implementation adapted the Boolean predecessor idea. The archived certificate and the original derivation retain their dates and hashes.
+
+On **30 December** O’Brien requested a search driven by his framework. The [new implementation](../algebra/README.md) uses ten definitions from `rules.py`, `masks.py` and `mate.py`. Its [record](../algebra/result/record.json) identifies the batch of 64 prefixes, the full set of suffix states, the success vector and the selected 8,192 turns by digest. The rerun starts with no certificate. The fixed initial `R` keeps the same worked example. The [Wolfram evaluations](../algebra/result/wolfram.txt) and 161 new walks relate to this second certificate.
 
 ## Contributions and subsequent verification
 
@@ -49,4 +56,4 @@ Times are the Git commit timestamps in UTC, December 2026. The first row records
 - **Claude** supplied the separate cubie implementation and five scalar walk checks. **Grok** reported reproducing the seed and first-tile checks. **Gemini Neon** reviewed the mathematics in the draft PDF and suggested clarifications.
 - **29 December 2026** · Five Wolfram Language evaluations reproduced the order bound, generating and commutator subgroup orders, seed product, tile distinctness, layer coverage and walk partition, and checked local identities. The C++ replay regenerated the two CSVs byte for byte. The [verification record](../verification/README.md) gives the calculations and their role in the proof.
 
-The original Blunderbust licence accompanies the reused board-mask code. The source project’s manuscript note refers to its own paper and crest.
+The original Blunderbust licence accompanies the reused source definitions. The source project’s manuscript note refers to its own paper and crest.

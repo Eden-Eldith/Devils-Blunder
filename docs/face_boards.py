@@ -1,4 +1,4 @@
-"""Rebuild the six-board plate and standalone move explorer from the verifier."""
+"""Rebuild the six-board plate and standalone move explorer from the square masks."""
 from pathlib import Path
 from html import escape
 from xml.etree import ElementTree
@@ -9,7 +9,13 @@ import json
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import numpy as np
-from construction.tensors import T, tokens, faces, ops
+sys.path.insert(0, str(HERE.parent / "algebra"))
+from boards import MOVES, FACES as faces, Turns, identity, coefficients
+
+tokens = [f + s for f in faces for s in ('', "'")] + [f + '2' for f in faces]
+engine = Turns()
+ids = [MOVES.index(t) for t in tokens]
+T = coefficients(engine.successors(identity()[None, :], ids)[:, 0])
 
 COLOURS = dict(U='#eaf4ff', R='#ff827e', F='#52dcac',
                D='#ffda63', L='#ffab58', B='#77b4ff')
@@ -91,6 +97,7 @@ def plate(m):
 
 
 if __name__ == '__main__':
+    from construction.cube import ops
     for i,t in enumerate(tokens):
         power = {'':1, "'":-1, '2':2}[t[1:]]
         perm = ops[faces.index(t[0])]**power
@@ -99,21 +106,28 @@ if __name__ == '__main__':
     default = tokens.index('R')
     (HERE/'face-boards.svg').write_text(plate(default)+'\n', encoding='utf-8')
     # Index k is the state before seed turn k. The final state is the seed product.
-    word = (HERE.parent / 'certificate.txt').read_text(encoding='ascii').split()
-    seed = [tokens.index(t) for t in word]
-    cases = [None] * 7800
-    if len(seed) != 2 * len(cases):
-        raise ValueError('Expected two moves for each seed tile')
-    with (HERE.parent / 'extra-checks/tiles.csv').open(encoding='ascii') as table:
-        for row in csv.DictReader(table):
-            for index in map(int, row['seed_tiles_zero_based'].split()):
-                if not 0 <= index < len(cases) or cases[index] is not None or word[2*index] != row['turn']:
-                    raise ValueError(f'Invalid tile assignment for pair {index}')
-                cases[index] = int(row['case'])
-    if set(cases) != set(range(226)):
-        raise ValueError('Incomplete walk case map')
+    def dataset(file, table_path, size, ncases):
+        word = file.read_text(encoding='ascii').split()
+        seed = [tokens.index(t) for t in word]
+        cases = [None] * size
+        if len(seed) != 2 * len(cases):
+            raise ValueError('Expected two moves for each seed tile')
+        with table_path.open(encoding='ascii') as table:
+            for row in csv.DictReader(table):
+                for index in map(int, row['seed_tiles_zero_based'].split()):
+                    if not 0 <= index < len(cases) or cases[index] is not None or word[2*index] != row['turn']:
+                        raise ValueError(f'Invalid tile assignment for pair {index}')
+                    cases[index] = int(row['case'])
+        if set(cases) != set(range(ncases)):
+            raise ValueError('Incomplete walk case map')
+        return dict(seed=seed, cases=cases)
+
+    result = HERE.parent / 'algebra/result'
     data = dict(faces=faces, names={f: name.title() for f, name in NAMES.items()},
-                colours=COLOURS, tokens=tokens, pulls=T.tolist(), seed=seed, cases=cases)
+                colours=COLOURS, tokens=tokens, pulls=T.tolist(),
+                plans=[[[d, str(m)] for d, m in engine.plans[i].items()] for i in ids],
+                fresh=dataset(result/'certificate.txt', result/'tiles.csv', 4096, 161),
+                original=dataset(HERE.parent/'certificate.txt', HERE.parent/'extra-checks/tiles.csv', 7800, 226))
     template = (HERE / 'explorer.html.in').read_text(encoding='utf-8')
     page = template.replace('__BOARD_DATA__', json.dumps(data, separators=(',', ':')))
     (HERE / 'face-boards.html').write_text(page, encoding='utf-8')

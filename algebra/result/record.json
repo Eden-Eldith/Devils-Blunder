@@ -1,0 +1,41 @@
+{
+  "prefix_plies": 8188,
+  "widths": [
+    64,
+    256,
+    1792,
+    7168,
+    43936
+  ],
+  "prefix_successors": 9432576,
+  "order_1260": 116,
+  "also_square_safe": 116,
+  "also_all_layers": 97,
+  "also_separated": 44,
+  "winning_nodes_from_leaves": [
+    44,
+    41,
+    39,
+    33,
+    19
+  ],
+  "chosen_path": [
+    16,
+    66,
+    464,
+    1856,
+    11354
+  ],
+  "winning_suffixes_in_lane": 6,
+  "suffix": [
+    "R",
+    "D",
+    "U",
+    "D"
+  ],
+  "prefix_moves_sha256": "7d7fa2f953e9a4c4f4814dca21c9df5ce427a2b4b0a2c1b41264814861990654",
+  "leaf_planes_sha256": "5d657f77fa54a74757453a40dcc5f607c7254f6e3a820cba7c411cce3c24c670",
+  "winning_bitmap_sha256": "b5502f5411b983b50d9a8c085ccfd23b83e28f26a6a48072f2139aa69792c0a5",
+  "turns": 8192,
+  "certificate_sha256": "005885c2930bf1c08746804a644008d0d4256497a95ff97356c055675f3e7c61"
+}

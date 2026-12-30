@@ -1,4 +1,6 @@
-# Building the seed and the first tile
+# Original seed search and first-tile construction
+
+The 25 December search used C++ and a permutation table. No Blunderbust module selected its moves. Two square-mask functions were copied into [bb_masks.py](bb_masks.py) for separate checks. The first-tile computation adapts the Boolean predecessor method. The [30 December search](../algebra/README.md) uses Blunderbust directly to generate turns and choose a new seed.
 
 [Project](../README.md) · [Worked turn](../docs/guide.md#six-chessboards-one-move) · [Reproduction guide](../docs/reproduce.md)
 
@@ -6,7 +8,7 @@ The [certificate](../certificate.txt) specifies 7,800 pairs. Each first move is 
 
 ## Regenerate the seed
 
-Run `sh reproduce.sh` from the repository root with the [Python dependencies](../requirements.txt) and a C++17 compiler (`g++`). The script writes the twelve signed quarter turns into a temporary directory, compiles [seed.cpp](seed.cpp) and compares every generated turn with the certificate. It prints the zero-based trial number **1046** and a match message. The temporary files are removed on exit.
+Run `sh reproduce.sh original` from the repository root with the [Python dependencies](../requirements.txt) and a C++17 compiler (`g++`). The script writes the twelve signed quarter turns into a temporary directory, compiles [seed.cpp](seed.cpp) and compares every generated turn with the certificate. It prints the zero-based trial number **1046** and a match message. The temporary files are removed on exit.
 
 The search uses the Mersenne Twister seed 43991. It screens candidate words for product order 1,260. The separate [checker](../independent.py) tests tile distinctness and layer coverage for the selected word. The [counting argument](../Proof.md#1-counting-gives-the-lower-bound) supplies the minimum over all possible words.
 

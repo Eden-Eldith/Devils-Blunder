@@ -1,0 +1,5 @@
+No turn compiler without rook roots and square masks.
+No witness without terminal wins, Boolean pull, length masks or bucket selection.
+Chosen, chosen leaf excluded, equal branch weights: [16, 66, 464, 1856, 11354] [16, 66, 464, 1859, 11375] [8, 33, 231, 925, 5665]
+All 18 moves, all prefix roots and every suffix state agree.
+Leaf count, order, face squares, coverage, distinctness: 43936 116 116 97 44

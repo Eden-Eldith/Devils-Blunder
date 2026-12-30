@@ -8,7 +8,7 @@
 #include <vector>
 using namespace std;
 using U = uint32_t;
-constexpr U C=29160, E=5040, N=226, NONE=~U(0);
+constexpr U C=29160, E=5040, NONE=~U(0);
 struct Result {
     U order=0, token=0, vertices=0, cycles=0, switches=0, walked=0;
     bool pass=false;
@@ -87,8 +87,10 @@ Result replay(string file) {
 }
 
 int main(int argc,char**argv){
-    if(argc!=2) return 2;
-    array<Result,N> results{};
+    if(argc!=2 && argc!=3) return 2;
+    const U N = argc==3 ? stoul(argv[2]) : 226;
+    if(!N || N>7800) return 2;
+    vector<Result> results(N);
     #pragma omp parallel for schedule(dynamic,1)
     for(int i=0;i<int(N);i++){
         results[i]=replay(string(argv[1])+"/"+to_string(i)+".bin");

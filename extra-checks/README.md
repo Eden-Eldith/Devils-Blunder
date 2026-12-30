@@ -2,6 +2,10 @@
 
 [Project](../README.md) · [Reproduction guide](../docs/reproduce.md) · [Tile lemma](../Proof.md#3-a-product-preserving-cycle-in-any-tile)
 
+For the **30 December seed**, run `sh extra-checks/batch.sh algebra` from the repository root. The same walker regenerated [161 walks](../algebra/result/walks.csv) covering [4,096 tiles](../algebra/result/tiles.csv). There are 4, 80 and 77 distinct inputs of stabiliser orders 1, 3 and 5 respectively. The [scalar replay](../algebra/result/replay.log) checks tiles 0, 3, 4, 16 and 98. The total is 3,385,126,080 visits or 224,094,366,720 counting repeated uses.
+
+## Original certificate
+
 A **tile** is a region reachable using U and R turns. The local walker uses the tile’s stabiliser generator and its signed first turn. Several tiles can give it exactly the same input. The 7,800 seed tiles give 226 different inputs.
 
 ## Read a case

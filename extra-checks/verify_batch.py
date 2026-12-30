@@ -12,10 +12,12 @@ with (folder/'tiles.csv').open() as f:
     groups = list(csv.DictReader(f))
 with (folder/'walks.csv').open() as f:
     walks = list(csv.DictReader(f))
-assert len(groups) == len(walks) == 226
+assert len(groups) == len(walks)
 turns = ['U', "U'", 'R', "R'"]
 seed = Path(sys.argv[2]).read_text().split()
-assert len(seed) == 15600
+assert len(seed) in (8192, 15600)
+size = len(seed) // 2
+assert len(groups) == {4096: 161, 7800: 226}[size]
 by_tile = {}
 visits = weighted = 0
 for k, (g, r) in enumerate(zip(groups, walks)):
@@ -29,13 +31,15 @@ for k, (g, r) in enumerate(zip(groups, walks)):
     ids = list(map(int, g['seed_tiles_zero_based'].split()))
     assert len(ids) == int(g['count']) > 0
     for i in ids:
-        assert 0 <= i < 7800 and i not in by_tile and seed[2*i] == g['turn']
+        assert 0 <= i < size and i not in by_tile and seed[2*i] == g['turn']
         by_tile[i] = r
     visits += n
     weighted += n * len(ids)
-assert set(by_tile) == set(range(7800))
+assert set(by_tile) == set(range(size))
 
-log = Path(__file__).with_name('replay.log').read_text()
+here = Path(__file__).resolve().parent
+recorded = here if size == 7800 else here.parent / 'algebra/result'
+log = ((folder if (folder/'replay.log').is_file() else recorded) / 'replay.log').read_text()
 files = dict(re.findall(r'^(\S+\.bin) tile (\d+) ', log, re.M))
 refs = re.findall(r'^(\S+\.bin) +vertices (\d+) cycles (\d+) switches (\d+) '
                   r'\| walked (\d+), repeats no, all visited yes, product exactly identity yes$',

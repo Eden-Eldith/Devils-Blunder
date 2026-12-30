@@ -1,7 +1,12 @@
 #!/bin/sh
-# Regenerate the seed in an isolated working directory and compare every token.
+# Use the Algebra Chess discovery path by default. The original remains reproducible.
 set -eu
 cd "$(dirname "$0")"
+case "${1:-algebra}" in
+    algebra) exec sh algebra/reproduce.sh ;;
+    original) ;;
+    *) echo 'Expected algebra or original' >&2; exit 2 ;;
+esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' INT TERM HUP
