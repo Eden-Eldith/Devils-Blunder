@@ -20,6 +20,10 @@ Run `python verification/compare.py --algebra-seed` to compare five input digest
 
 The order bound and the construction meet at **34,326,986,725,785,600 turns**. Five evaluations in the Wolfram Language Evaluator checked the group calculations, the certificate, the local algebra and the partition into walk cases. The argument below explains why those results suffice for every tile, including the ones outside the seed.
 
+## Compare all 20 saved outputs offline
+
+Run `python verification/reconcile.py` from the repository root with the base dependencies. The [comparison](reconcile.py) uses Python and SymPy. It recalculates the group orders, signed generator and commutator tests, ten local identities, cycle-type bound and per-seed results. For the three reports with stabiliser data it reconstructs each stabiliser and the full case map from the sticker permutations. It reads the saved Wolfram outputs as text and compares every entry. The input checks below also compare the Wolfram source and the stored walk partitions.
+
 ## Reproduce the calculations
 
 From the repository root, run the [Wolfram script](verify.wls) in a fresh kernel.

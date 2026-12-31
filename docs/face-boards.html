@@ -88,7 +88,7 @@ footer{max-width:80ch;margin:1.2rem 0;font-size:.94rem}
 <footer>
 <p><strong>Read the numbers.</strong> A number follows a sticker. Bright cells change occupants. Colour identifies the sticker’s original face. The white outline follows your chosen sticker. Each turn transfers 12 stickers and rotates another eight.</p>
 <p><strong>Read the addresses.</strong> Count each face across, then down. Up uses 0–8, Right 9–17, Front 18–26, Down 27–35, Left 36–44 and Back 45–53. The boards are arranged in transfer order for each move. A prime (′) reverses a turn and 2 makes a half-turn.</p>
-<p><strong>Read the seed.</strong> Each pair begins inside a tile and ends with a connector. Pair and walk case numbers start at zero, matching the CSV files. The proof expands the first turn of each pair into a path with the same effect.</p>
+<p><strong>Read the seed.</strong> Each pair begins inside a tile and ends with a connector. The pair number counts from one as in the paper. Tile and walk indices start at zero as in the CSV files. The proof expands the first turn of each pair into a path with the same effect.</p>
 </footer>
 <noscript>Enable JavaScript to step through the certificate. The companion SVG shows R.</noscript>
 </main>
@@ -148,7 +148,7 @@ function draw() {
   const pair = Math.floor(index/2);
   const turns = seed.slice(pair*2,pair*2+2).map(k => pretty(tokens[k])).join(' ');
   el('context').textContent = follow ?
-    'Pair ' + number(pair) + '  ·  ' + turns + '  ·  ' + (index%2 ? 'Connector' : 'Inside the tile') + '  ·  Walk case ' + cases[pair] :
+    'Pair ' + number(pair+1) + '  ·  Tile index ' + number(pair) + '  ·  ' + turns + '  ·  ' + (index%2 ? 'Connector' : 'Inside the tile') + '  ·  Walk case ' + cases[pair] :
     'Each of the 18 moves starts from the solved cube.';
   const detail = el('decision');
   const backed = el('mode').value === 'backup-162';
@@ -226,6 +226,7 @@ el('digit').onchange = event => {
 el('reset').onclick = () => {
   index = 0;
   el('move').value = tokens.indexOf('R');
+  el('digit').value = 0;
   el('sticker').value = tracked = 20;
   draw();
 };

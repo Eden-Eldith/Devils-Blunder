@@ -1,6 +1,6 @@
 # A shortest repeating word for the 3×3×3 cube
 
-P.C. O'Brien (Eden Eldith) · Revised preprint · 30 December 2026
+[Phillip Charles O'Brien](https://orcid.org/0009-0007-3961-1182) (Eden Eldith) · Revised preprint · 31 December 2026
 
 The minimum is **34,326,986,725,785,600 turns per block** in both the quarter-turn and half-turn metrics. Theorem 1 states the result. Lemma 1 shows how to replace a turn by a path with exactly the same effect. Section 4 uses these paths to build a single cycle.
 
@@ -9,6 +9,8 @@ The minimum is **34,326,986,725,785,600 turns per block** in both the quarter-tu
 Sections 8 and 9 give the [162-turn seed](../controller/result/certificate.txt), its minimum proof and [decision trace](../controller/result/decisions.csv). Run `sh reproduce.sh` with the [controller dependencies](../controller/README.md). Section 7 derives the [second certificate](../algebra/result/certificate.txt) using the Bitboard Generating Function. Run `sh reproduce.sh algebra` for the discovery and dependency checks. The original certificate and historical tables appear in Sections 2 and 6.
 
 Section 10 compares the [64 schedules](../fitted/result/results.csv) and the [second 162-turn certificate](../fitted/result/backup-162.txt). [Search code, data and verification](../fitted/README.md) include the 47 scoring decisions and the two experiments on targets 96–111.
+
+The appendix *Checking the printed certificate* gives the six permutations, subgroup checks, fixed addresses and orbit counts for Section 8. Run `python independent.py controller/result/certificate.txt` to repeat that calculation. The [release checks](../docs/release.md) also extract the moves from the rendered PDF and compare them with the certificate.
 
 ## Build the PDF
 
@@ -51,6 +53,8 @@ python docs/figures.py
 cp docs/switch.svg paper/figures/switch.svg
 inkscape paper/figures/switch.svg --export-filename=paper/figures/switch.pdf
 ```
+
+The manuscript and its figures are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/), © 2026 Phillip Charles O'Brien. This excludes the author's personal crest. [Citation metadata](../CITATION.cff).
 
 The [cover crest](figures/crest.pdf) is supplied locally at 300 dpi. [LICENSE-Blunderbust](../LICENSE-Blunderbust) accompanies the reused Blunderbust definitions. Its manuscript and crest note refers to the original Blunderbust project.
 

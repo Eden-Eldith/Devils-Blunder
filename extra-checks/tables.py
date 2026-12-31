@@ -1,7 +1,6 @@
-import sys
 from pathlib import Path
-src=Path(__file__).with_name('cubie_check.py').read_text().split('# ---- layers')[0]
-exec(src)
+from cubie_check import (w, C, EK, roots, mul, inv, pw, h, I, fc, fe, cor,
+                         par, M, cm, em, ec, order, inK)
 import numpy as np
 w_=w
 Cl=sorted(C);Ci={c:i for i,c in enumerate(Cl)};El=sorted(EK);Ei={e:i for i,e in enumerate(El)}

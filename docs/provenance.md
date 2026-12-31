@@ -1,6 +1,6 @@
 # Research record and file comparison
 
-**P. C. O’Brien (Eden Eldith) · Devil’s Blunder**
+**Phillip Charles O'Brien (Eden Eldith) · Devil’s Blunder**
 
 [Derivation as imported](https://github.com/Eden-Eldith/Devils-Blunder/blob/dfacb433119e402076a55c45f6c02633a5abeb6c/Proof.md) · [Current proof](../Proof.md) · [Paper](../paper/main.pdf) · [Wolfram verification](../verification/README.md)
 
@@ -8,7 +8,14 @@
 
 O’Brien posed the repeating-word problem, chose Algebra Chess and described each face as a chessboard. He identified a batching problem and requested the exact shortest block using batched move tensors. The [selected correspondence](research-excerpts.md) records this progression. The initial interval construction used an 80-layer path. The exact construction uses a 15,600-turn seed and substitutions preserving its group product.
 
-The exported delivery event at **06:14:33 UTC** names `Devils-Algorithm-Proof.md` and `Algebra-Chess-Devils-Algorithm.zip`. The reply groups multiple progress reports. Its update timestamp is 06:32:37 UTC. These times refer to separate fields in the conversation record.
+The author’s saved file metadata and exported conversation record the following events on **25 December 2026**. The first two times are the creation fields of the original files. The file hashes below identify the material checked on 31 December.
+
+| Time (UTC) | Record |
+| --- | --- |
+| 06:14:29.972661 | Creation of `Devils-Algorithm-Proof.md` |
+| 06:14:31.151506 | Creation of `Algebra-Chess-Devils-Algorithm.zip` containing the proof, seed and verifier |
+| 06:14:33 | Creation time of the grouped reply naming both files in the [conversation export](research-excerpts.md) |
+| 06:32:37 | Update time of that reply |
 
 ## File comparison against the private Git import
 
@@ -42,8 +49,13 @@ Times are the Git commit timestamps in UTC, December 2026. The first row records
 | 28 Dec 22:32:40 | [ee394884](https://github.com/Eden-Eldith/Devils-Blunder/commit/ee3948845656af29f180341e73b38fdb66dad698) | Six reduced boards and 18 turn outcomes |
 | 29 Dec 00:48:44 | [92e261d5](https://github.com/Eden-Eldith/Devils-Blunder/commit/92e261d581d96642bb14d3d33b2c9da10e0cd8d5) | Wolfram evaluations, case map, revised proof and preprint |
 | 29 Dec 21:48:49 | [716c1cde](https://github.com/Eden-Eldith/Devils-Blunder/commit/716c1cdeb743fc78b97078119e99f75cbb42d895) | Illustrated preprint, board explorer and reproduction guide |
+| 30 Dec 02:35:29 | [16d217c1](https://github.com/Eden-Eldith/Devils-Blunder/commit/16d217c1a9d8c56e56fdec489aa14d6ee34241bd) | 8,192 turns generated from the six boards |
+| 30 Dec 03:18:19 | [bcd8bafe](https://github.com/Eden-Eldith/Devils-Blunder/commit/bcd8bafec999e1e72d3b0965de6da7577af61596) | Minimum paired seed and proof of the 81-pair bound |
+| 30 Dec 12:50:40 | [1311c660](https://github.com/Eden-Eldith/Devils-Blunder/commit/1311c66018004ece0a406b2223bd610fc0e3689a) | Fitted score, second 162-turn seed and paired trials |
 
 ## How each search used Blunderbust
+
+O’Brien describes the method in [Blunderbust, version 1.3](https://doi.org/10.5281/zenodo.25642532). The [source comparison](../controller/upstream.py) recovers the supplied endgame loop before comparing the twelve Python files.
 
 On **25 December** the [original C++ search](../construction/seed.cpp) used permutation tables and Mersenne Twister sampling. None of the twelve Blunderbust Python modules drove that search. The tensor scan used the copied square-mask code to check support after generation. The first-tile implementation adapted the Boolean predecessor idea. The archived certificate and the original derivation retain their dates and hashes.
 
@@ -59,7 +71,7 @@ The earlier 594-turn comparison varied the rule that steered the search to unsee
 
 ## Contributions and subsequent verification
 
-- **P. C. O’Brien (Eden Eldith)** authored the research, developed the Blunderbust masks and Boolean predecessor method, directed the move batching and requested coverage of all 7,800 seed tiles and Wolfram verification.
+- **Phillip Charles O'Brien (Eden Eldith)** authored the research, developed the Blunderbust masks and Boolean predecessor method, directed the move batching and requested coverage of all 7,800 seed tiles and Wolfram verification.
 - **ChatGPT** assisted in developing the group construction, searching for the seed, writing the proof, implementing checks and batch replay, and preparing the paper and diagrams.
 - **Claude** supplied the separate cubie implementation and five scalar walk checks. **Grok** reported reproducing the seed and first-tile checks. **Gemini Neon** reviewed the mathematics in the draft PDF and suggested clarifications.
 - **29 December 2026** · Five Wolfram Language evaluations reproduced the order bound, generating and commutator subgroup orders, seed product, tile distinctness, layer coverage and walk partition, and checked local identities. The C++ replay regenerated the two CSVs byte for byte. The [verification record](../verification/README.md) gives the calculations and their role in the proof.

@@ -1,4 +1,7 @@
 """Rebuild the five README/guide figures from the certificate and batch records."""
+if not __debug__:
+    raise SystemExit("Run with assertions enabled")
+
 import csv
 import runpy
 import subprocess

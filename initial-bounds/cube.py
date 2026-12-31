@@ -1,3 +1,5 @@
+if not __debug__:
+    raise SystemExit("Verification requires assertions")
 from itertools import product
 from math import lcm
 from sympy.combinatorics import Permutation as P, PermutationGroup as Group

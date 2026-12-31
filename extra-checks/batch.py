@@ -8,7 +8,9 @@ if not __debug__:
     raise SystemExit("Assertions must be enabled")
 # Run the full cubie checker on argv[1] before building the walk inputs.
 from cubie_check import (h, I, roots, w, inv, mul, pw, inK, order, fe,
-                         C, EK, M, ec, cm, cor, em, par)
+                         C, EK, M, ec, cm, cor, em, par, check_layers_and_tiles)
+
+check_layers_and_tiles()
 
 out = Path(sys.argv[2])
 assert len(roots) * 2 == len(w) and order(h) == 1260

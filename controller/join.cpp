@@ -2,6 +2,9 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstdlib>
+#include <charconv>
+#include <cstring>
 #include <iostream>
 #include <vector>
 #include <immintrin.h>
@@ -19,6 +22,14 @@ State act[32], start, finish[4];
 int n, depthA, depthB;
 vector<Entry> table;
 L mask, seenA, seenB;
+// The largest target needs 2^28 logical slots. Partition by other hash bits
+// to keep a single 1 GiB table resident. Test builds may lower the ceiling.
+#ifndef RESIDENT_BITS
+#define RESIDENT_BITS 26
+#endif
+static_assert(RESIDENT_BITS>=16 && RESIDENT_BITS<=28);
+L partitionMask, activePartition;
+inline bool inPartition(L h){ return ((h>>32)&partitionMask)==activePartition; }
 thread_local L localA=0, remaining=~L(0);
 // Optional matched budget. Distribute leaves over four-pair subtrees in
 // deterministic order so worker scheduling cannot change the selected paths.
@@ -27,10 +38,22 @@ static inline L quota(L budget,L n,L i) {
 }
 vector<Link> links;
 State readState(){
-    U m; cin>>m;
+    U m, seen=0;
+    if(!(cin>>m) || m>=4096) throw invalid_argument("invalid flip mask");
     alignas(16) uint8_t s[16]={}; for(int i=12;i<16;i++) s[i]=i;
-    for(int j=0;j<12;j++){int a;cin>>a; s[j]=a;}
+    for(int j=0;j<12;j++){
+        int a;
+        if(!(cin>>a) || a<0 || a>=12 || (seen & (1U<<a)))
+            throw invalid_argument("expected a permutation of the 12 edges");
+        seen|=1U<<a;
+        s[j]=a;
+    }
     return {_mm_load_si128(reinterpret_cast<const V*>(s)),m};
+}
+template<class T> void number(const char* arg,T& x){
+    const char* end=arg+strlen(arg);
+    auto result=from_chars(arg,end,x);
+    if(result.ec!=errc() || result.ptr!=end) throw invalid_argument("invalid search budget");
 }
 static inline U flip(V p,U bits){
     // The labels of the four changing edge stickers give the toggle mask.
@@ -73,11 +96,13 @@ void forward(State x,U used,int d,L path,vector<State>& tasks,vector<L>& keys,ve
             L next=(path<<4)|z;
             if(d+1==depthA){
                 --remaining;
+                L h=hashkey(y,used|bit);
+                if(!inPartition(h))continue;
                 if((++localA % 256)==0 && __atomic_add_fetch(&seenA,256,__ATOMIC_RELAXED)>mask*3/4){
                     #pragma omp critical(limit_message)
                     {cerr<<"table limit"<<endl;std::_Exit(3);}
                 }
-                add(hashkey(y,used|bit),next);
+                add(h,next);
             }else forward(y,used|bit,d+1,next,tasks,keys,sets,split);
         }
     }
@@ -97,8 +122,9 @@ void backward(State x,U used,int d,L path,int q,vector<State>& tasks,vector<L>& 
             L next=(path<<4)|(k-16);
             if(d+1==depthB){
                 --remaining;
-                visits++;
                 L h=hashkey(y,full^used);
+                if(!inPartition(h))continue;
+                visits++;
                 for(L j=h&mask;table[j].key;j=(j+1)&mask){
                     if(table[j].key==h){
                         #pragma omp critical
@@ -109,44 +135,70 @@ void backward(State x,U used,int d,L path,int q,vector<State>& tasks,vector<L>& 
         }
     }
 }
-int main(int argc,char **argv){
-    if(!(cin>>n>>depthA) || n<9 || n>29)return 2;
+int main(int argc,char **argv) try {
+    int bits=25;
+    L budget=0;
+    if(argc>3) return 2;
+    if(argc>1) number(argv[1],bits);
+    if(argc>2) number(argv[2],budget);
+    if(bits<16||bits>28 || omp_get_max_threads()*256ULL >= (1ULL<<(min(bits,RESIDENT_BITS)-2)) ||
+       budget>~L(0)/2)return 2;
+    if(!(cin>>n>>depthA) || n<9 || n>29 || depthA<5 || depthA>15)return 2;
     depthB=n+1-depthA;
+    if(depthB<5||depthB>15)return 2;
     full=(1u<<n)-1;
     for(auto &x:act)x=readState();
+    // The two inner loops reuse these masks for an entire group of actions.
+    for(int i=0;i<16;i++){
+        if(act[i].m!=act[i&~4].m || act[16+i].m!=act[16+(i&8)].m)
+            throw invalid_argument("inconsistent action masks");
+    }
     start=readState();
     for(auto &x:finish)x=readState();
+    U covered=0;
     for(int i=0;i<4096;i++){
-        cin>>layer[i];auto op=readState();canon[i]=op.p;norm[i]=op.m;
+        U bit;
+        if(!(cin>>bit) || bit>full || (bit&(bit-1)))return 2;
+        covered|=bit;
+        layer[i]=bit;auto op=readState();canon[i]=op.p;norm[i]=op.m;
     }
-    if(!cin||depthA<5||depthB<5||depthA>15||depthB>15)return 2;
+    if(covered!=full || !(cin>>ws).eof())return 2;
     vector<State> a,b;
     vector<L> ap,bp;
     vector<U> as,bs;
     forward(start,0,0,0,a,ap,as,4);
     for(int q=0;q<4;q++)backward(finish[q],0,0,0,q,b,bp,bs,4,seenB);
-    if(a.empty()||b.empty()){cerr<<"empty frontier\n";return 0;}
-    int bits=argc>1?atoi(argv[1]):25;
-    if(bits<16||bits>28 || omp_get_max_threads()*256ULL >= (1ULL<<(bits-2)))return 2;
-    L budget=argc>2?stoull(argv[2]):0;
-    table.resize(1ULL<<bits);
+    if(a.empty()||b.empty()){cerr<<"0 0 0\n";return 0;}
+    const int resident=min(bits,RESIDENT_BITS);
+    table.resize(1ULL<<resident);
     mask=table.size()-1;
-    L countA=0;
-    #pragma omp parallel reduction(+:countA)
-    {
-        #pragma omp for schedule(dynamic,1)
-        for(int i=0;i<(int)a.size();i++){
-            remaining=quota(budget,a.size(),i);
-            forward(a[i],as[i],4,ap[i],a,ap,as,-1);
+    partitionMask=(1ULL<<(bits-resident))-1;
+    L countA=0,total=0;
+    // Equal keys always enter the same pass. Replay each subtree's original
+    // quota in every pass, consuming budget before the partition filter.
+    // Count only retained leaves, so every selected path counts exactly once.
+    for(activePartition=0;activePartition<=partitionMask;++activePartition){
+        if(activePartition)fill(table.begin(),table.end(),Entry{});
+        seenA=0;
+        #pragma omp parallel reduction(+:countA)
+        {
+            localA=0;
+            #pragma omp for schedule(dynamic,1)
+            for(int i=0;i<(int)a.size();i++){
+                remaining=quota(budget,a.size(),i);
+                forward(a[i],as[i],4,ap[i],a,ap,as,-1);
+            }
+            countA+=localA;
         }
-        countA+=localA;
-    }
-    L total=0;
-    #pragma omp parallel for schedule(dynamic,1) reduction(+:total)
-    for(int i=0;i<(int)b.size();i++){
-        remaining=quota(2*budget,b.size(),i);
-        backward(b[i],bs[i],4,bp[i]>>2,bp[i]&3,b,bp,bs,-1,total);
+        #pragma omp parallel for schedule(dynamic,1) reduction(+:total)
+        for(int i=0;i<(int)b.size();i++){
+            remaining=quota(2*budget,b.size(),i);
+            backward(b[i],bs[i],4,bp[i]>>2,bp[i]&3,b,bp,bs,-1,total);
+        }
     }
     cerr<<countA<<" "<<total<<" "<<links.size()<<endl;
     for(auto &x:links)cout<<x.a<<" "<<x.b<<" "<<x.q<<"\n";
+}catch(const exception& err){
+    cerr<<err.what()<<'\n';
+    return 2;
 }

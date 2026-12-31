@@ -53,9 +53,13 @@ print('maximum order upper bound',maximum)
 moves={f+s:p**e for f,p in zip('URFDLB',ops) for s,e in [('',1),("'",-1)]}
 
 
+class TileCollision(AssertionError):
+    """Two distinct seed roots reach the same tile."""
+
+
 def verify(word, *, reference=False, emit=print):
     """Check the paired seed hypotheses. Pin involution data only on reference runs."""
-    assert len(word) >= 162 and len(word)%2 == 0
+    assert len(word) > 0 and len(word)%2 == 0
     root=[];h=P(53)
     for i,t in enumerate(word):
         if not i%2:root.append(h)
@@ -94,7 +98,8 @@ def verify(word, *, reference=False, emit=print):
                 g=~(h**(k+offset)*root[i])*root[v]
                 assert all(g(t)==t for t in J)
                 if K.contains(g):collisions+=1;emit('COLLISION',i,v,k+offset)
-    assert collisions==0
+    if collisions:
+        raise TileCollision(f"{collisions} ordered root/exponent collisions")
     emit('root/exponent pairs',len(root)*1260,'exact off-diagonal K tests',tested,'collisions',collisions)
     emit('finite certificate checks passed; N =',G.order()//maximum)
     return tested, used, len((h**630).support())

@@ -13,6 +13,10 @@ sh reproduce.sh
 
 Tested on Linux x86-64 with Python 3.12, g++ with C++17, SSE4.1 and OpenMP. The join table occupies 1 GiB. Four workers run by default. Set `OMP_NUM_THREADS` to change this. The [script](reproduce.sh) stages the search sources in an empty directory. Only after generation does it compare with the recorded files. Running `python independent.py controller/result/certificate.txt` needs only the base Python requirements. The [proof of the seed bound](limit.py) uses the standard library.
 
+## Why 81 pairs?
+
+Edge order 28 forces at least one two-cycle with odd net flip. Each two-step application complements both bits of that pair, giving it period four. A full orientation vector therefore has period four or 28. Exactly 32 even vectors are fixed after four steps. This gives eight layers of size four and 72 of size 28 for every eligible product. The [cycle-type check](limit.py) also enumerates all 2,048 vectors for one representative of each eligible signed edge type. The [proof](../Proof.md#8-the-minimum-in-the-paired-format) explains the unavoidable repeated layer.
+
 ## What determines the turns?
 
 P. C. O’Brien supplied the Blunderbust code and specified using the winning function, endgame solver and planning cache together. ChatGPT implemented the cube features, layer targets, meet-in-the-middle search and wiring between the modules.

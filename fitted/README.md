@@ -19,7 +19,7 @@ sh fitted/reproduce.sh targets
 - **verify** checks the words, statistics, stored Wolfram inputs and products, walk tables, option scores and cache controls. It reruns the fitted 55-pair prefix.
 - **paired** regenerates the nine policies on target 12, including every cost in [the new prefix](result/backup-options.csv). The table uses 1 GiB on this target.
 - **study** reproduces the 192 searches and compares all prefixes and scan outputs by digest, the three winning files, fitted weights, 4,800 decisions and run table. The scan evaluates roughly 57 million endings per search.
-- **targets** repeats both comparisons on targets 96–111. Allow 4 GiB for the largest join table plus memory for the process. The script stops on a mismatch. Set `OMP_NUM_THREADS` to adjust the worker count.
+- **targets** repeats both comparisons on targets 96–111. The largest target uses four passes over a 1 GiB table. Equal keys go into the same pass. Each pass replays the same subtree budgets before filtering and counts only its own leaves. This preserves the original candidate counts and exact joins. The script stops on a mismatch. Set `OMP_NUM_THREADS` to adjust the worker count.
 
 [The script](reproduce.sh) stages only source files for the three generation commands. Each command compares its output to the stored results after generation. To check against the original ZIP, use `python fitted/compare_archive.py path/to/archive.zip`. This optional comparison reads the archive as data. The upload's default `certificate.txt` contains the 438-turn backup winner. Its `fit-best.txt` is byte-identical to the separately supplied 396-turn word. Here the files have separate names.
 

@@ -144,7 +144,7 @@ def decode(ids):
 
 
 def check(directory,mode,seed,word,log):
-    from independent import verify
+    from independent import TileCollision, verify
     header,*lines = log.decode().splitlines()
     _,tested,_,orders = header.split()
     prev = 0
@@ -155,7 +155,7 @@ def check(directory,mode,seed,word,log):
         raw = decode(list(word[:n])+tail)
         try:
             verify(raw.split(),emit=lambda *args:None)
-        except AssertionError:
+        except TileCollision:
             continue
         return [mode,seed,int(tested),int(orders),len(lines),1,2*prev],raw
     return [mode,seed,int(tested),int(orders),len(lines),0,''],None

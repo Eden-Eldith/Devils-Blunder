@@ -1,4 +1,7 @@
 """Rebuild the six-board plate and standalone move explorer from the square masks."""
+if not __debug__:
+    raise SystemExit("Run with assertions enabled")
+
 from pathlib import Path
 from html import escape
 from xml.etree import ElementTree
@@ -130,7 +133,12 @@ if __name__ == '__main__':
     with (run/'decisions.csv').open() as trace:
         for i, row in enumerate(csv.DictReader(trace),1):
             step = [i, row['turns'], row['options'], row['minima'], row['Q']]
-            short['trace'].extend([step]*(len(row['turns'].split())//2))
+            start = 2*len(short['trace'])
+            moves = [tokens.index(t) for t in row['turns'].split()]
+            if (not moves or len(moves)%2 or moves!=short['seed'][start:start+len(moves)]
+                    or int(row['through_pair'])*2!=start+len(moves)):
+                raise ValueError('Integer trace does not match the selected seed')
+            short['trace'].extend([step]*(len(moves)//2))
     if len(short['trace']) != 81:
         raise ValueError('Bad trace length')
     fitted = HERE.parent/'fitted/result'

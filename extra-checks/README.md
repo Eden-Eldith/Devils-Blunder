@@ -8,6 +8,10 @@ For the **fitted 162-turn seed**, run `sh extra-checks/batch.sh backup-162`. The
 
 For the **8,192-turn seed**, run `sh extra-checks/batch.sh algebra` from the repository root. The same walker regenerated [161 walks](../algebra/result/walks.csv) covering [4,096 tiles](../algebra/result/tiles.csv). There are 4, 80 and 77 distinct inputs of stabiliser orders 1, 3 and 5 respectively. The [scalar replay](../algebra/result/replay.log) checks tiles 0, 3, 4, 16 and 98. The total is 3,385,126,080 visits or 224,094,366,720 counting repeated uses.
 
+The [record index](records.csv) binds every saved result to the full word, both CSVs and the scalar log. The token digest uses ASCII turns joined by a single space, with no final newline. File digests use text with LF line endings. The summary command checks these digests and the partition. The batch command regenerates the inputs and reruns the walks. For a new word, start with `python independent.py path/to/seed.txt`.
+
+The cubie checker proves the paired generator claim in both coordinates at once. Raising the signed product to the order of the even corner group removes its corner action. Its remaining edge permutation and a conjugate by the selected face square generate all 2,520 even edge permutations on the seven moving edges. The corner projection has order 14,580, giving 36,741,600 combinations.
+
 ## Original certificate
 
 A **tile** is a region reachable using U and R turns. The local walker uses the tile’s stabiliser generator and its signed first turn. Several tiles can give it exactly the same input. The 7,800 seed tiles give 226 different inputs.

@@ -66,10 +66,23 @@ bool covers(const P& p,const int* xs,int n){
 #error Enable assertions to check the scan inputs
 #endif
 int main(int argc,char** argv){
- assert(argc==2);
- ifstream f("perms.bin",ios::binary);assert(f.read((char*)t,sizeof t));
+ if(argc!=2)return 2;
+ ifstream f("perms.bin",ios::binary);
+ if(!f.read((char*)t,sizeof t) || f.peek()!=EOF)return 2;
+ // Cycle following and the mask orbit both require genuine permutations.
+ // The first and second groups of twelve addresses are paired edge stickers.
+ for(const auto& p:t){
+   bool seen[48]={};
+   for(int i=0;i<48;++i){
+     int j=p[i];
+     if(j>=48 || seen[j] || ((i<24)!=(j<24)))return 2;
+     seen[j]=true;
+   }
+   for(int i=0;i<12;++i)if(p[i+12]!=(p[i]+12)%24)return 2;
+   if(__builtin_parity(orientation(p)))return 2;
+ }
  ifstream g(string(argv[1])+".bin",ios::binary);vector<unsigned char>w((istreambuf_iterator<char>(g)),{});
- assert(g && w.size()==300 && *max_element(w.begin(),w.end())<32);
+ if(!g || w.size()!=300 || *max_element(w.begin(),w.end())>=32)return 2;
  vector<P> prefix(1);iota(prefix[0].begin(),prefix[0].end(),0);
  vector<int> roots;for(int m:w){roots.push_back(orientation(prefix.back()));prefix.push_back(mul(prefix.back(),t[m]));}
  int limit=260;
@@ -79,10 +92,13 @@ int main(int argc,char** argv){
  // Store relative orientation in inverse-frame form, map it through prefix.
  vector<Tail> tabs;
  for(int depth=3;depth<=6;depth++){
-   ifstream file("p"+to_string(depth),ios::binary);assert(file);
+   const size_t expected[]={10736,101224,27024,324288};
+   ifstream file("p"+to_string(depth),ios::binary|ios::ate);
+   if(!file || file.tellg()!=streamoff(depth*expected[depth-3]))return 2;
+   file.seekg(0);
    unsigned char ids[6];
    while(file.read((char*)ids,depth)){
-     assert(*max_element(ids,ids+depth)<32);
+     if(*max_element(ids,ids+depth)>=32)return 2;
      Tail r{};r.n=depth;r.product=prefix[0];
      for(int j=0;j<depth;j++){r.moves[j]=ids[j];r.product=mul(r.product,t[ids[j]]);if(j+1<depth)r.intermediate[j]=orientation(r.product);}
      tabs.push_back(r);

@@ -45,7 +45,7 @@ from pathlib import Path
 if len(sys.argv) < 2:
     raise SystemExit("Usage: python extra-checks/cubie_check.py certificate.txt")
 w = Path(sys.argv[1]).read_text(encoding="ascii").split()
-assert len(w) >= 162 and len(w) % 2 == 0
+assert len(w) > 0 and len(w) % 2 == 0
 mv={f+s:(pw(M[f],3) if s else M[f]) for f in M for s in("","'")}
 roots=[];h=I
 for i,t in enumerate(w):
@@ -55,6 +55,11 @@ for i,t in enumerate(w):
 assert order(h) == 1260
 print('order of h',order(h))
 def par(p):return sum(p[i]>p[j] for i in range(len(p)) for j in range(i+1,len(p)))%2
+assert par(h[0]) == par(h[2]) == 0
+half = pw(h, 630)
+def moved(slots, orientations):
+    return sum(i != j or t != 0 for i, (j,t) in enumerate(zip(slots, orientations)))
+assert 3*moved(*half[:2]) + 2*moved(*half[2:]) != 20
 # ---- K structure
 kc=[0,1,2,3,4,7]; fc=[5,6]; ke=[0,1,2,3,4,8,11]; fe=[5,6,7,9,10]
 def cor(a):return (a[0],a[1])
@@ -84,9 +89,16 @@ Cp={c for c in C if par(c[0])==0}
 for a in(1,3):
   for b in(1,3):
     for F in 'UR':
-      x=bfs([cm(cpow(CU,a),cpow(CR,b)),cpow(cor(M[F]),2)],cm,ec)
-      y=bfs([em(epow(M['U'][2],a),epow(M['R'][2],b)),epow(M[F][2],2)],em,I[2])
-      assert x==Cp and len(y)==2520
+      ur=mul(pw(M['U'],a),pw(M['R'],b))
+      square=pw(M[F],2)
+      assert bfs([cor(ur),cor(square)],cm,ec)==Cp
+      # Kill the corner projection. Both the resulting pure edge element
+      # and its conjugate belong to the generated group. Together they
+      # generate A7, so the two coordinates can be chosen independently.
+      pure=pw(ur,len(Cp))
+      conj=mul(mul(square,pure),square)
+      assert cor(pure)==cor(conj)==ec and pure[3]==conj[3]==I[3]
+      assert len(bfs([pure[2],conj[2]],em,I[2]))==2520
 # perfect? commutator subgroup of corner part, closed under conjugation
 def cinv(a):
     v=inv((a[0],a[1],I[2],I[3]));return (v[0],v[1])
@@ -105,42 +117,47 @@ def flip(a):
     r=[0]*12
     for i in range(12):r[a[2][i]]=a[3][i]
     return tuple(r)
-hi=inv(h)
 # (h x): piece h2[p] gets flip_x[p]+h3[p]
 def act(v):
     r=[0]*12
     for p in range(12):r[h[2][p]]=(v[p]+h[3][p])%2
     return tuple(r)
-assert all(act(flip(x))==flip(mul(h,x)) for x in roots[:50])
-from itertools import product
-lab={};n=0
-for v in product((0,1),repeat=12):
-    if sum(v)%2 or v in lab:continue
-    while v not in lab:lab[v]=n;v=act(v)
-    n+=1
-c=Counter(lab[flip(x)] for x in roots)
-assert len(lab) == 2048 and n == len(c) == 80
-print('flip patterns',len(lab),'layers',n,'touched',len(c),'min/max',min(c.values()),max(c.values()))
-# ---- tiles: x_v = h^j x_i k. K leaves slots fc, fe alone, so contents of those slots must agree.
-key={}
-for i,x in enumerate(roots):
-    key.setdefault((tuple((x[0][s],x[1][s]) for s in fc),tuple((x[2][s],x[3][s]) for s in fe)),[]).append(i)
-tests=diff=0;selfsym=set();hj=I
-for j in range(1260):
-    a,b,c_,d=hj
-    for (kc_,ke_),ids in key.items():
-        k2=(tuple((a[p],(b[p]+o)%3) for p,o in kc_),tuple((c_[p],(d[p]+o)%2) for p,o in ke_))
-        for v in key.get(k2,()):
-            for i in ids:
-                if v==i and j==0:continue
-                tests+=1
-                if inK(mul(inv(mul(hj,roots[i])),roots[v])):
-                    
-                    if i==v:selfsym.add(i)
-                    else:diff+=1;print('COLLISION',i,v,j)
-    hj=mul(hj,h)
-print('near misses tested',tests,'| two seed entries sharing a tile:',diff,'| tiles with self-symmetry:',len(selfsym))
-assert diff==0
-G=0
-from math import factorial as f
-G=f(8)*3**7*f(12)*2**11//2;print('|G|/1260 =',G//1260,G%1260)
+
+
+def check_layers_and_tiles():
+    assert all(act(flip(x))==flip(mul(h,x)) for x in roots)
+    from itertools import product
+    lab={};n=0
+    for v in product((0,1),repeat=12):
+        if sum(v)%2 or v in lab:continue
+        while v not in lab:lab[v]=n;v=act(v)
+        n+=1
+    c=Counter(lab[flip(x)] for x in roots)
+    assert len(lab) == 2048 and n == len(c) == 80
+    print('flip patterns',len(lab),'layers',n,'touched',len(c),'min/max',min(c.values()),max(c.values()))
+    # ---- tiles: x_v = h^j x_i k. K leaves slots fc, fe alone, so contents of those slots must agree.
+    key={}
+    for i,x in enumerate(roots):
+        key.setdefault((tuple((x[0][s],x[1][s]) for s in fc),tuple((x[2][s],x[3][s]) for s in fe)),[]).append(i)
+    tests=diff=0;selfsym=set();hj=I
+    for j in range(1260):
+        a,b,c_,d=hj
+        for (kc_,ke_),ids in key.items():
+            k2=(tuple((a[p],(b[p]+o)%3) for p,o in kc_),tuple((c_[p],(d[p]+o)%2) for p,o in ke_))
+            for v in key.get(k2,()):
+                for i in ids:
+                    if v==i and j==0:continue
+                    tests+=1
+                    if inK(mul(inv(mul(hj,roots[i])),roots[v])):
+
+                        if i==v:selfsym.add(i)
+                        else:diff+=1;print('COLLISION',i,v,j)
+        hj=mul(hj,h)
+    print('near misses tested',tests,'| two seed entries sharing a tile:',diff,'| tiles with self-symmetry:',len(selfsym))
+    assert diff==0
+    from math import factorial as f
+    G=f(8)*3**7*f(12)*2**11//2;print('|G|/1260 =',G//1260,G%1260)
+
+
+if __name__=="__main__":
+    check_layers_and_tiles()

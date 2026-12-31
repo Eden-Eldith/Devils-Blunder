@@ -4,9 +4,9 @@
 
 **34,326,986,725,785,600 turns per block.** The same list attains the minimum in the quarter-turn and half-turn metrics. Start from any legal scramble, repeat the list unchanged and check for solved after every turn, including partway through a copy.
 
-P. C. O’Brien (Eden Eldith) · Algebra Chess / Blunderbust · [Derivation of 25 December 2026](docs/provenance.md)
+[Phillip Charles O'Brien](https://orcid.org/0009-0007-3961-1182) (Eden Eldith) · [Algebra Chess / Blunderbust](https://doi.org/10.5281/zenodo.25642532) · [Derivation of 25 December 2026](docs/provenance.md)
 
-[Illustrated walkthrough](docs/guide.md) · [Paper (PDF)](paper/main.pdf) · [Proof](Proof.md) · [Reproduce the results](docs/reproduce.md)
+[Illustrated walkthrough](docs/guide.md) · [Paper (PDF)](paper/main.pdf) · [Proof](Proof.md) · [Reproduce the results](docs/reproduce.md) · [Release checks](docs/release.md) · [Cite this work](CITATION.cff)
 
 ## The shortest seed in this construction
 
@@ -33,7 +33,7 @@ sh fitted/reproduce.sh verify
 sh fitted/reproduce.sh paired
 ```
 
-## Earlier searches
+## The two longer certificates
 
 The **[8,192-turn Blunderbust seed](algebra/result/certificate.txt)** comes from a search that starts on the solved cube. O’Brien’s Bitboard Generating Function builds each turn. The search evaluates 18 moves at once, then tests every permitted four-turn ending for 64 prefixes. Of 43,936 endings, 44 satisfy the seed conditions. The Boolean pull and continuation counts choose one.
 
@@ -54,7 +54,7 @@ This command starts with four source files in a temporary directory, recreates t
 | [Algebra Chess, 30 December](algebra/README.md) | 8,192 | 4,096 | 80 of 80 | [161](algebra/result/walks.csv) |
 | [Original C++ search, 25 December](construction/README.md) | 15,600 | 7,800 | 80 of 80 | [226](extra-checks/walks.csv) |
 
-All seven seeds expand to the same optimal block length. The [research record](docs/provenance.md) explains exactly which code ran in each construction.
+All seven seeds expand to the same optimal block length. The [research record](docs/provenance.md) explains which code ran in each construction. The [PDF](paper/main.pdf) prints the 81 pairs and all six sticker permutations needed to check them.
 
 ## Follow one sticker
 

@@ -1,4 +1,7 @@
 """Combine two pre-specified grids without filling in missing jobs."""
+if not __debug__:
+    raise SystemExit("Run with assertions enabled")
+
 from pathlib import Path
 import csv
 import sys
@@ -35,8 +38,15 @@ def check(path,verify):
                     raise ValueError('Resource limit. Do not count this trial as unsuccessful.')
                 f,b = int(r['forward']),int(r['backward'])
                 assert 0<=int(r['verified'])<=int(r['order1260'])<=int(r['exact_joins'])<=int(r['hash_matches'])
+                pairs = int(r['pairs'])
+                assert f>=0 and b>=0 and 0<=pairs<=n
+                assert int(r['hash_matches'])<=f*b
+                if pairs<n:
+                    assert f==b==0
                 if n==55:
                     assert f<=int(r['forward_cap'])==2**24 and b<=int(r['backward_cap'])==2**25
+                else:
+                    assert r['forward_cap']==r['backward_cap']==''
                 count.update(forward=f,backward=b,verified=int(r['verified']),
                              incomplete=int(r['pairs'])<n,solved=bool(r['selected_word']))
                 assert bool(r['selected_word'])==(int(r['verified'])>0)

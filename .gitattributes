@@ -1,0 +1,3 @@
+# Preserve the verified file bytes on systems using Git autocrlf.
+* text=auto eol=lf
+*.pdf binary

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the paper for the construction and include the commit identifier when reporting a reproduction."
+title: "Devil’s Blunder"
+type: software
+authors:
+  - family-names: "O'Brien"
+    given-names: "Phillip Charles"
+    orcid: "https://orcid.org/0009-0007-3961-1182"
+repository-code: "https://github.com/Eden-Eldith/Devils-Blunder"
+preferred-citation:
+  type: unpublished
+  title: "A shortest repeating word for the 3×3×3 cube – The Devil’s number in two turn metrics"
+  authors:
+    - family-names: "O'Brien"
+      given-names: "Phillip Charles"
+      orcid: "https://orcid.org/0009-0007-3961-1182"
+  year: 2026
+  month: 12
+  url: "https://github.com/Eden-Eldith/Devils-Blunder/blob/main/paper/main.pdf"

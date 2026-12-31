@@ -91,7 +91,8 @@ def solve(exe, out, bits=26):
     buf = join_input(ops, goal, q, word, used, k)
     sub = subprocess.run([exe,str(bits)], input=buf, text=True, capture_output=True)
     if sub.returncode:
-        raise RuntimeError(sub.stderr)
+        raise RuntimeError(f"join failed with status {sub.returncode} at {bits} bits: "
+                               f"{sub.stderr.strip() or 'no diagnostics, check available memory'}")
     forwards, backwards, matches = map(int, sub.stderr.split())
     orders = Counter()
     endpoints = {}

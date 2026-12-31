@@ -1,6 +1,6 @@
 # A shortest repeating word for the 3×3×3 cube
 
-**P. C. O’Brien (Eden Eldith) · 25 December 2026 · Revised 30 December 2026**
+**Phillip Charles O'Brien (Eden Eldith) · 25 December 2026 · Revised 31 December 2026**
 
 [Project](README.md) · [Illustrated guide](docs/guide.md) · [Original derivation](https://github.com/Eden-Eldith/Devils-Blunder/blob/dfacb433119e402076a55c45f6c02633a5abeb6c/Proof.md) · [Paper](paper/main.pdf) · [Wolfram calculations and proof checks](verification/README.md) · [Research record](docs/research-excerpts.md)
 
@@ -32,7 +32,7 @@ Thus $N=|G|/1260=34{,}326{,}986{,}725{,}785{,}600$ is a lower bound in both metr
 
 ## 2. A finite starting cycle
 
-Read the selected file in order. It contains 7,800, 4,096 or 81 pairs. The first move of each pair is a signed $U$ or $R$ turn. The second is a signed $D$, $L$, $F$ or $B$ turn. Let $h$ be the product of this word and $H=\langle h\rangle$. Use the labelled graph with vertices $Hx$ and moves $Hx\to Hxs$. These are right cosets, with $H$ on the left. There are $N$ vertices. The seed is closed in this graph, and its lift from the identity ends at $h$.
+Read the selected file in order. The four certificates above contain 81, 81, 4,096 and 7,800 pairs, respectively. The first move of each pair is a signed $U$ or $R$ turn. The second is a signed $D$, $L$, $F$ or $B$ turn. Let $h$ be the product of this word and $H=\langle h\rangle$. Use the labelled graph with vertices $Hx$ and moves $Hx\to Hxs$. These are right cosets, with $H$ on the left. Keep edges of different face labels distinct even if their endpoints coincide. There are $N$ vertices. The seed is closed in this graph, and its lift from the identity ends at $h$.
 
 Define $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Their orbits under right multiplication are **tiles** $HxK$ and **layers** $HxA$. Write $x_i$ for the prefix just before pair $i$. The [Python checker](independent.py) and [Wolfram calculations](verification/README.md) give the following values. The fitted 162-turn witness has the same entries in this table. Its comparison and walk counts appear in [Section 8](#8-the-minimum-in-the-paired-format).
 
@@ -112,7 +112,7 @@ After all attachments, one cycle visits all $N$ vertices and retains product $h$
 
 Keep the seed order and starting boundary. Represent a vertex by the lexicographically least 54-image permutation in its $H$-coset, using the address order in [independent.py](independent.py). Order tiles and cycles by their least vertex, squares by sorted vertices and edges by sorted endpoints. Use move order $U,U^{-1},R,R^{-1},D,L,F,B$ and choose the positive sign whenever free.
 
-Inside a tile start at the least contracted cycle. Build a breadth-first tree in level order, breaking ties by cycle order, then move order. Retain the least witnessing square per pair of cycles. Apply switches in tree order and orient the path as in Section 3.
+Inside a tile start at the least contracted cycle. At each breadth-first level, process cycles in order of least vertex. Give each child the least eligible parent in the previous level. Retain the least witnessing square per pair of cycles. Apply switches in tree order and orient the path as in Section 3.
 
 Between tiles, process each breadth-first level in tile order, starting with all seed tiles. Choose the first eligible parent per child. If both $D$ and $L$ connect that parent to the child, choose $D$ first, then the least square for the chosen connector. Select its least available edge in the current cycle direction. Insert children in breadth-first order, breaking ties for a given parent by child order. The certificate and these rules determine one fixed block for every scramble.
 
@@ -126,7 +126,7 @@ For the original seed [the sequential search](construction/seed.cpp) used permut
 
 ## 7. Generating a seed with Algebra Chess
 
-For O’Brien’s six reduced boards, face $f$ has generating function $x^{9f}(1+x+x^2)(1+x^3+x^6)$. The [30 December construction](algebra/README.md) encodes the sticker at each address in six binary digits. Each digit plane is an integer obtained by evaluating its square polynomial at two. On the front board a rook probe at $(2,-1)$ selects $(c-2)(r+1)=0$, the right column. During $R$ the contribution of that column to each plane is the value masked by $2^{20}+2^{23}+2^{26}$ and shifted right 18 bits. Combine all such disjoint terms to obtain each successor.
+In O’Brien’s [Blunderbust](https://doi.org/10.5281/zenodo.25642532) representation, each face is a reduced chessboard. Face $f$ has generating function $x^{9f}(1+x+x^2)(1+x^3+x^6)$. The [30 December construction](algebra/README.md) encodes the sticker at each address in six binary digits. Each digit plane is an integer obtained by evaluating its square polynomial at two. On the front board a rook probe at $(2,-1)$ selects $(c-2)(r+1)=0$, the right column. During $R$ the contribution of that column to each plane is the value masked by $2^{20}+2^{23}+2^{26}$ and shifted right 18 bits. Combine all such disjoint terms to obtain each successor.
 
 The [search](algebra/discover.py) samples 64 prefixes using distances to target bits, then enumerates 43,936 four-turn endings. Of these, 116 attain order 1,260 and satisfy the face-square condition, 97 also cover all layers, and 44 also have distinct starting tiles. Pull success back by $w_p=1-\prod_c(1-w_c)$ and lengths by $L_p=\bigvee_c (L_c\ll 1)$. Among eligible children prefer the largest number of successful completions, taking the first tie. This selects lane 16 and the ending $R\,D\,U\,D$. The [record](algebra/result/record.json) and [independent calculation](algebra/crosscheck.py) agree on the full success set.
 
@@ -138,7 +138,7 @@ The [selected word](algebra/result/certificate.txt) has its own product $h$ and 
 
 **Proof.** Each pair is even on corners and on edges. Retain the partitions in Section 1 with even parity, zero orientation residue and combined order 1,260. The [Python enumeration](controller/limit.py) and [Wolfram calculation](controller/minimum.wl) leave only corner order 45, edge order 28 and edge cycle lengths 7, 2, 2, 1.
 
-A preimage of $E$ chooses one sticker from each edge. Relative to $E$ this gives an even vector of twelve bits. All $2^{11}$ vectors occur by the orbit count. On the five positions outside the seven-cycle, $h^4$ is the identity. On the seven-cycle it acts by a single seven-cycle with net flip zero. Choosing one bit fixes the other six for an invariant vector. Even parity therefore gives $2^{5+1-1}=32$ vectors fixed by $h^4$. The orbits of these vectors have size at most four, and every other orbit has size at most 28. Thus there are at least $32/4+(2048-32)/28=80$ layers.
+A preimage of $E$ chooses one sticker from each edge. Relative to $E$ this gives an even vector of twelve bits. All $2^{11}$ vectors occur by the orbit count. On the five positions outside the seven-cycle, $h^4$ is the identity. On the seven-cycle it acts by a single seven-cycle with net flip zero. Choosing one bit fixes the other six for an invariant vector. Even parity therefore gives $2^{5+1-1}=32$ vectors fixed by $h^4$. For the edge order to have a factor of four, at least one transposition must have odd net flip. Squaring its action complements both bits, so every assignment to this pair has period four. The period of the entire vector is divisible by four and divides 28. It is four for the 32 vectors fixed by $h^4$ and 28 for the remaining 2,016. Thus every eligible product has exactly $32/4+(2048-32)/28=80$ layers.
 
 If all connectors used only $F$ and $B$ with either sign, every turn would fix address 30, the down sticker of the down-left edge. All marked preimages of $E$ and all their $H$-translates would contain that sticker. Flipping this edge and one other gives an even vector missing from the marked layers. Thus at least one connector uses $D$ or $L$. The whole pair lies in $A$, so two consecutive roots share a layer, also if the pair is last. At least 81 starts are required.
 

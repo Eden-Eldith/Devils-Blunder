@@ -83,7 +83,7 @@ In **Blunderbust · 162**, enter turn **111**. Three winning continuations are a
 Switch to **Fitted + 2 backups · 162**. Turn **1** starts the four-turn plan `U F U′ F′`, the unique minimum among eight plans. Turn **111** starts the first eligible finish from two winning continuations. [Compare all alternatives](../fitted/result/backup-options.csv). The case numbers belong to the selected seed.
 
 1. In **Blunderbust · 8,192**, leave the tracked sticker at 20. The first turn shows it moving from Front 20 to Up 2. Press **Next**. The lower row from turn 1 becomes the upper row for turn 2. Find the face by name, since the boards rearrange to follow the transfers.
-2. Set the digit to **2** under **Inside a bitboard**. Try **4** to see the other plane carrying sticker 20. Switch to **Original · 15,600** and enter turn **195**. This starts pair **97**, one of the [five original scalar walks](../extra-checks/README.md#original-five-scalar-walks). Turn numbers start at one and pairs start at zero, so pair $i$ starts at turn $2i+1$.
+2. Set the digit to **2** under **Inside a bitboard**. Try **4** to see the other plane carrying sticker 20. Switch to **Original · 15,600** and enter turn **195**. This starts pair **98** at tile index **97**, one of the [five original scalar walks](../extra-checks/README.md#original-five-scalar-walks). The paper and explorer count pairs from one. The CSV tile index $i$ starts at zero, so its turn number is $2i+1$.
 3. Switch to **Try a single move** to compare all 18 outcomes from the same solved cube. Select any sticker from 0 to 53 to see which source address supplies its destination.
 
 Run `python docs/face_boards.py` to rebuild the illustration and explorer from their [generator](face_boards.py) and [page template](explorer.html.in).
@@ -94,7 +94,7 @@ The [8,192-turn seed](../algebra/result/certificate.txt) opens with `R B U L' U'
 
 [The certificate](../certificate.txt) starts with `R B U L' U' D'`. Divide it into pairs.
 
-| Pair | Inside a tile | Connector |
+| Tile index | Inside a tile | Connector |
 | --- | --- | --- |
 | 0 | R | B |
 | 1 | U | L′ |

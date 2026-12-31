@@ -1,7 +1,7 @@
 % Build with sh build.sh in the paper directory.
 \documentclass[11pt,a4paper]{article}
 % BEGIN PAPER METADATA
-\newcommand{\PaperAuthor}{P.C. O'Brien}
+\newcommand{\PaperAuthor}{Phillip Charles O'Brien}
 \newcommand{\PaperEmail}{}
 \newcommand{\PaperAffiliation}{Independent Researcher, Gosport, UK}
 \newcommand{\PaperORCID}{0009-0007-3961-1182}
@@ -11,11 +11,11 @@
 \newcommand{\PaperTitle}{A shortest repeating word for the 3×3×3 cube}
 \newcommand{\PaperSubtitle}{The Devil’s number in two turn metrics}
 \newcommand{\PaperKeywords}{Devil’s number, Rubik’s Cube, Hamiltonian cycles, permutation groups}
-\newcommand{\PaperDate}{30 December 2026}
+\newcommand{\PaperDate}{31 December 2026}
 \newcommand{\PaperEdition}{Revised preprint}
 \newcommand{\PaperRepository}{https://github.com/Eden-Eldith/Devils-Blunder}
 \newcommand{\PaperDOI}{}
-\newcommand{\PaperLicence}{}
+\newcommand{\PaperLicence}{\copyright\ 2026 Phillip Charles O'Brien. Manuscript and figures under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The author retains copyright in the cover crest, which is excluded from this licence.}
 \newcommand{\PaperAssistance}{}
 % END PAPER METADATA
 \providecommand{\PaperAssets}{}
@@ -30,7 +30,7 @@
 How short can a fixed list of turns be if repeating it must solve every legal scramble of a fixed-centre cube? If the cube can pass through solved after any turn, the answer is 34,326,986,725,785,600 turns in both the quarter-turn and half-turn metrics. Each offset covers at most 1,260 positions. The shortest seed in our paired format has 162 turns. Blunderbust generates the seed on six reduced chessboards. Its 81 pairs reach every layer, with exactly one repeated layer. Replacing edges by paths with the same cube product gives a block whose repetitions visit every position.
 \paperkeywords
 \frontheading{Statement of AI Contribution \& Methodology}
-P.C. O'Brien (Eden Eldith) posed the question on 25 December 2026 and specified Algebra Chess and batched moves. ChatGPT used a sequential C++ search for the original seed. O'Brien directed the 30 December searches using Blunderbust. Sections~\ref{sec:algebra}--\ref{sec:fitted} give the methods and results.
+Phillip Charles O'Brien (Eden Eldith) posed the question on 25 December 2026 and specified Algebra Chess and batched moves. ChatGPT used a sequential C++ search for the original seed. O'Brien directed the 30 December searches using Blunderbust. Sections~\ref{sec:algebra}--\ref{sec:fitted} give the methods and results.
 
 \creditheading
 {\small
@@ -118,7 +118,7 @@ A repetition restores all the stickers precisely when its count is divisible by 
 
 \clearpage
 \section{A finite starting cycle}\label{sec:seed}
-The original \texttt{certificate.txt} contains $7{,}800$ turn pairs. Each starts with a signed $U$ or $R$ and ends with a signed $D$, $L$, $F$ or $B$. Let $h$ be the product of the seed and $H=\langle h\rangle$. The labelled graph on the $N$ right cosets in $H\backslash G$ has edges $Hx\xrightarrow{s}Hxs$. The seed closes at $H$ and its lift from the identity ends at $h$.
+The original \texttt{certificate.txt} contains $7{,}800$ turn pairs. Each starts with a signed $U$ or $R$ and ends with a signed $D$, $L$, $F$ or $B$. Let $h$ be the product of the seed and $H=\langle h\rangle$. The labelled graph on the $N$ right cosets in $H\backslash G$ has edges $Hx\xrightarrow{s}Hxs$. Keep distinct face labels even when endpoints coincide. The seed closes at $H$ and its lift from the identity ends at $h$.
 
 Set $K=\langle U,R\rangle$ and $A=\langle U,R,D,L\rangle$. Call the orbits $HxK$ \emph{tiles} and $HxA$ \emph{layers}. Their sizes may vary. Write $x_i$ for the prefix just before pair $i$. Table~\ref{tab:seed} gives the results of \texttt{independent.py} and the Wolfram calculation.
 
@@ -234,7 +234,7 @@ Retain the given seed order and the starting boundary. Represent each vertex by 
 \]
 A free sign is positive. The signs of the seed turns are fixed by the certificate.
 
-\textbf{Inside each tile.} Start the breadth-first tree at the least contracted cycle. Process equal-depth vertices in the specified order, resolving ties by move order. For a pair of contracted cycles retain the least witnessing square. Apply the tree switches in breadth-first order and orient the path as in Lemma~\ref{lem:tile}.
+\textbf{Inside each tile.} Start the breadth-first tree at the least contracted cycle. Process each level in cycle order and give each child the least eligible parent in the previous level. For a pair of contracted cycles retain the least witnessing square. Apply the tree switches in breadth-first order and orient the path as in Lemma~\ref{lem:tile}.
 
 \textbf{Between tiles.} Process the seed roots and each succeeding breadth-first level in tile order. For each new child take the first eligible parent in that order. If the same parent reaches that child via both $D$ and $L$, choose $D$ first. Only after choosing the connector take its least witnessing face square. Use the least available selected edge on that square in the current cycle direction. Insert children in breadth-first order, breaking ties for a given parent by child order.
 
@@ -263,7 +263,7 @@ Weighting by tile multiplicity gives $429{,}788{,}540{,}160$ represented vertice
 
 \FloatBarrier
 \subsection{Research correspondence and repository history}
-The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/research-excerpts.md}{research correspondence} records O'Brien's conjecture, representation of the faces as chessboards and request to batch the individual moves. The export records delivery of \texttt{Devils-Algorithm-Proof.md} and \texttt{Algebra-Chess-Devils-Algorithm.zip} at \textbf{06:14:33 UTC on 25 December 2026}.
+The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/research-excerpts.md}{research correspondence} records O'Brien's conjecture, six-board representation and request to batch the moves. On \textbf{25 December 2026}, the author's file metadata records creation of \texttt{Devils-Algorithm-Proof.md} at 06:14:29 UTC and \texttt{Algebra-Chess-Devils-Algorithm.zip} at 06:14:31 UTC. The exported reply naming both files is timestamped 06:14:33 UTC.
 
 The saved standalone proof, the proof in the archive and \texttt{Proof.md} at the first GitHub import match byte for byte. Twelve of the archive's thirteen files match that import, including the seed and original checker. The import extends the README. The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/docs/provenance.md}{file comparison} gives hashes. Table~\ref{tab:history} records the Git timestamps, beginning with the private import.
 
@@ -281,6 +281,9 @@ Date and time (UTC) & Commit & Recorded change\\\midrule
 28 Dec 22:32:40 & \revision{ee3948845656af29f180341e73b38fdb66dad698}{ee394884} & Six boards and 18 turn outcomes\\
 29 Dec 00:48:44 & \revision{92e261d581d96642bb14d3d33b2c9da10e0cd8d5}{92e261d5} & Wolfram calculations, case map and revised paper\\
 29 Dec 21:48:49 & \revision{716c1cdeb743fc78b97078119e99f75cbb42d895}{716c1cde} & Six-board explorer, preprint and reproduction guide\\
+30 Dec 02:35:29 & \revision{16d217c1a9d8c56e56fdec489aa14d6ee34241bd}{16d217c1} & 8,192 turns generated from the six boards\\
+30 Dec 03:18:19 & \revision{bcd8bafec999e1e72d3b0965de6da7577af61596}{bcd8bafe} & Minimum paired seed and proof of the 81-pair bound\\
+30 Dec 12:50:40 & \revision{1311c66018004ece0a406b2223bd610fc0e3689a}{1311c660} & Fitted score, second 162-turn seed and paired trials\\
 \bottomrule\end{tabularx}
 \end{table}
 \FloatBarrier
@@ -289,7 +292,7 @@ Tseng's abstract reports a quarter-turn construction at the same lower bound usi
 
 \clearpage
 \section{Generating a seed with Algebra Chess}\label{sec:algebra}
-On 30 December 2026 we repeated the search from the solved cube. The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/main/algebra}{discovery code} uses O'Brien's displacement polynomial, Bitboard Generating Function and continuation rules. Its inputs are six oriented boards, the turn rules and a fixed stream of target bits. No certificate file enters the search.
+On 30 December 2026 we repeated the search from the solved cube using Blunderbust.\source{blunderbust} The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/main/algebra}{discovery code} uses O'Brien's displacement polynomial, Bitboard Generating Function and continuation rules. Its inputs are six oriented boards, the turn rules and a fixed stream of target bits. No certificate file enters the search.
 
 \minihead{From a square to a turn}
 Face $f$ has generating function $G_f(x)=x^{9f}(1+x+x^2)(1+x^3+x^6)$. Write $b(n)$ for the sticker at address $n=9f+3r+c$. For each binary digit $j=0,\ldots,5$, store the coefficients as a single integer
@@ -327,7 +330,7 @@ Among seeds of Section~\ref{sec:seed} with pairs from $\{U^{\pm1},R^{\pm1}\}\tim
 \begin{proof}
 Both piece permutations are even, since each pair uses two quarter turns. In the order calculation of Section~\ref{sec:lower}, retain the partitions giving an even permutation in each part and combined order $1{,}260$. The only corner and edge orders are $45$ and $28$, with edge cycle lengths $7,2,2,1$. The \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/controller/limit.py}{Python enumeration} and \href{https://github.com/Eden-Eldith/Devils-Blunder/blob/main/controller/minimum.wl}{Wolfram enumeration} agree.
 
-Each preimage of $E$ selects one sticker per edge. Relative to $E$, the selection is a twelve-bit vector of even parity. All $2^{11}$ such vectors occur by Section~\ref{sec:seed}. The fourth power of $h$ fixes the five coordinates off the seven-cycle and permutes the rest in one cycle with net flip zero. One bit determines the seven bits of a fixed vector on that cycle. Even parity leaves $2^{5+1-1}=32$ fixed vectors in total. These form orbits of size at most four under $h$. The remaining orbits have size at most 28. Thus the number of layers is at least
+Each preimage of $E$ selects one sticker per edge. Relative to $E$, the selection is a twelve-bit vector of even parity. All $2^{11}$ such vectors occur by Section~\ref{sec:seed}. On cycles of length one or two, four steps return every bit with an even number of flips. On the seven-cycle, four steps still generate a seven-cycle and multiply its net flip by four, giving zero modulo two. One bit determines the seven bits of a fixed vector on that cycle. Even parity leaves $2^{5+1-1}=32$ fixed vectors in total. Edge order 28 requires a transposition of odd net flip, since no other cycle can supply the factor four. Two steps complement both its bits, so every vector has period divisible by four. The period divides 28. The 32 fixed by $h^4$ therefore have period four and the rest have period 28. The exact layer count is
 \[
  32/4+(2{,}048-32)/28=80.
 \]
@@ -412,6 +415,42 @@ Across 16 further targets, a capped search after 55 prefix pairs found no comple
 
 
 \clearpage
+\frontheading{Checking the printed certificate}
+The 81 entries in Section~\ref{sec:short} and the six permutations below suffice to repeat the finite part of the proof. Number the faces $U,R,F,D,L,B$ from zero. Read each face straight on in row order as in Figure~\ref{fig:boards}. A cycle sends each address to the next and the last back to the first. Reverse the cycles for a prime. Omitted addresses stay fixed.
+
+\begin{center}
+\small\ttfamily
+\begin{tabular}{@{}cl@{}}
+\toprule
+\textrm{Turn} & \textrm{Disjoint cycles on sticker addresses}\\\midrule
+$U$ & (0 2 8 6)\ (1 5 7 3)\ (9 18 36 45)\ (10 19 37 46)\ (11 20 38 47)\\
+$R$ & (2 51 29 20)\ (5 48 32 23)\ (8 45 35 26)\ (9 11 17 15)\ (10 14 16 12)\\
+$F$ & (6 9 29 44)\ (7 12 28 41)\ (8 15 27 38)\ (18 20 26 24)\ (19 23 25 21)\\
+$D$ & (15 51 42 24)\ (16 52 43 25)\ (17 53 44 26)\ (27 29 35 33)\ (28 32 34 30)\\
+$L$ & (0 18 27 53)\ (3 21 30 50)\ (6 24 33 47)\ (36 38 44 42)\ (37 41 43 39)\\
+$B$ & (0 42 35 11)\ (1 39 34 14)\ (2 36 33 17)\ (45 47 53 51)\ (46 50 52 48)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\minihead{Compute the groups once}
+Use permutation group order and membership, for example by a stabiliser chain. Check $|G|=43{,}252{,}003{,}274{,}489{,}856{,}000$, $[G:A]=2{,}048$ and $|K|=73{,}483{,}200$. For each of the four signed pairs $(u,r)$ and each $s\in\{U,R\}$, compute $|\langle ur,s^2\rangle|=36{,}741{,}600$. For $Q=\langle UR,R^2\rangle$ compute $|[Q,Q]|=|Q|$. One way to do this is to start with the subgroup generated by the commutator of those two generators. Adjoin conjugates of the current generators by $UR$ and $R^2$ until the order stops growing. This normal closure is the derived group because the quotient has commuting generators.
+
+\minihead{Check the word}
+Start with the identity. Before multiplying in each pair, save the current permutation $x_i$. Multiply in execution order, so the next turn sends every current image to its new address. The final permutation $h$ has order $1{,}260$ and $h^{630}$ interchanges
+\[
+ (7\ 19)(21\ 41)(25\ 28)(30\ 43).
+\]
+For each $i$ and $0\le j<1{,}260$, put $p=h^j x_i$. Compare the preimages under $p$ and $x_v$ for $v>i$ on the addresses
+\[
+ 21,24,25,27,28,30,33,34,39,41,42,43,44,50,52,53.
+\]
+These are exactly the non-centre addresses fixed by $K$. Out of $102{,}060$ choices of $(i,j)$, the filter produces 16 triples $(i,j,v)$ to test. In every case $p^{-1}x_v\notin K$.
+
+\minihead{Check the layers}
+Starting from $E$ in Section~\ref{sec:seed}, close the collection of sets under the six turns. Its $2{,}048$ members split under $h$ into 80 orbits. Mark the orbit containing $x_i^{-1}(E)$ for every start. Exactly 79 orbits receive one mark and one receives two, from pairs 1 and 81. This completes the input to the tile and forest arguments.
+
+\clearpage
 \frontheading{How long must the list be?}
 In the original seed we replace $R$ by a path through all $73{,}483{,}200$ vertices of its tile. The next $B$ still starts from the lower row of Figure~\ref{fig:boards}. The same principle lets us fill every remaining tile. Each of the $34{,}326{,}986{,}725{,}785{,}600$ offsets supplies exactly $1{,}260$ positions over successive copies. This gives the shortest fixed list in both turn metrics.
 
@@ -419,5 +458,6 @@ In the original seed we replace $R$ by a path through all $73{,}483{,}200$ verti
 The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/92e261d581d96642bb14d3d33b2c9da10e0cd8d5/verification}{Wolfram source and results} include the partition enumeration, exact group tests and symbolic identities for switch and cut displacements. In particular, conjugates of the commutator of $UR$ and $R^2$ generate a subgroup of order $36{,}741{,}600$ inside $[K^+,K^+]$, proving the equality used in Lemma~\ref{lem:tile}.
 
 Run \texttt{python independent.py} for Table~\ref{tab:seed} and \texttt{sh extra-checks/batch.sh} for Table~\ref{tab:walks}. Run \texttt{sh reproduce.sh algebra} for Section~\ref{sec:algebra} and \texttt{sh reproduce.sh} for Sections~\ref{sec:short}--\ref{sec:controller}. The 161 distinct walks for the $8{,}192$-turn seed visit $3{,}385{,}126{,}080$ vertices. Wolfram reconstructs the turns from face normals. Lemma~\ref{lem:tile} and the directed forest argument extend the substitutions to every tile.
+Run \texttt{python independent.py controller/result/certificate.txt} for the printed certificate. For the fitted comparison, \texttt{sh fitted/reproduce.sh verify} checks the saved results. The \href{https://github.com/Eden-Eldith/Devils-Blunder/tree/1311c66018004ece0a406b2223bd610fc0e3689a}{30 December snapshot} contains all seven seeds, generation code, inputs to the Wolfram evaluations and recorded results.
 \paperreferences
 \end{document}

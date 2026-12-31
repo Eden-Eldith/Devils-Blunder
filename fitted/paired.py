@@ -50,11 +50,10 @@ def join(exe,ops,plans,goal,q,w,used,capped):
         if not sub.returncode:
             break
         if sub.returncode!=3 or 'table limit' not in sub.stderr:
-            raise RuntimeError(sub.stderr)
+            raise RuntimeError(f"join failed with status {sub.returncode} at {bits} bits: "
+                               f"{sub.stderr.strip() or 'no diagnostics, check available memory'}")
     if sub.returncode:
         return (-1,-1,-1),{}
-    if sub.stderr.strip()=='empty frontier':
-        return (0,0,0),{}
     counts = tuple(map(int,sub.stderr.split()))
     ends = {}
     powers = [product([0]*j,[goal]) for j in range(1,28,4)]

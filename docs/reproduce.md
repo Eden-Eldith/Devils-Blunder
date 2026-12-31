@@ -2,7 +2,7 @@
 
 [Project](../README.md) · [Walkthrough](guide.md) · [Proof](../Proof.md) · [Paper](../paper/main.pdf)
 
-All commands start at the repository root. Each check can be run separately. Use Python 3.11 or 3.12 with assertions enabled. The shell scripts use a POSIX shell and expect `python` and `python3` to have the [pinned packages](../requirements.txt).
+For a single command that checks the complete release, see [Release checks](release.md). All commands start at the repository root. Each check can be run separately. Use Python 3.11 or 3.12 with assertions enabled. The shell scripts use a POSIX shell and expect `python` and `python3` to have the [pinned packages](../requirements.txt).
 
 ## Reproduce the 162-turn construction
 

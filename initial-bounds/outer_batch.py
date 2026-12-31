@@ -1,4 +1,6 @@
 """Carry 512 partial paths, evaluate 32 moves per path simultaneously."""
+if not __debug__:
+    raise SystemExit("Verification requires assertions")
 from pathlib import Path
 from time import perf_counter
 import numpy as np
