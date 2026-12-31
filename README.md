@@ -6,7 +6,9 @@
 
 [Phillip Charles O'Brien](https://orcid.org/0009-0007-3961-1182) (Eden Eldith) · [Algebra Chess / Blunderbust](https://doi.org/10.5281/zenodo.25642532) · [Derivation of 25 December 2026](docs/provenance.md)
 
-[Illustrated walkthrough](docs/guide.md) · [Paper (PDF)](paper/main.pdf) · [Proof](Proof.md) · [Reproduce the results](docs/reproduce.md) · [Release checks](docs/release.md) · [Cite this work](CITATION.cff)
+**Zenodo preprint** · [DOI 10.5281/zenodo.25852323](https://doi.org/10.5281/zenodo.25852323) · [Paper (PDF)](paper/main.pdf) · [Cite this work](CITATION.cff)
+
+[Illustrated walkthrough](docs/guide.md) · [Proof](Proof.md) · [Reproduce the results](docs/reproduce.md) · [Release checks](docs/release.md)
 
 ## The shortest seed in this construction
 

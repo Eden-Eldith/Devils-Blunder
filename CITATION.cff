@@ -8,12 +8,18 @@ authors:
     orcid: "https://orcid.org/0009-0007-3961-1182"
 repository-code: "https://github.com/Eden-Eldith/Devils-Blunder"
 preferred-citation:
-  type: unpublished
-  title: "A shortest repeating word for the 3×3×3 cube – The Devil’s number in two turn metrics"
+  type: article
+  status: preprint
+  title: "A shortest repeating word for the 3×3×3 cube – The Devil's number in two turn metrics"
   authors:
     - family-names: "O'Brien"
       given-names: "Phillip Charles"
       orcid: "https://orcid.org/0009-0007-3961-1182"
   year: 2026
   month: 12
-  url: "https://github.com/Eden-Eldith/Devils-Blunder/blob/main/paper/main.pdf"
+  date-published: "2026-12-31"
+  publisher:
+    name: Zenodo
+  version: "v1"
+  doi: "10.5281/zenodo.25852323"
+  url: "https://zenodo.org/records/25852323"
